@@ -1,0 +1,198 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline checks of ship collision, walking, frame math and riding the waves against the real carrack definition.
+       Runs on the game's .NET 10 runtime (same trick as the mod: compile against its runtime assemblies). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>LatestMajor</RollForward>
+    <UseAppHost>false</UseAppHost>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+    <SeaRoot Condition="'$(SeaRoot)' == ''">$(MSBuildProjectDirectory)\..\..\..\Sea</SeaRoot>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NetCoreRuntimeDir>$([System.IO.Directory]::GetDirectories('$(NetCoreRoot)shared\Microsoft.NETCore.App', '10.*')[0])</NetCoreRuntimeDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="WaveSwayTests.cs" />
+    <Compile Include="RuntimeNoteTests.cs" />
+    <Compile Include="IntegrationTests.cs" />
+    <Compile Include="Notes135Tests.cs" />
+    <Compile Include="Notes151Tests.cs" />
+    <Compile Include="Notes153Tests.cs" />
+    <Compile Include="Notes157Tests.cs" />
+    <Compile Include="Notes158Tests.cs" />
+    <Compile Include="CreatureTests.cs" />
+    <Compile Include="..\..\src\Ship\PumpActivity.cs" Link="Ship\PumpActivity.cs" />
+    <Compile Include="..\..\src\Client\PumpAudio.cs" Link="Client\PumpAudio.cs" />
+    <Compile Include="TetherTests.cs" />
+    <Compile Include="..\..\src\Ship\TetherGeometry.cs" Link="Ship\TetherGeometry.cs" />
+    <Compile Include="..\..\src\Ship\CreatureDeckMotion.cs" Link="Ship\CreatureDeckMotion.cs" />
+    <Compile Include="..\..\src\Ship\HullWindows.cs" Link="Ship\HullWindows.cs" />
+    <Compile Include="..\..\src\Ship\OpeningFrames.cs" Link="Ship\OpeningFrames.cs" />
+    <Compile Include="..\..\src\Ship\PlacementMesh.cs" Link="Ship\PlacementMesh.cs" />
+    <Compile Include="..\..\src\Ship\PieceShape.cs" Link="Ship\PieceShape.cs" />
+    <Compile Include="..\..\src\Ship\GunLoading.cs" Link="Ship\GunLoading.cs" />
+    <Compile Include="..\..\src\Ship\ModularMesh.cs" Link="Ship\ModularMesh.cs" />
+    <Compile Include="GridInspect.cs" />
+    <Compile Include="CaravelInspect.cs" />
+    <Compile Include="SteerageTests.cs" />
+    <Compile Include="HoldStairTests.cs" />
+    <Compile Include="ModularTests.cs" />
+    <Compile Include="StairTests.cs" />
+    <Compile Include="DeckItemTests.cs" />
+    <Compile Include="DamageTests.cs" />
+    <Compile Include="FloodReport.cs" />
+    <Compile Include="StormFloodTests.cs" />
+    <Compile Include="..\..\src\Ship\DeckFlooding.cs" Link="Ship\DeckFlooding.cs" />
+    <Compile Include="DamageSkinTests.cs" />
+    <Compile Include="CannonTests.cs" />
+    <Compile Include="LayTests.cs" />
+    <Compile Include="WreckTests.cs" />
+    <Compile Include="NoteTests.cs" />
+    <Compile Include="NoteTests0328.cs" />
+    <Compile Include="HearthTests.cs" />
+    <Compile Include="..\..\src\Ship\FirepitTarget.cs" Link="Ship\FirepitTarget.cs" />
+    <Compile Include="ChalkTextTests.cs" />
+    <Compile Include="PumpTests.cs" />
+    <Compile Include="OvenTests.cs" />
+    <Compile Include="SailTests.cs" />
+    <Compile Include="UnmannedTests.cs" />
+    <Compile Include="RainTests.cs" />
+    <Compile Include="DryParticleTests.cs" />
+    <Compile Include="BuildModeTests.cs" />
+    <Compile Include="PartitionTests.cs" />
+    <Compile Include="PartitionGapTests.cs" />
+    <Compile Include="BuildPlaceTests.cs" />
+    <Compile Include="PartitionViews.cs" />
+    <Compile Include="SailPressTests.cs" />
+    <Compile Include="GridShipTests.cs" />
+    <Compile Include="..\..\src\Ship\GridShips.cs" Link="Ship\GridShips.cs" />
+    <Compile Include="..\..\src\Ship\GridShipSlots.cs" Link="Ship\GridShipSlots.cs" />
+    <Compile Include="..\..\src\Construction\**\*.cs" LinkBase="Construction" />
+    <Compile Include="NoteTests0324.cs" />
+    <Compile Include="NoteTests0325.cs" />
+    <Compile Include="NoteTests0327.cs" />
+    <Compile Include="NoteTests0328Hood.cs" />
+    <Compile Include="NoteTests0328Damage.cs" />
+    <Compile Include="NoteTests0329.cs" />
+    <Compile Include="NoteTests0330.cs" />
+    <Compile Include="..\..\src\Ship\CellDamage.cs" Link="Ship\CellDamage.cs" />
+    <Compile Include="..\..\src\Ship\Crawl.cs" Link="Ship\Crawl.cs" />
+    <Compile Include="..\..\src\Ship\Unmanned.cs" Link="Ship\Unmanned.cs" />
+    <Compile Include="..\..\src\Ship\ShipSurfaces.cs" Link="Ship\ShipSurfaces.cs" />
+    <Compile Include="..\..\src\Ship\SailPress.cs" Link="Ship\SailPress.cs" />
+    <Compile Include="..\..\src\Ship\LateenDip.cs" Link="Ship\LateenDip.cs" />
+    <Compile Include="LateenDipTests.cs" />
+    <Compile Include="PointingTests.cs" />
+    <Compile Include="BlockTests.cs" />
+    <Compile Include="..\..\src\Ship\ShipBlockMath.cs" Link="Ship\ShipBlockMath.cs" />
+    <Compile Include="..\..\src\Ship\DeckMoveCheck.cs" Link="Ship\DeckMoveCheck.cs" />
+    <Compile Include="..\..\src\Ship\ShipCover.cs" Link="Ship\ShipCover.cs" />
+    <Compile Include="..\..\src\Ship\HearthFire.cs" Link="Ship\HearthFire.cs" />
+    <Compile Include="..\..\src\Client\SurveyNotes.cs" Link="Client\SurveyNotes.cs" />
+    <Compile Include="..\..\src\Client\ChalkTextArea.cs" Link="Client\ChalkTextArea.cs" />
+    <Compile Include="..\..\src\Ship\Wreck.cs" Link="Ship\Wreck.cs" />
+    <Compile Include="..\..\src\Ship\WreckCells.cs" Link="Ship\WreckCells.cs" />
+    <Compile Include="..\..\src\Ship\ShipDefinition.cs" Link="Ship\ShipDefinition.cs" />
+    <Compile Include="..\..\src\Ship\DeckMover.cs" Link="Ship\DeckMover.cs" />
+    <Compile Include="..\..\src\Ship\LaunchGuard.cs" Link="Ship\LaunchGuard.cs" />
+    <Compile Include="..\..\src\Ship\ShipFittings.cs" Link="Ship\ShipFittings.cs" />
+    <Compile Include="..\..\src\Ship\ShipParts.cs" Link="Ship\ShipParts.cs" />
+    <Compile Include="..\..\src\Ship\ShipDamage.cs" Link="Ship\ShipDamage.cs" />
+    <Compile Include="..\..\src\Ship\ShipDamageSkin.cs" Link="Ship\ShipDamageSkin.cs" />
+    <Compile Include="..\..\src\Ship\ShipWater.cs" Link="Ship\ShipWater.cs" />
+    <Compile Include="..\..\src\Ship\ShipMotion.cs" Link="Ship\ShipMotion.cs" />
+    <Compile Include="..\..\src\Ship\WaveTrains.cs" Link="Ship\WaveTrains.cs" />
+    <Compile Include="..\..\sea-bridge\SeaWaveTrains.cs" Link="SeaBridge\SeaWaveTrains.cs" />
+    <!-- (7 November 2026) Ships without Sea.dll: its own wind and clip types, the contract's hull records, the bridge's
+         clip copy; sea-bridge: Ships.dll has no Sea reference, the bridge binds against Sea, the without-Sea path -->
+    <Compile Include="..\..\src\Ship\Wind.cs" Link="Ship\Wind.cs" />
+    <Compile Include="..\..\src\SeaLink\HullWaterClip.cs" Link="SeaLink\HullWaterClip.cs" />
+    <Compile Include="..\..\src\SeaLink\ContractHulls.cs" Link="SeaLink\ContractHulls.cs" />
+    <Compile Include="..\..\sea-bridge\SeaClips.cs" Link="SeaBridge\SeaClips.cs" />
+    <Compile Include="SeaBridgeTests.cs" />
+    <Compile Include="WaveTrainTests.cs" />
+    <Compile Include="SeaCoastTests.cs" />
+    <Compile Include="DryTopProbe.cs" />
+    <Compile Include="..\..\src\Ship\Sailing.cs" Link="Ship\Sailing.cs" />
+    <Compile Include="..\..\src\Ship\PartMotion.cs" Link="Ship\PartMotion.cs" />
+    <Compile Include="..\..\src\Ship\SwivelGun.cs" Link="Ship\SwivelGun.cs" />
+    <Compile Include="..\..\src\Ship\Cannons.cs" Link="Ship\Cannons.cs" />
+    <Compile Include="..\..\src\Ship\GunLaying.cs" Link="Ship\GunLaying.cs" />
+    <Compile Include="..\..\src\Ship\HeldUse.cs" Link="Ship\HeldUse.cs" />
+    <Compile Include="GunClickTests.cs" />
+    <Compile Include="CaravelPaintTests.cs" />
+    <Compile Include="..\..\src\Ship\PumpJet.cs" Link="Ship\PumpJet.cs" />
+    <Compile Include="..\..\src\Ship\OvenFire.cs" Link="Ship\OvenFire.cs" />
+    <Compile Include="..\..\src\Ship\Oars.cs" Link="Ship\Oars.cs" />
+    <!-- the helm and the wind UI (0.3.10) -->
+    <Compile Include="HelmTests.cs" />
+    <Compile Include="..\..\src\Ship\HelmMath.cs" Link="Ship\HelmMath.cs" />
+    <Compile Include="..\..\src\Ship\ShipPlan.cs" Link="Ship\ShipPlan.cs" />
+    <Compile Include="..\..\src\Client\ShipCamera.cs" Link="Client\ShipCamera.cs" />
+    <Compile Include="..\..\src\Client\ShipShadows.cs" Link="Client\ShipShadows.cs" />
+    <!-- (0.1.0-dev.7, note 43) a lantern's glass drawn with a ship's glass -->
+    <Compile Include="LanternGlassTests.cs" />
+    <Compile Include="..\..\src\Client\SeeThroughFaces.cs" Link="Client\SeeThroughFaces.cs" />
+    <!-- (0.1.0-dev.9, notes 61, 66) her gates picked where their leaves stand, their swing; a lantern in its own light -->
+    <Compile Include="GateLanternTests.cs" />
+    <Compile Include="SwivelTests.cs" />
+    <!-- decorating: mount points, pieces, paint -->
+    <Compile Include="DecorTests.cs" />
+    <Compile Include="DriveTests.cs" />
+    <Compile Include="..\..\src\Ship\ShipMounts.cs" Link="Ship\ShipMounts.cs" />
+    <Compile Include="..\..\src\Ship\WellHood.cs" Link="Ship\WellHood.cs" />
+    <Compile Include="..\..\src\Ship\ShipPieces.cs" Link="Ship\ShipPieces.cs" />
+    <Compile Include="..\..\src\Ship\VanillaPieceBlock.cs" Link="Ship\VanillaPieceBlock.cs" />
+    <Compile Include="..\..\src\Ship\ShipPaint.cs" Link="Ship\ShipPaint.cs" />
+    <!-- (0.3.18) step A: placing by aim, the pieces' drawn parts, the hearth's flue -->
+    <Compile Include="StepATests.cs" />
+    <!-- (0.3.20) step B: deck cells as slots, hatches as pieces -->
+    <Compile Include="SlotTests.cs" />
+    <Compile Include="..\..\src\Ship\DeckSlots.cs" Link="Ship\DeckSlots.cs" />
+    <Compile Include="HullSlotTests.cs" />
+    <Compile Include="..\..\src\Ship\HullSlots.cs" Link="Ship\HullSlots.cs" />
+    <Compile Include="..\..\src\Ship\GunPlaces.cs" Link="Ship\GunPlaces.cs" />
+    <Compile Include="GunPlaceTests.cs" />
+    <Compile Include="LiddedPortTests.cs" />
+    <Compile Include="..\..\src\Ship\AimPlace.cs" Link="Ship\AimPlace.cs" />
+    <Compile Include="..\..\src\Ship\ModularGeometry.cs" Link="Ship\ModularGeometry.cs" />
+    <!-- Sea's waves, which the ship rides -->
+    <Compile Include="$(SeaRoot)\src\Water\WaveField.cs" Link="Sea\WaveField.cs" />
+    <!-- (Sea 0.6.0) the coast under a place's water: surf and breakers (WaveField reads it) -->
+    <Compile Include="$(SeaRoot)\src\Coast\CoastMath.cs" Link="Sea\CoastMath.cs" />
+    <Compile Include="$(SeaRoot)\src\Water\WaterShader.cs" Link="Sea\WaterShader.cs" />
+    <Compile Include="$(SeaRoot)\src\Wind\Wind.cs" Link="Sea\Wind.cs" />
+    <Compile Include="$(SeaRoot)\src\Wind\WorldShape.cs" Link="Sea\WorldShape.cs" />
+    <Compile Include="$(SeaRoot)\src\Wind\Noise.cs" Link="Sea\Noise.cs" />
+    <!-- (21 October 2026) Sea 0.4's wave field takes its hours from the server's anchors -->
+    <Compile Include="$(SeaRoot)\src\SeaConfig.cs" Link="Sea\SeaConfig.cs" />
+    <Compile Include="$(SeaRoot)\src\Wind\WindModel.cs" Link="Sea\WindModel.cs" />
+    <!-- (Sea 0.6.0) the contracts' hull record as Sea reads it -->
+    <Compile Include="$(SeaRoot)\src\Contracts\ContractMath.cs" Link="Sea\ContractMath.cs" />
+  </ItemGroup>
+  <!-- where the sea-bridge group finds the Sea build the bridge was built against, and the game -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>SeaRoot</_Parameter1><_Parameter2>$(SeaRoot)</_Parameter2></AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>VintageStoryPath</_Parameter1><_Parameter2>$(VintageStoryPath)</_Parameter2></AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(NetCoreRuntimeDir)\System.*.dll" Exclude="$(NetCoreRuntimeDir)\System.Private.*.dll;$(NetCoreRuntimeDir)\System.IO.Compression.Native.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\System.Private.CoreLib.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\netstandard.dll" Private="false" />
+    <Reference Include="$(NetCoreRuntimeDir)\mscorlib.dll" Private="false" />
+    <Reference Include="VintagestoryAPI"><HintPath>$(VintageStoryPath)\VintagestoryAPI.dll</HintPath></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(VintageStoryPath)\Lib\Newtonsoft.Json.dll</HintPath></Reference>
+    <Reference Include="protobuf-net"><HintPath>$(VintageStoryPath)\Lib\protobuf-net.dll</HintPath></Reference>
+    <Reference Include="VSSurvivalMod"><HintPath>$(VintageStoryPath)\Mods\VSSurvivalMod.dll</HintPath></Reference>
+    <Reference Include="VSEssentials"><HintPath>$(VintageStoryPath)\Mods\VSEssentials.dll</HintPath></Reference>
+    <!-- the chalk note's comment box: the game's text area, its text measured by Cairo -->
+    <Reference Include="cairo-sharp"><HintPath>$(VintageStoryPath)\Lib\cairo-sharp.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

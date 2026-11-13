@@ -1,0 +1,977 @@
+{
+ "massProps": {
+  "Shell": {
+   "volume_m3": 78.2887,
+   "centroid_mm": [
+    -4567,
+    1,
+    2920
+   ]
+  },
+  "Backbone": {
+   "volume_m3": 3.7668,
+   "centroid_mm": [
+    -1655,
+    0,
+    1287
+   ]
+  },
+  "Ribs": {
+   "volume_m3": 11.4221,
+   "centroid_mm": [
+    -4472,
+    12,
+    2801
+   ]
+  },
+  "Beams": {
+   "volume_m3": 6.1995,
+   "centroid_mm": [
+    -4792,
+    0,
+    4272
+   ]
+  },
+  "Decks": {
+   "volume_m3": 47.3064,
+   "centroid_mm": [
+    -4465,
+    0,
+    3502
+   ]
+  },
+  "Railings": {
+   "volume_m3": 2.4985,
+   "centroid_mm": [
+    -4177,
+    115,
+    6561
+   ]
+  },
+  "Fittings": {
+   "volume_m3": 1.0089,
+   "centroid_mm": [
+    -15123,
+    0,
+    2121
+   ]
+  },
+  "Stairs": {
+   "volume_m3": 0.2848,
+   "centroid_mm": [
+    -5566,
+    -1000,
+    3969
+   ]
+  },
+  "Gates": {
+   "volume_m3": 0.0137,
+   "centroid_mm": [
+    -2500,
+    0,
+    3194
+   ]
+  },
+  "Rig_Latina": {
+   "volume_m3": 8.4828,
+   "centroid_mm": [
+    -4665,
+    89,
+    12781
+   ]
+  },
+  "Rig_Redonda": {
+   "volume_m3": 11.5734,
+   "centroid_mm": [
+    -2213,
+    29,
+    12557
+   ]
+  },
+  "Guns": {
+   "volume_m3": 3.25,
+   "centroid_mm": [
+    -3700,
+    0,
+    5600
+   ]
+  }
+ },
+ "rigGeometry": {
+  "latina": {
+   "masts": [
+    {
+     "name": "main",
+     "x": -2500,
+     "heel": 1000.0,
+     "top": 24800,
+     "r0": 300,
+     "r1": 180.0
+    },
+    {
+     "name": "mizzen",
+     "x": -10500,
+     "heel": 3800.0,
+     "top": 21800,
+     "r0": 220,
+     "r1": 132.0
+    }
+   ],
+   "sails": [
+    {
+     "name": "latina main",
+     "pts": [
+      [
+       8100,
+       520,
+       6400
+      ],
+      [
+       -10200,
+       520,
+       29800
+      ],
+      [
+       -6400,
+       520,
+       9100
+      ]
+     ]
+    },
+    {
+     "name": "latina mizzen",
+     "pts": [
+      [
+       -7600,
+       520,
+       9250
+      ],
+      [
+       -13600,
+       520,
+       27500
+      ],
+      [
+       -18300,
+       520,
+       9250
+      ]
+     ]
+    }
+   ],
+   "yards": [
+    {
+     "name": "latina main",
+     "mastX": -2500,
+     "cross": [
+      -2500,
+      19996
+     ],
+     "tack": [
+      8100,
+      6500
+     ],
+     "peak": [
+      -10200,
+      29800
+     ],
+     "length": 29627
+    },
+    {
+     "name": "latina mizzen",
+     "mastX": -10500,
+     "cross": [
+      -10500,
+      18122
+     ],
+     "tack": [
+      -7600,
+      9350
+     ],
+     "peak": [
+      -13600,
+      27500
+     ],
+     "length": 19116
+    }
+   ]
+  },
+  "redonda": {
+   "masts": [
+    {
+     "name": "fore",
+     "x": 7500,
+     "heel": 1000.0,
+     "top": 15500,
+     "r0": 210,
+     "r1": 126.0
+    },
+    {
+     "name": "main",
+     "x": -2500,
+     "heel": 1000.0,
+     "top": 20502,
+     "r0": 280,
+     "r1": 220
+    },
+    {
+     "name": "mizzen",
+     "x": -10500,
+     "heel": 3800.0,
+     "top": 21800,
+     "r0": 220,
+     "r1": 132.0
+    }
+   ],
+   "sails": [
+    {
+     "name": "redonda fore course",
+     "pts": [
+      [
+       8010,
+       -4050,
+       14050
+      ],
+      [
+       8010,
+       4050,
+       14050
+      ],
+      [
+       8300,
+       4800,
+       6600
+      ],
+      [
+       8300,
+       -4800,
+       6600
+      ]
+     ]
+    },
+    {
+     "name": "redonda main course",
+     "pts": [
+      [
+       -1990,
+       -5950,
+       18352
+      ],
+      [
+       -1990,
+       5950,
+       18352
+      ],
+      [
+       -1700,
+       6700,
+       6400
+      ],
+      [
+       -1700,
+       -6700,
+       6400
+      ]
+     ]
+    },
+    {
+     "name": "redonda main topsail",
+     "pts": [
+      [
+       -1990,
+       -2850,
+       25152
+      ],
+      [
+       -1990,
+       2850,
+       25152
+      ],
+      [
+       -1700,
+       5500,
+       18902
+      ],
+      [
+       -1700,
+       -5500,
+       18902
+      ]
+     ]
+    },
+    {
+     "name": "redonda mizzen",
+     "pts": [
+      [
+       -7600,
+       520,
+       9250
+      ],
+      [
+       -13600,
+       520,
+       27500
+      ],
+      [
+       -18300,
+       520,
+       9250
+      ]
+     ]
+    }
+   ],
+   "yards": [
+    {
+     "name": "redonda mizzen",
+     "mastX": -10500,
+     "cross": [
+      -10500,
+      18122
+     ],
+     "tack": [
+      -7600,
+      9350
+     ],
+     "peak": [
+      -13600,
+      27500
+     ],
+     "length": 19116
+    }
+   ]
+  }
+ },
+ "hullLength_mm": 25628,
+ "loft": "polygon waterlines, ruled",
+ "linesFidelity": "exact at every lines point (polygon waterlines), linear between",
+ "envelope": {
+  "valid": true,
+  "closed": true,
+  "solids": 1,
+  "volume_m3": 710.17,
+  "bbox_mm": [
+   -15578,
+   -3300,
+   125,
+   10050,
+   3300,
+   8000
+  ]
+ },
+ "shell": {
+  "valid": true,
+  "solids": 1,
+  "volume_m3": 78.289,
+  "skinSamples": [
+   {
+    "x": 0,
+    "z": 2000,
+    "outer": 3107,
+    "inner": 2897,
+    "horizontal": 210
+   },
+   {
+    "x": 0,
+    "z": 600,
+    "outer": 2338,
+    "inner": 2022,
+    "horizontal": 315
+   },
+   {
+    "x": -6000,
+    "z": 3000,
+    "outer": 3236,
+    "inner": 3034,
+    "horizontal": 202
+   },
+   {
+    "x": 5000,
+    "z": 3000,
+    "outer": 2672,
+    "inner": 2457,
+    "horizontal": 215
+   },
+   {
+    "x": 0,
+    "z": 6000,
+    "outer": -1,
+    "inner": 2790,
+    "horizontal": -1
+   },
+   {
+    "x": -8000,
+    "z": 7500,
+    "outer": 2694,
+    "inner": 2491,
+    "horizontal": 202
+   }
+  ],
+  "innerValid": true,
+  "endsOpenOnCentreline": [
+   [
+    -14440,
+    500
+   ],
+   [
+    7074,
+    500
+   ],
+   [
+    -14440,
+    1000
+   ],
+   [
+    7844,
+    1000
+   ],
+   [
+    -14440,
+    1500
+   ],
+   [
+    8268,
+    1500
+   ],
+   [
+    -14440,
+    2000
+   ],
+   [
+    8590,
+    2000
+   ],
+   [
+    -14440,
+    2500
+   ],
+   [
+    8881,
+    2500
+   ],
+   [
+    9140,
+    3000
+   ],
+   [
+    9390,
+    3500
+   ],
+   [
+    9605,
+    4000
+   ],
+   [
+    9820,
+    4500
+   ],
+   [
+    9940,
+    5000
+   ],
+   [
+    9990,
+    5500
+   ],
+   [
+    9960,
+    6000
+   ]
+  ]
+ },
+ "lengthOverall_mm": 25628,
+ "beam_mm": 6600,
+ "waterline": {
+  "z_mm": 2875.0,
+  "length_mm": 23638,
+  "beam_mm": 6530,
+  "displacement_m3": 263.9,
+  "displacement_t_seawater": 270.5,
+  "blockCoefficient": 0.595
+ },
+ "beamWithinCells": true,
+ "underside_mm": 125.0,
+ "draft_mm": 2750.0,
+ "ribs": {
+  "count": 18,
+  "valid": true,
+  "skinOverlap_mm3": 0,
+  "backboneOverlap_mm3": 0
+ },
+ "backbone": {
+  "valid": true,
+  "volume_m3": 3.767,
+  "bottomZ_mm": 125,
+  "skinOverlap_mm3": 0,
+  "draftToKeel_mm": 2750
+ },
+ "beams": {
+  "count": 20,
+  "ribOverlap_mm3": 0,
+  "deckOverlap_mm3": 0,
+  "skinOverlap_mm3": 0
+ },
+ "sailFeet": [
+  {
+   "sail": "latina main",
+   "minHeadRoomOverDeck_mm": 2400,
+   "atX": 8100
+  },
+  {
+   "sail": "latina mizzen",
+   "minHeadRoomOverDeck_mm": 2250,
+   "atX": -7600
+  },
+  {
+   "sail": "redonda mizzen",
+   "minHeadRoomOverDeck_mm": 2250,
+   "atX": -7600
+  }
+ ],
+ "guns": [
+  {
+   "cell": -1,
+   "deck": 4000.0,
+   "side": "port",
+   "axisZ": 4625.0,
+   "halfBreadth": 3185,
+   "rear_mm": 1920,
+   "front_mm": 2920.0,
+   "trunnion_mm": 2570.0,
+   "pivot_mm": 3070.0,
+   "breech_mm": 2020.0,
+   "muzzle_mm": 3620.0,
+   "recoil_mm": 750.0,
+   "runOutMuzzleOutsideHull_mm": 435,
+   "train": [
+    -15.0,
+    15.0
+   ],
+   "elevation": [
+    -8.0,
+    12.0
+   ],
+   "trainBound": "the side or the railing",
+   "skinOverlap_mm3": 0,
+   "parkedCells": "x -1, |y| cells 1..2",
+   "clearAisle": "centre cell, Y -500..500"
+  },
+  {
+   "cell": -1,
+   "deck": 4000.0,
+   "side": "starboard",
+   "axisZ": 4625.0,
+   "halfBreadth": 3185,
+   "rear_mm": 1920,
+   "front_mm": 2920.0,
+   "trunnion_mm": 2570.0,
+   "pivot_mm": 3070.0,
+   "breech_mm": 2020.0,
+   "muzzle_mm": 3620.0,
+   "recoil_mm": 750.0,
+   "runOutMuzzleOutsideHull_mm": 435,
+   "train": [
+    -15.0,
+    15.0
+   ],
+   "elevation": [
+    -8.0,
+    12.0
+   ],
+   "trainBound": "the side or the railing",
+   "skinOverlap_mm3": 0,
+   "parkedCells": "x -1, |y| cells 1..2",
+   "clearAisle": "centre cell, Y -500..500"
+  },
+  {
+   "cell": 1,
+   "deck": 4000.0,
+   "side": "port",
+   "axisZ": 4625.0,
+   "halfBreadth": 3165,
+   "rear_mm": 1880,
+   "front_mm": 2880.0,
+   "trunnion_mm": 2530.0,
+   "pivot_mm": 3030.0,
+   "breech_mm": 1980.0,
+   "muzzle_mm": 3580.0,
+   "recoil_mm": 750.0,
+   "runOutMuzzleOutsideHull_mm": 415,
+   "train": [
+    -15.0,
+    15.0
+   ],
+   "elevation": [
+    -8.0,
+    12.0
+   ],
+   "trainBound": "the side or the railing",
+   "skinOverlap_mm3": 0,
+   "parkedCells": "x 1, |y| cells 1..2",
+   "clearAisle": "centre cell, Y -500..500"
+  },
+  {
+   "cell": 1,
+   "deck": 4000.0,
+   "side": "starboard",
+   "axisZ": 4625.0,
+   "halfBreadth": 3165,
+   "rear_mm": 1880,
+   "front_mm": 2880.0,
+   "trunnion_mm": 2530.0,
+   "pivot_mm": 3030.0,
+   "breech_mm": 1980.0,
+   "muzzle_mm": 3580.0,
+   "recoil_mm": 750.0,
+   "runOutMuzzleOutsideHull_mm": 415,
+   "train": [
+    -15.0,
+    15.0
+   ],
+   "elevation": [
+    -8.0,
+    12.0
+   ],
+   "trainBound": "the side or the railing",
+   "skinOverlap_mm3": 0,
+   "parkedCells": "x 1, |y| cells 1..2",
+   "clearAisle": "centre cell, Y -500..500"
+  },
+  {
+   "cell": 3,
+   "deck": 4000.0,
+   "side": "port",
+   "axisZ": 4625.0,
+   "halfBreadth": 3000,
+   "rear_mm": 1670,
+   "front_mm": 2670.0,
+   "trunnion_mm": 2320.0,
+   "pivot_mm": 2820.0,
+   "breech_mm": 1770.0,
+   "muzzle_mm": 3370.0,
+   "recoil_mm": 750.0,
+   "runOutMuzzleOutsideHull_mm": 370,
+   "train": [
+    -15.0,
+    15.0
+   ],
+   "elevation": [
+    -8.0,
+    12.0
+   ],
+   "trainBound": "the side or the railing",
+   "skinOverlap_mm3": 0,
+   "parkedCells": "x 3, |y| cells 1..2",
+   "clearAisle": "centre cell, Y -500..500"
+  },
+  {
+   "cell": 3,
+   "deck": 4000.0,
+   "side": "starboard",
+   "axisZ": 4625.0,
+   "halfBreadth": 3000,
+   "rear_mm": 1670,
+   "front_mm": 2670.0,
+   "trunnion_mm": 2320.0,
+   "pivot_mm": 2820.0,
+   "breech_mm": 1770.0,
+   "muzzle_mm": 3370.0,
+   "recoil_mm": 750.0,
+   "runOutMuzzleOutsideHull_mm": 370,
+   "train": [
+    -15.0,
+    15.0
+   ],
+   "elevation": [
+    -8.0,
+    12.0
+   ],
+   "trainBound": "the side or the railing",
+   "skinOverlap_mm3": 0,
+   "parkedCells": "x 3, |y| cells 1..2",
+   "clearAisle": "centre cell, Y -500..500"
+  },
+  {
+   "cell": -13,
+   "deck": 7000.0,
+   "side": "port",
+   "axisZ": 7625.0,
+   "halfBreadth": 2526,
+   "rear_mm": 1150,
+   "front_mm": 2150.0,
+   "trunnion_mm": 1800.0,
+   "pivot_mm": 2300.0,
+   "breech_mm": 1250.0,
+   "muzzle_mm": 2850.0,
+   "recoil_mm": 630.0,
+   "runOutMuzzleOutsideHull_mm": 324,
+   "train": [
+    -15.0,
+    15.0
+   ],
+   "elevation": [
+    -8.0,
+    7.0
+   ],
+   "trainBound": "the side or the railing",
+   "skinOverlap_mm3": 0,
+   "parkedCells": "x -13, |y| cells 1..2",
+   "clearAisle": "centre cell, Y -500..500"
+  },
+  {
+   "cell": -13,
+   "deck": 7000.0,
+   "side": "starboard",
+   "axisZ": 7625.0,
+   "halfBreadth": 2526,
+   "rear_mm": 1150,
+   "front_mm": 2150.0,
+   "trunnion_mm": 1800.0,
+   "pivot_mm": 2300.0,
+   "breech_mm": 1250.0,
+   "muzzle_mm": 2850.0,
+   "recoil_mm": 630.0,
+   "runOutMuzzleOutsideHull_mm": 324,
+   "train": [
+    -15.0,
+    15.0
+   ],
+   "elevation": [
+    -8.0,
+    7.0
+   ],
+   "trainBound": "the side or the railing",
+   "skinOverlap_mm3": 0,
+   "parkedCells": "x -13, |y| cells 1..2",
+   "clearAisle": "centre cell, Y -500..500"
+  },
+  {
+   "cell": -11,
+   "deck": 7000.0,
+   "side": "port",
+   "axisZ": 7625.0,
+   "halfBreadth": 2661,
+   "rear_mm": 1290,
+   "front_mm": 2290.0,
+   "trunnion_mm": 1940.0,
+   "pivot_mm": 2440.0,
+   "breech_mm": 1390.0,
+   "muzzle_mm": 2990.0,
+   "recoil_mm": 750.0,
+   "runOutMuzzleOutsideHull_mm": 329,
+   "train": [
+    -15.0,
+    15.0
+   ],
+   "elevation": [
+    -8.0,
+    7.0
+   ],
+   "trainBound": "the side or the railing",
+   "skinOverlap_mm3": 0,
+   "parkedCells": "x -11, |y| cells 1..2",
+   "clearAisle": "centre cell, Y -500..500"
+  },
+  {
+   "cell": -11,
+   "deck": 7000.0,
+   "side": "starboard",
+   "axisZ": 7625.0,
+   "halfBreadth": 2661,
+   "rear_mm": 1290,
+   "front_mm": 2290.0,
+   "trunnion_mm": 1940.0,
+   "pivot_mm": 2440.0,
+   "breech_mm": 1390.0,
+   "muzzle_mm": 2990.0,
+   "recoil_mm": 750.0,
+   "runOutMuzzleOutsideHull_mm": 329,
+   "train": [
+    -15.0,
+    15.0
+   ],
+   "elevation": [
+    -8.0,
+    7.0
+   ],
+   "trainBound": "the side or the railing",
+   "skinOverlap_mm3": 0,
+   "parkedCells": "x -11, |y| cells 1..2",
+   "clearAisle": "centre cell, Y -500..500"
+  }
+ ],
+ "gateLeaves": [
+  {
+   "side": "port",
+   "x0": -2910.0,
+   "x1": -2090.0,
+   "y": 3101.3004999999994,
+   "t": 201.39899999999898,
+   "z0": 4000.0,
+   "z1": 5072.5,
+   "hingeY": 3000.6009999999997
+  },
+  {
+   "side": "starboard",
+   "x0": -2910.0,
+   "x1": -2090.0,
+   "y": -3101.3004999999994,
+   "t": 201.39899999999898,
+   "z0": 4000.0,
+   "z1": 5072.5,
+   "hingeY": -3000.6009999999997
+  }
+ ],
+ "bumpkin": {
+  "heel": [
+   -13500.0,
+   0.0,
+   6600.0
+  ],
+  "end": [
+   -18300.0,
+   0.0,
+   7150.0
+  ]
+ },
+ "tiller": {
+  "end": [
+   -12270.0,
+   0.0,
+   6250.0
+  ],
+  "head": [
+   -14690,
+   0.0,
+   6250
+  ]
+ },
+ "rudderAxis": [
+  -14630.0,
+  0.0,
+  150.0
+ ],
+ "capRail": {
+  "out": 40.0,
+  "in": 400.0,
+  "inAtRibs": [
+   [
+    -13500,
+    540
+   ],
+   [
+    -11500,
+    520
+   ],
+   [
+    -9500,
+    500
+   ],
+   [
+    -7500,
+    490
+   ],
+   [
+    -5500,
+    440
+   ],
+   [
+    -3500,
+    440
+   ],
+   [
+    -1500,
+    440
+   ],
+   [
+    500,
+    440
+   ],
+   [
+    2500,
+    460
+   ],
+   [
+    4500,
+    480
+   ],
+   [
+    6500,
+    510
+   ]
+  ],
+  "h": 80.0,
+  "runs": [
+   {
+    "side": "port",
+    "x0": -15440.0,
+    "x1": -2925.0,
+    "stations": 70
+   },
+   {
+    "side": "starboard",
+    "x0": -15440.0,
+    "x1": -2925.0,
+    "stations": 70
+   },
+   {
+    "side": "port",
+    "x0": -2075.0,
+    "x1": 10000.0,
+    "stations": 50
+   },
+   {
+    "side": "starboard",
+    "x0": -2075.0,
+    "x1": 10000.0,
+    "stations": 50
+   },
+   {
+    "side": "transom",
+    "x0": -15500,
+    "y": 2217
+   }
+  ]
+ },
+ "railSections": [],
+ "gunGeometry": {
+  "carriage": [
+   700.0,
+   1000.0,
+   500.0
+  ],
+  "bedWidth": 500.0,
+  "bedBottom": 120.0,
+  "truckRadius": 150.0,
+  "truckWidth": 100.0,
+  "barrel": 1600.0,
+  "length": 1700.0,
+  "trunnion": 650.0,
+  "pivotAhead": 150.0,
+  "clear": 20.0,
+  "partsPerGun": [
+   "bed",
+   "trucks-fore",
+   "trucks-aft",
+   "barrel"
+  ]
+ },
+ "rigs": {
+  "latina": [
+   -18309,
+   -300,
+   1000,
+   8178,
+   520,
+   29851
+  ],
+  "redonda": [
+   -18309,
+   -6700,
+   1000,
+   16078,
+   6700,
+   27525
+  ]
+ },
+ "buildSeconds": 576.7
+}
