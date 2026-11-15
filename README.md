@@ -10,11 +10,11 @@ ocean-going ships, with gameplay deviations stated explicitly; the planned carra
 hoblin remains a future possibility. The earlier construction/carrack notes below describe previous prototypes,
 not additional finished ships in the current public package.
 
-**Current package: Ships 0.1.1-rc.1** (release candidate). The experimental rowing boat is
+**Current package: Ships 0.1.1** (changes in [CHANGELOG.md](CHANGELOG.md)). The experimental rowing boat is
 withdrawn from crafting, creative inventory and the handbook at the author's request. Existing saved boats keep
-their item/entity/model support. The caravel and its charter, crafted from six material bundles, remain.
-Sea is optional: Ships uses Sea `0.6.0-pre.1` or newer (tested with 0.6.0-rc.2) when it is
-installed and runs without it. Build against a Sea checkout's existing Release DLL:
+their item/entity/model support. The caravel and its charter, crafted from five material bundles, remain; she launches without guns, and bronze guns are mounted on her gun places aboard.
+Sea is optional: Ships uses Sea 0.6.0 or newer (tested with 0.6.0) when it is installed and runs without it; with an
+older Sea it says Sea is too old and runs as without it. Build against a Sea checkout's existing Release DLL:
 `dotnet build -c Release -p:SeaRoot="<Sea checkout>"` (the bridge below needs it; Ships.dll itself doesn't).
 Ships reads the waves through its own `WaveTrains` (`src/Ship/WaveTrains.cs`): from Sea's typed API whenever Sea
 is loaded, otherwise from the open sea contracts' `seacontracts:surface` (`trains`, `seconds`) and
@@ -152,9 +152,12 @@ assets. It is a development snapshot, not a trusted release. Historical notes ar
 under `docs/legacy`; `tools/shipgen` is the retained generator for reference.
 Build output, ZIPs, test worlds and parked experiment copies were not carried over.
 
-Asset domain, namespaces, entity classes, channels, saved attribute keys and commands
-are `hansa`/`Hansa`. Existing Magelan ships are not automatically migrated.
-The new project has no Git remote. Baseline commit: `c6c217f` on `main`;
-prototype work is on `prototype/grid-bays`.
+At the fork the asset domain, entity classes, channels, saved attribute keys and commands were
+`hansa`; since 0.1.0-dev.18 they are `ships` (suite decision D39), and only the C# namespace stays
+`Hansa`. Ships saved as `hansa:` entities, and Magelan ships, do not load; there is no migration.
+The fork's baseline commit is `c6c217f`. The repository is the private
+`andrisberzins-1/VS-Ships-mod` (remote `origin`); release versions also go to the public
+`Temporal-Poets-Society/VS-Ships-mod` (remote `tps`). Old lines that were not merged are kept as
+`archive/*` tags.
 
 See `docs/grid-contract.md` for the accepted direction and remaining work.
