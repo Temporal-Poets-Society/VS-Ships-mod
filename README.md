@@ -1,163 +1,263 @@
 # Ships
 
-[Wiki](https://github.com/Temporal-Poets-Society/VS-Ships-mod/wiki): with and without Sea, the wind, the open sea contracts and in-game test results (7 November 2026).
+Sail, explore and make a home aboard an ocean-going ship. A code mod for Vintage Story 1.22.
 
-Publication materials: HTML description, publishing information,
-local preview and wheel logo.
-The public release focuses on the Boa Esperança-inspired caravel. The overall goal is historically accurate
-ocean-going ships, with gameplay deviations stated explicitly; the planned carrack/nao references
-[Nao Victoria](https://www.fundacionnaovictoria.org/history-nao-victoria/). Possible shared ship development with
-hoblin remains a future possibility. The earlier construction/carrack notes below describe previous prototypes,
-not additional finished ships in the current public package.
+Ships brings walkable sailing ships to Vintage Story: take the helm, work the sails, carry cargo, arrange life aboard
+and keep your vessel afloat when the sea turns rough. It was developed primarily for journeys across
+[Earth](https://mods.vintagestory.at/earth), with [Sea](https://mods.vintagestory.at/sea) providing wind and waves.
+Both are optional.
 
-**Current package: Ships 0.1.1** (changes in [CHANGELOG.md](CHANGELOG.md)). The experimental rowing boat is
-withdrawn from crafting, creative inventory and the handbook at the author's request. Existing saved boats keep
-their item/entity/model support. The caravel and its charter, crafted from five material bundles, remain; she launches without guns, and bronze guns are mounted on her gun places aboard.
-Sea is optional: Ships uses Sea 0.6.0 or newer (tested with 0.6.0) when it is installed and runs without it; with an
-older Sea it says Sea is too old and runs as without it. Build against a Sea checkout's existing Release DLL:
-`dotnet build -c Release -p:SeaRoot="<Sea checkout>"` (the bridge below needs it; Ships.dll itself doesn't).
-Ships reads the waves through its own `WaveTrains` (`src/Ship/WaveTrains.cs`): from Sea's typed API whenever Sea
-is loaded, otherwise from the open sea contracts' `seacontracts:surface` (`trains`, `seconds`) and
-`seacontracts:seastate` (`shelter`); `ShipMotion` works from `WaveTrains` alone
-(`dotnet run -c Release -- wave-trains` in `tests/HansaTests` pins it bit for bit to the earlier arithmetic).
-Near a beach (Sea 0.6.0's surf) the trains are still the open sea's; over coastal water (Sea's `CoastAt(...).Coastal`,
-or the contract's `seastate.surf` shallower than 32) `ShipMotion.Surf` fits a plane to the drawn surface less the open
-sea's waves at 3 × 3 points over her waterplane (Sea's `WavePlace.HeightAt` with and without its coast, or
-`surface.height` less the sheltered trains) and adds its mean, slope along and slope across to her heave, pitch and roll,
-eased over 0.4 s; off the coast nothing of it is worked out. On the server she drifts with Sea's longshore current
-(`CurrentAt`, or `seastate.current`) except at anchor, aground or on the bottom; clients follow her synced position. A
-contract surface with no trains but a `pose` gives her attitude from the pose. Without Sea's typed API the wind is
-`seacontracts:weather`'s (m/s ÷ 25), else the wind the sea follows (`seastate.at`'s), and the chalk's sea state
-`seastate.at`. `dotnet run -c Release -- sea-coast` checks the surf, current, pose and contract wind offline.
+This is an early development release. The ship in it is the caravel; a larger carrack is planned.
 
-**Sea is optional (7 November 2026).** The game (1.22.7) has no optional dependencies, and an assembly naming Sea's
-types can't load them without Sea.dll, so Ships.dll has no reference to Sea at all and `sea` is no longer in
-`modinfo.json`'s dependencies. Everything typed against Sea is in a bridge, `sea-bridge/` (ShipsSea.dll, references
-Sea.dll and Ships.dll), built by `Hansa.csproj` after Ships.dll and shipped in the zip as `native/ShipsSea.dll`: the
-game's mod loader leaves a mod's `native/` folder alone (any other `.dll` outside the root refuses the mod). In
-`HansaMod.Start` (order 0.2, after Sea's own Start at 0.15, all mods' assemblies already loaded)
-`src/SeaLink/SeaBridgeLoader.cs` looks for the mod `sea`; if it is there and at least `0.6.0-pre.1` it loads the bridge
-with `Assembly.LoadFrom` (once per process) and binds it per side, getting Ships' own `ISeaLink`. Ships' own types
-(`Wind`, `Beaufort`, `WindCompass`, `HullWaterClip`) are Sea's field for field and the bridge copies between them.
+- Mod DB: https://mods.vintagestory.at/ships
+- Downloads: https://github.com/Temporal-Poets-Society/VS-Ships-mod/releases
+- Changes: [CHANGELOG.md](CHANGELOG.md)
+- Wiki (with and without Sea, the wind, the open sea contracts): https://github.com/Temporal-Poets-Society/VS-Ships-mod/wiki
 
-- **With Sea**: as before. Sea's wind, waves, sea state, dry places and water cut (the hulls' clips go to Sea every frame
-  through the bridge, unchanged); the self-tests reach Sea through the same link.
-- **Without Sea**: one note in the log. The wind is `seacontracts:weather`'s if some mod publishes it, else the wind of
-  a `seacontracts:seastate` owner's sea (`at`'s `WindX`, `WindZ`), so sails and waves agree, else vanilla's
-  wind just above sea level (vanilla gives only an east-west strength, so it is always from the west or the east). On
-  vanilla's wind Ships warns that there is no wind model: a chat line to the player when the world is up, a warning in
-  the client's and server's logs, and an orange line on the wind panel ("No wind model: vanilla wind, east or west
-  only") while the sails need no other warning. The waves are `seacontracts:surface`'s, else calm (she floats level on still water). The water
-  in her hull: if some mod publishes `seacontracts:hulls`, Ships registers each hull there as a record (the detailed
-  record, every field of the clip, when the owner publishes `recordLength`, as Sea does, with the cut's tops along her
-  rail when it takes them; `register`;
-  the footprint less its inset, no detailed outline) and its dry places (`registerDry`, both sides), checked every 2 s.
-  Otherwise Ships does it itself: no drowning in her hold (a postfix on vanilla's breathing check), no underwater fog
-  and tint for a camera in it (postfixes on the client's eyes-in-water checks), and a level lid drawn into the depth
-  buffer only just above the still water, inside her hull's outline as she lies, before the game draws its water (as
-  vanilla's boats hide their water: `EntityBehaviorHideWaterSurface`); the rowing boat gets vanilla's own
-  `hidewatersurface` behaviour with her shape's `hideWater` element. What a player sees without Sea and without a hull
-  cut: from above, no water surface inside her; with the eyes below the still-water level in her hold (her lower deck)
-  the water's surface still shows overhead (a lid is not a cut); a sea higher than the lid (another mod's waves,
-  or her settling while she floods) shows inside her.
-- **Development switch**: `ModConfig/ships-dev.json` with `{ "SeaBridge": false }` makes Ships ignore an installed Sea's
-  typed API and read it through the open contracts only, as another mod's boat would (one warning in the log). Absent
-  in play.
-- **Tested in game (7 November 2026, AgentBridge bench, singleplayer)**: with Sea, the bridge binds and she sails as
-  before. With the switch off, the caravel's hull is cut through `seacontracts:hulls` (dry deck from above) and the
-  wind panel shows Sea's wind from `seastate.at` (before this fix it showed vanilla's). Without Sea, the warning is in
-  the log, in chat (5 s after the world is up, so it isn't lost while the chat starts) and in orange on the wind panel.
-  **Not tested in game**: vanilla wind under sail at length, the lids, the breathing and camera patches, the rowing
-  boat's lid, and multiplayer. `dotnet run -c Release -- sea-bridge` in `tests/HansaTests` (after a Release build)
-  checks offline that Ships.dll names nothing of Sea, that without Sea its code takes the contracts or vanilla's wind,
-  the contract surface or calm, and the hull owner (Ships.dll loaded where Sea can't be found, and never asked for),
-  that the bridge's every reference into Sea resolves against the Sea build, the clip copy and the contract record, and
-  the lid's outline.
+## Requirements and install
 
-Ships began on 14 October 2026 as Hansa, a separate grid-based rebuild of Magelan; it was renamed Ships (mod ID
-`ships`) at 0.1.0-dev.18, and the C# namespace stays `Hansa`. The sailing, waves, walking aboard, crew, working
-vanilla blocks, cooking, guns, flooding, repairs and persistence code came from Magelan; the ship geometry is
-rebuilt around a data-defined block grid.
+- Vintage Story **1.22.0** or later. No other mod is required.
+- Install on the server **and** every client (the mod is required on both sides). Put `ships-<version>.zip` in your
+  `Mods` folder without extracting it.
+- **Sea 0.6.0 or later** is optional and strongly recommended (Ships 0.1.2 was tested with Sea 0.6.1). With an older
+  Sea, Ships says Sea is too old (in chat and on the wind panel) and runs as without it until Sea is updated.
+- **Earth** is optional. If you use it, install its data parts and companions as Earth's own instructions say.
+- Magelan ship saves are not converted: Magelan ships do not load in Ships.
 
-## Earlier construction prototype status
+## The caravel
 
-The first grid prototype (two-bay slice, Python compiler, canvas preview, `Hansa.Grid`)
-is archived under `archive/gpt-grid-prototype` as superseded reference and is not built.
-The replacement ship-design model is described in `docs/proposals/ship-design-architecture.md`;
-its section 8 lists the agreed decisions. Milestone M1, the construction core, lives in
-`src/Construction`: a pure C# library (no game types) that turns a few-KB design
-(`assets/ships/config/shipdesigns/two-bay.json`) and the block kind library
-(`assets/ships/config/construction/kinds.json`) into one master block per cell, with
-geometry, collision, support rules, grey-guide queries and saves, plus walls and doors on cell
-faces and two-cell ladder-stairs. It is compiled into the mod
-but not yet connected to the game. The inherited carrack remains a reference design under
-Hansa's independent identity.
+The caravel is inspired by the caravel *Boa Esperança*. Its hull, lateen rig and overall character are the reference
+for a small ship capable of serious sea voyages. The overall target is historically accurate ocean-going ships; the
+current vessel departs from its inspiration for gameplay, usable interior space, controls, equipment and Vintage
+Story's building system. It is a game adaptation, not an exact reconstruction.
 
-Ideas taken from other walking-deck and sea mods (proposals only): `docs/ideas-from-other-mods.md`.
+**Getting one.** Craft the caravel charter from five material bundles (planking, frames, spars, sails and rigging),
+which stand for about the wood, sails, rigging and other materials the ship needs. Look up the charter and the bundle
+recipes in the handbook. The charter is also in the creative inventory's Earth+ tab. This is the current survival
+construction method; a staged shipbuilding process is planned.
 
-## Earlier carrack prototype notes
+**Launching.** Hold the charter, face clear open water and hold right-click for about two seconds. The water should be
+at least three blocks deep across the whole hull, with room for the full ship. Launching checks both the water under
+the keel and whether the hull would hit terrain. You can't launch from aboard a ship or with one in the crosshair.
 
-The **Hansa carrack**, `hansa-carrack`, is carrack-m as Magelan's generator builds it, adjusted to
-stand on the block grid (`tools/shipgen/carrack.py` with `HANSA_MODULAR=1 HANSA_SHIP=hansa-carrack`;
-the changes are listed in `docs/carrack-m-inventory.md`). Her charter is no longer in the creative
-inventory (the package publishes the caravel only). She has everything carrack-m has: its stairs,
-companionway, cabins, fittings and mechanics. Each hull panel is one block. Her ribs, beams, keel and
-the other fixed structure can't be edited yet.
+**Guns.** She comes without guns. Craft bronze guns and mount them on her ten gun places: building mode (B), a gun in
+hand, right-click an empty gun place by a port. Shift + right-click with an empty hand takes a gun up again (run in and
+cold). A charter crafted in 0.1.0 still launches her with the guns that went into it, and a battery bundle kept from
+0.1.0 unpacks into its five guns (right-click with it in hand).
 
-The construction-core ship of sections 12 and 13 of the proposal is now `grid-carrack`, checked
-offline only.
+## Sailing and working aboard
 
-## Build and checks
+- **A walkable vessel:** move around the deck and below, use stairs, ladders and ratlines, hatches and doors, and work
+  aboard while she sails. To board from the water, swim to a rope ladder at the entry ports amidships and right-click
+  it with an empty hand.
+- **Sailing by the wind:** course, wind and sail setting decide her progress. She points to 50° off the true wind and
+  has a lateen sailing curve of her own: fastest from a close reach to a broad reach, slower dead downwind. Reef or
+  furl sails when conditions change, steer from the helm and use the anchor when stopping. With the sails furled she can
+  creep ahead or astern under the sweeps.
+- **Wave motion:** she rises, pitches and rolls on the waves (Sea's, or another mod's through the open sea contracts).
+  With Sea 0.6 she rides a beach's surf and the lee of land, and drifts with a beach's longshore current, except at
+  anchor, aground or on the bottom.
+- **Cargo and a home at sea:** the hold and storage, furnishings, bunks, a firehearth and a clay oven that cook as
+  vanilla's do, lanterns. Her sides can be painted and her bottom sheathed in lead, copper or brass. Building and
+  interior arrangement are still being developed.
+- **Animals aboard:** lead a tamed animal on a rope through an open entry port from a quay alongside, or play the flute
+  on deck to call your elk aboard; tie it to a fence post placed aboard. To get one into the hold, take up the hold
+  ladder, open the hatch and use it with the rope in hand: the animal is lowered in a sling.
+- **Damage, water and repairs:** grounding, collisions, wear and gunfire damage the hull, sails and rigging. Water comes
+  in through leaks and open ports; work the pump to get it out. Hull panels, ribs and beams can be replaced, and
+  sails, rigging, masts and the rudder mended. A ship that sinks to the bottom becomes a wreck with her cargo in and
+  beside her.
+- **Guns:** bronze guns and swivels; load, lay and fire from the gun.
+- **Ice:** ice stops a ship as a shore does (vanilla's frozen lakes, Cylinder World's sea ice). By default she can't
+  break it, as ships of her time couldn't; the server option `BreakIce` changes that for ice one block thick.
+- **Shared voyages:** a crew list on her bronze plaque (her captains add and remove names), a name board, and a metal
+  plate by the helm that binds your spawn to her. While anyone sleeps in a bunk aboard, the watch wakes them for land
+  ahead, rising water, grounding, being hit, or a change in wind or sea.
 
-Requires the existing Vintage Story installation and .NET SDK used by Magelan.
-Ships.dll references nothing of Sea; its bridge `sea-bridge/ShipsSea.csproj` (built by `Hansa.csproj`, shipped as
-`native/ShipsSea.dll`) references an existing Sea build (`-p:SeaRoot=<Sea checkout>`, default the sibling `..\Sea`);
-neither builds or alters Sea.
+## Controls
+
+On-screen hints describe the fixture you are looking at. The main ones:
+
+| Where | Keys |
+|---|---|
+| Helm (right-click it to take it) | W/S sails · A/D turn her bow to port/starboard · Ctrl sweeps (sails furled) · Space anchor · Shift leave the helm |
+| Under the sweeps | hold W ahead / S astern · A/D turn her · Ctrl back to sail · Space anchor · Shift leave the helm |
+| Ratlines, ladders, rope ladder | W / Space up · S / Shift down |
+| Pin rail | right-click: set more sail · Shift + right-click: take sail in |
+| Guns | hold right-click on the gun to lay it where you look (its port opened and the gun run out first) · left-click: fire · Shift + right-click: house it |
+| Pump | hold right-click to work it |
+| Repairs | hold right-click with the material the hint names (planks, caulk, and so on) |
+| Building mode | B (rebindable in the controls) |
+| Wind panel | Ctrl+U (rebindable) |
+
+If she runs aground, back off under the sweeps (at the helm, sails furled: Ctrl, then hold S) or turn away.
+
+## With and without Sea
+
+Ships has no hard dependency on Sea. When Sea 0.6.0 or later is installed, Ships uses Sea's wind, waves, sea state,
+surf, currents and its water cut, which keeps the sea out of her hull. Without Sea, Ships writes one note in the log
+and works this way:
+
+- **Wind:** from a mod that publishes it through the open sea contracts (such as Earth), else the wind of another mod's
+  sea, so sails and waves agree, else vanilla's wind just above sea level. Vanilla gives only an east-west strength,
+  so that wind always blows from the west or the east. On vanilla's wind Ships warns that there is no wind model: a
+  chat line when the world is up, a warning in the logs, and an orange line on the wind panel ("No wind model: vanilla
+  wind, east or west only").
+- **Waves:** another mod's waves through the open sea contracts, else calm: she floats level on still water.
+- **Water in her hull:** a mod that publishes hull support through the open sea contracts gets her hull registered.
+  Otherwise Ships handles it itself: no drowning in her hold, no underwater fog or tint for a camera in it, and a level
+  lid drawn just above the still water inside her hull, as vanilla's boats hide their water. From above you see no
+  water surface inside her. With your eyes below the still-water level in her hold you still see the water's surface
+  overhead, and a sea higher than the lid (another mod's waves, or her settling while she floods) shows inside her.
+
+The changes to the vanilla raft and sailboat (riding waves, sailing by the wind, flooding and bailing) come from Sea,
+not from Ships. Without Sea, vanilla boats behave as in vanilla.
+
+## Compatibility
+
+- **Sea** 0.6.0 or later: optional, see above.
+- **Earth:** optional. Earth publishes its wind through the open sea contracts, so the caravel sails by Earth's winds
+  with or without Sea.
+- **Sea Monsters:** an add-on that requires Ships; it adds Kraken encounters.
+- **World Map** and **Astra Terra for Earth** are recommended companions for long voyages (charts and navigation; the
+  sky and daylight). Ships draws a layer of ships on the game's world map.
+- **Magelan:** Ships grew out of Magelan, the author's own earlier ship mod. Magelan ships do not load in Ships, and
+  there is no migration.
+- **Rough Seas:** Sea and Rough Seas are not supported together at present (see Sea's page). Shared ship development
+  with hoblin, the author of Rough Seas, has been discussed as a future possibility; it is not part of this release.
+
+## Commands
+
+Server (`/`):
+
+- `/ships info`: the nearest ship's state (position, heading, speed, sails, rudder, anchor, crew, height, waves,
+  damage).
+- `/ships board` (creative mode or admins): climb aboard the nearest ship.
+- `/ships spawn [ship]` (game-mode permission): put a ship (default the caravel) on the water in front of you.
+- `/ships remove` (game-mode permission): remove the nearest ship; her cargo is dropped.
+- Testing (game-mode permission): `/ships damage`, `/ships repairall`, `/ships flood <tonnes>`, `/ships fire`,
+  `/ships target`, `/ships wreck`. Each command's help text gives its arguments.
+
+Client (`.`, your own screen only):
+
+- `.ships`: sea legs, a small window for how much of the ships' rolling you see.
+- `.ships seamotion <0..1>`: how much ships move with the sea on your screen (0 to 1, or 0% to 100%).
+- `.ships steadyhorizon [on|off]`: keep your view level on a rolling deck.
+- `.ships shadows [on|off]`: ships cast shadows (the game's own shadows must be on too).
+- `.ships wind [on|off]`: the wind panel aboard (true and apparent wind, force, and at the helm the point of sail).
+- `.ships pennants [on|off]`: the masthead pennants.
+- `.ships build [on|off]`: building mode (the hotkey is B).
+- `.ships notes [show <n>|delete <n>|clear]`: the surveyor's chalk's notes. The chalk (in the creative inventory) is for
+  reporting what you find: right-click makes a note about what is in the crosshair, saved to
+  `ModData/ships-notes.json` and `.md`.
+- `.ships damagecheck`, `.ships watercheck`: diagnostics of how the ship in the crosshair (or the nearest) draws her
+  damage and her water.
+
+## Configuration
+
+Server: `VintagestoryData/ModConfig/ships.json`.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `SpeedMultiplier` | 1.5 | multiplies every ship's top speed (and her oars); 1 is real speed |
+| `SailByWind` | true | ships sail by the wind and can't sail into it; off, the sails are a throttle (full sail = top speed whatever the wind) |
+| `PointCloser` | 0 | degrees closer to the wind every ship points than her design (negative: less close); never closer than 35° |
+| `Windage` | 1 | the wind on hull, castles and rig drives her even under bare poles (0: only sails drive her) |
+| `CrawlSpeed`, `CrawlAsternSpeed`, `CrawlTurn`, `CrawlRampSeconds` | 1.5, 1, 6, 2 | under the sweeps: blocks a second ahead and astern, degrees a second turning, seconds to pick up or lose way |
+| `StopWhenUnmanned`, `UnmannedStopSeconds` | true, 5 | drop anchor and furl the sails when nobody is aboard |
+| `LayUpWhenCrewOffline` | true | a ship with a crew list lies laid up (anchored, furled, closed to others, no water, damage or wear) while none of her crew is online |
+| `RejoinShipOnLogin` | true | a player who logged out aboard comes back aboard her wherever she is now |
+| `ShipWatch`, `WatchAheadSeconds` | true, 45 | the watch wakes sleepers aboard; how many seconds of her way it looks ahead for land (16 to 96 blocks) |
+| `CozyCabins` | true | cabins keep rain, hail and cold out, and stoves warm the room |
+| `ProtectHulls` | true | no placing blocks inside a ship's hull |
+| `ShipSpawn` | true | the plate by the helm can bind your spawn to her |
+| `Damage` | true | ships take damage, leak, founder and sink; seams and sails wear and bottoms foul |
+| `GroundingDamage`, `HullDamage`, `CannonDamage` | 1 | factors on damage from grounding and collisions, on any blow to hull, decks, rudder, masts and rigging, and from shot |
+| `Leaks`, `Pumps` | 1 | factors on how fast water comes in and how fast the pumps get it out (200 litres a stroke) |
+| `Wear`, `SailWear`, `SeamWear`, `Fouling` | 1 | factors on wear with time (0: none); the last three multiply `Wear` |
+| `SailDamage` | 1 | how hard sails tear (too much sail in a gale, taken aback, shot) |
+| `SailStrainForce`, `SailTearForce` | 9, 10 | the Beaufort force from which full sail strains, and from which strained sails tear |
+| `BreakIce` | false | a ship under way breaks ice one block thick, losing way to it |
+| `Cannons` | true | guns can be laid and fired; shot holes ships and hurts creatures and players (PvP rules) |
+| `CannonsNeedShot` | false | manual run-in and powder-and-shot loading; off, automatic reload using one blasting powder per shot from the firing player's inventory |
+| `CannonsBreakBlocks` | false | cannon balls break a few soft blocks (not stone, ore or metal, not in a claim the shooter may not build in) |
+| `Wrecks` | true | a ship sunk to the bottom becomes a wreck of world blocks, her cargo in chests and vessels; off, she lies on the bottom as she is |
+| `Hearth`, `Oven` | true | the firehearth and the clay ovens work |
+| `WorkingBlocks`, `WorkingBlockCodes` | false; forge, bellows, anvil, quern, barrel, crock, bloomery* | development switch: vanilla working blocks placed aboard work as ashore. Untested; leave it off |
+
+Client, per player: `ModConfig/ships-client.json` holds the `.ships` settings above (`SeaMotion`, `SteadyHorizon`,
+`ShipShadows`, `WindPanel`, `Pennants`).
+
+## Known limitations
+
+- An early release: historical accuracy, construction, handling and balancing are ongoing.
+- Not yet tested in game: multiplayer; without Sea, sailing on vanilla wind at length, the water lids, and the
+  breathing and camera handling in the hold.
+- Without Sea and without another mod's wind, the wind blows only from the east or the west.
+- The experimental rowing boat is withdrawn: it can't be crafted and is not in the creative inventory or handbook.
+  Rowing boats already in a world are kept.
+- Working blocks aboard are behind a development switch and off.
+- Placing your own stairs on a ship is still rough.
+
+## Plans
+
+- A carrack or nao inspired by [Nao Victoria](https://www.fundacionnaovictoria.org/history-nao-victoria/), a larger
+  ocean-going vessel. It is planned, not part of this release.
+- More historically accurate ships, keeping gameplay adaptations explicit.
+- A staged shipbuilding process in place of the charter, removable structural parts, fittings and interior arrangement.
+- Better handling, wave response, damage, flooding, performance and multiplayer behaviour.
+
+## Reporting problems
+
+Include the game, Ships and Sea versions, your other mods, the vessel, the wind and sea conditions, the steps to
+reproduce it, and relevant logs and screenshots.
+
+## For other mods and modders
+
+- Mod ID and asset domain `ships`; the C# namespace is `Hansa` (the mod's development name).
+- `Ships.dll` has no reference to Sea. Everything typed against Sea is in a small bridge, [sea-bridge/](sea-bridge/ShipsSea.csproj)
+  (`ShipsSea.dll`, referencing `Sea.dll` and `Ships.dll`), built after `Ships.dll` and shipped in the zip as
+  `native/ShipsSea.dll`. At start [src/SeaLink/SeaBridgeLoader.cs](src/SeaLink/SeaBridgeLoader.cs) looks for the mod
+  `sea`; if it is new enough it loads the bridge and binds it per side.
+- Without Sea's typed API, Ships reads the open sea contracts in `api.ObjectCache`: `seacontracts:weather` (wind),
+  `seacontracts:seastate` (`at`, `shelter`, `current`, `surf`), `seacontracts:surface` (`trains`, `seconds`,
+  `height`, `pose`), and registers its hulls and dry places with a `seacontracts:hulls` owner (`register`,
+  `registerDry`). The waves reach the ship's motion through `WaveTrains` ([src/Ship/WaveTrains.cs](src/Ship/WaveTrains.cs)).
+- `ModConfig/ships-dev.json` with `{ "SeaBridge": false }` makes Ships ignore an installed Sea's typed API and read it
+  through the open contracts only, as another mod's boat would. For development; absent in play.
+- [src/Construction](src/Construction) is a pure C# construction core (designs and a block-kind library to cells,
+  geometry, collision and support rules). It is compiled into the mod but not yet connected to the game.
+
+## Build and test
+
+The project references the game's DLLs from `VintageStoryPath` (or the `VINTAGE_STORY` environment variable, else
+`%APPDATA%\Vintagestory`). The bridge needs an existing Release build of Sea; `Ships.dll` itself doesn't. Neither
+build changes Sea.
 
 ```powershell
-dotnet build Hansa.csproj
+dotnet build Hansa.csproj -c Release -p:SeaRoot="<Sea checkout>"   # release/ships-<version>.zip; refuses to overwrite an existing zip
+dotnet build Hansa.csproj                                          # Debug; without a Sea build, Ships alone with a warning
 dotnet run --project tests/ConstructionTests/ConstructionTests.csproj
-dotnet run --project tests/HansaTests/HansaTests.csproj -- grid
-dotnet run --project tests/HansaTests/HansaTests.csproj
+dotnet run --project tests/HansaTests/HansaTests.csproj            # full offline pass
+dotnet run --project tests/HansaTests -c Release -- sea-bridge     # after a Release build; also sea-coast, wave-trains, grid
 ```
 
-`tools/run_selftest.sh` runs the self-test on a local dedicated server. Its config's
-`"Only": "grid"` (`testserver/ModConfig/hansa-selftest.json`) runs just the grid carrack:
-launched, laid, climbed, sealed, afloat, sailed, her doors, hatches, deck cells, a holed panel and
-a broadside. `"Ship": "hansa-carrack"` runs the whole inherited self-test on her.
+`tools/run_selftest.sh` (Git Bash) runs the self-test on a local dedicated server. It reads the packages from
+`SHIPS_ZIP` and `SEA_ZIP` (or `SEA_ROOT`), a server config template from `TEMPLATE_CONFIG`, and
+`HANSA_SELFTEST_ONLY` to run one part (for example `grid`).
 
-`ConstructionTests` checks the construction core in plain .NET. `-- --dump` prints the cell
-slots of two cross-sections; `-- --export <file>` writes visible faces as JSON.
+## Credits
 
-## Preview
+- Caravel inspiration: *Boa Esperança*. Carrack reference: Nao Victoria, documented by
+  [Fundación Nao Victoria](https://www.fundacionnaovictoria.org/history-nao-victoria/). These are historical
+  references, not an affiliation or endorsement.
+- The Ships logo uses the wheel from the mod's own caravel model, with its wooden and bronze fittings.
+- The guns' report is cut from Vintage Story's own recorded explosion sounds.
+- Ships continues the author's earlier Magelan work: its sailing, waves, walking aboard, crew, working vanilla blocks, cooking, guns, flooding,
+  repairs and persistence code came from Magelan; the ship geometry is rebuilt around a data-defined block grid.
 
-```powershell
-dotnet run --project tools/HansaPreview/HansaPreview.csproj [design.json] [--out dir]
-```
+**AI disclaimer:** AI tools are used in development. The ideas and design are mine, and I put extensive work into testing, refining and improving the mod.
 
-The command builds a design with the same construction core and writes `docs/preview/<code>.glb`
-(opens in Blender or Windows 3D Viewer) and `docs/preview/<code>.html`. The HTML file is a
-self-contained WebGL2 viewer: depth-buffered, using the game's own textures with one repeat per
-block, with part toggles, cut planes, a cell-edge overlay and a waterline plane. Serve the folder
-locally (for example `python -m http.server 8765 --directory docs/preview`) and open
-`two-bay.html`. The page address can pick a view and options: `#exterior`, `#cutaway`,
-`#section` or `#lower`, plus `,edges` or `,water`. Textures are read from the installed game
-(`VINTAGE_STORY` or `%APPDATA%\Vintagestory`).
+## Licence
 
-## Fork provenance
-
-`docs/fork-manifest.json` records the source files and their SHA-256 hashes.
-The source was labelled 0.3.30 but contained parked work and 0.3.29 generated
-assets. It is a development snapshot, not a trusted release. Historical notes are
-under `docs/legacy`; `tools/shipgen` is the retained generator for reference.
-Build output, ZIPs, test worlds and parked experiment copies were not carried over.
-
-At the fork the asset domain, entity classes, channels, saved attribute keys and commands were
-`hansa`; since 0.1.0-dev.18 they are `ships` (suite decision D39), and only the C# namespace stays
-`Hansa`. Ships saved as `hansa:` entities, and Magelan ships, do not load; there is no migration.
-The fork's baseline commit is `c6c217f`. The repository is the private
-`andrisberzins-1/VS-Ships-mod` (remote `origin`); release versions also go to the public
-`Temporal-Poets-Society/VS-Ships-mod` (remote `tps`). Old lines that were not merged are kept as
-`archive/*` tags.
-
-See `docs/grid-contract.md` for the accepted direction and remaining work.
+GPL-3.0. See [LICENSE](LICENSE).
