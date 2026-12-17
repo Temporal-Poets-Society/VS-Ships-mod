@@ -1,12 +1,13 @@
 // (31 October 2026) the caravel's bill of materials in bundles, each a full grid at vanilla stack sizes
 // (docs/proposals/caravel-charter-bom.md); the charter takes 7 planking, 1 frames, 1 spars, 1 sails, 1 rigging,
-// 64 resin and 64 flax fibres: 3,584 boards, 288 support beams, 50 debarked logs, 244 linen, 176 rope, 256 nails
+// 64 resin and 64 flax fibres: 3,584 boards, 256 support beams, 50 debarked logs, 244 linen, 176 rope, 256 nails
 // and strips and 12 iron ingots in all
 // (13 November 2026, SH-0012, the author: craftable without cannons) she comes without guns; her ten gun places are
 // fitted later with bronze guns (recipes/grid/gun.json), one at a time aboard. The battery bundle (five guns) is no
 // longer made; one kept from 0.1.0 is unpacked into its guns (ItemGunBattery).
 // planking: 512 boards and their nails and strips (hull, decks, castles, bulwarks: about 930 m2)
-// frames: 288 support beams (her 197 rib and 31 beam cells, the yards and the rudder) and iron knees
+// frames: 256 support beams (her 197 rib and 31 beam cells, and part of the yards and the rudder) and iron knees;
+// 32 a slot, the support beam's stack size (SH-0045: 36 a slot could not be crafted)
 // spars: 50 debarked logs (keel, stem and sternpost, the two masts) and iron for bands and pintles
 // sails: 244 linen (main 145 m2, mizzen 98 m2) and 56 rope for their boltropes
 // rigging: 120 rope (shrouds, halyards, sheets, tacks, the anchor cable) and the anchor's iron
@@ -24,7 +25,7 @@
 	{
 		ingredientPattern: "BBB,BNB,BBB",
 		ingredients: {
-			"B": { type: "block", code: "game:supportbeam-*", quantity: 36 },
+			"B": { type: "block", code: "game:supportbeam-*", quantity: 32 },
 			"N": { type: "item", code: "game:metalnailsandstrips-iron", quantity: 32 }
 		},
 		width: 3, height: 3,

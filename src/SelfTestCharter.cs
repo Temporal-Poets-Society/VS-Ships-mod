@@ -33,6 +33,20 @@ namespace Hansa
                 }
             Check(missing.Count==0,"charter: every bundle and charter ingredient is a real item ("+(missing.Count==0?"all found":string.Join(", ",missing))+")");
 
+            // (SH-0045) a grid slot holds one stack, so no ingredient may ask for more than its item stacks to
+            var tooMany=new List<string>();
+            int slots=0;
+            foreach(var r in sapi.World.GridRecipes.Where(r=>r.Output?.Code?.Domain=="ships"))
+                foreach(var ing in r.ResolvedIngredients.Where(i=>i?.Code!=null))
+                {
+                    slots++;
+                    var all=ing.Type==EnumItemClass.Block ? sapi.World.Blocks.Cast<CollectibleObject>() : sapi.World.Items;
+                    var matched=all.Where(c=>c?.Code!=null && WildcardUtil.Match(ing.Code,c.Code)).ToList();
+                    int holds=matched.Count==0 ? 0 : matched.Min(c=>c.MaxStackSize);
+                    if(ing.Quantity>holds) tooMany.Add($"{r.Output.Code.Path}: {ing.Quantity} {ing.Code}, a stack holds {holds}");
+                }
+            Check(slots>0 && tooMany.Count==0,$"SH-0045: every ingredient of Ships' {slots} recipe slots fits one stack ("+(tooMany.Count==0?"all fit":string.Join("; ",tooMany.Distinct()))+")");
+
             // what one charter takes in raw materials, through its bundles
             var byOutput=recipes.ToDictionary(r=>r.Output.Code.Path);
             var raw=new Dictionary<string,int>();
@@ -48,7 +62,7 @@ namespace Hansa
             }
             Add("shipdeed-caravel",1);
             var want=new Dictionary<string,int> {
-                ["plank"]=3584,["supportbeam"]=288,["debarkedlog"]=50,["linen"]=244,["rope"]=176,
+                ["plank"]=3584,["supportbeam"]=256,["debarkedlog"]=50,["linen"]=244,["rope"]=176,
                 ["metalnailsandstrips"]=256,["ingot-iron"]=12,["resin"]=64,["flaxfibers"]=64
             };
             string got=string.Join(", ",raw.OrderBy(kv=>kv.Key).Select(kv=>kv.Key+" "+kv.Value));

@@ -1,5 +1,11 @@
 # Ships changelog
 
+## 0.1.3 (17 December 2026)
+
+- **The caravel can now be crafted in survival.** The frames bundle asked for 36 support beams in each slot, but
+  support beams stack only to 32, so neither it nor the caravel's charter could be crafted. It now takes 32 in each
+  slot, 256 in all. Thanks to oxymoronic for the report.
+
 ## 0.1.2 (16 November 2026)
 
 - **The caravel sails like a lateen-rigged ship.** She now points to 50° off the true wind (was 60°) and has a sailing
