@@ -1,5 +1,10 @@
 # Ships changelog
 
+## 0.1.4 (17 December 2026)
+
+- **For game version 1.22 only.** The mod is the same as 0.1.3, which was marked for 1.23 on the Mod DB by mistake. Ships
+  for 1.23 will be a separate release.
+
 ## 0.1.3 (17 December 2026)
 
 - **The caravel can now be crafted in survival.** The frames bundle asked for 36 support beams in each slot, but
