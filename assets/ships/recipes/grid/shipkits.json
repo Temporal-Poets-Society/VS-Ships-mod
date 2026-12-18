@@ -5,7 +5,8 @@
 // (13 November 2026, SH-0012, the author: craftable without cannons) she comes without guns; her ten gun places are
 // fitted later with bronze guns (recipes/grid/gun.json), one at a time aboard. The battery bundle (five guns) is no
 // longer made; one kept from 0.1.0 is unpacked into its guns (ItemGunBattery).
-// planking: 512 boards and their nails and strips (hull, decks, castles, bulwarks: about 930 m2)
+// planking: 512 boards and their nails and strips (hull, decks, castles, bulwarks: about 930 m2);
+// the nails not in the middle: that is vanilla's chest and crate, which the grid then makes instead (SH-0047)
 // frames: 256 support beams (her 197 rib and 31 beam cells, and part of the yards and the rudder) and iron knees;
 // 32 a slot, the support beam's stack size (SH-0045: 36 a slot could not be crafted)
 // spars: 50 debarked logs (keel, stem and sternpost, the two masts) and iron for bands and pintles
@@ -14,7 +15,7 @@
 // the caravel's charter: her bundles, and resin and flax fibres to caulk her seams
 [
 	{
-		ingredientPattern: "PPP,PNP,PPP",
+		ingredientPattern: "PPP,PPP,PNP",
 		ingredients: {
 			"P": { type: "item", code: "game:plank-*", quantity: 64, skipVariants: ["veryaged", "rotten", "veryrotten"] },
 			"N": { type: "item", code: "game:metalnailsandstrips-iron", quantity: 32 }

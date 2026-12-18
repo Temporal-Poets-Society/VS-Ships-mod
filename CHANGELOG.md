@@ -1,5 +1,11 @@
 # Ships changelog
 
+## 0.1.5 (19 December 2026)
+
+- **The caravel's planking can now be crafted in survival.** Its recipe was laid out like the wooden chest, so the
+  crafting grid always gave a chest. The nails and strips now go in the bottom middle slot, with boards in the other
+  eight. The amounts are the same. Thanks to oxymoronic for the report.
+
 ## 0.1.4 (17 December 2026)
 
 - **For game version 1.22 only.** The mod is the same as 0.1.3, which was marked for 1.23 on the Mod DB by mistake. Ships

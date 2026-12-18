@@ -47,6 +47,30 @@ namespace Hansa
                 }
             Check(slots>0 && tooMany.Count==0,$"SH-0045: every ingredient of Ships' {slots} recipe slots fits one stack ("+(tooMany.Count==0?"all fit":string.Join("; ",tooMany.Distinct()))+")");
 
+            // (SH-0047) the grid makes the first shaped recipe that matches: each Ships recipe laid out with full stacks, in
+            // every wood and metal it takes, must match itself and no other
+            var crafter=new HearthTestPlayer((Vintagestory.Server.ServerMain)sapi.World,new EntityPlayer {Api=sapi});
+            var shaped=sapi.World.GridRecipes.Where(r=>r.Enabled && !r.Shapeless && r.ResolvedIngredients!=null).ToList();
+            var clashes=new SortedSet<string>();
+            int layouts=0;
+            foreach(var r in shaped.Where(r=>r.Output?.Code?.Domain=="ships" || r.Name?.Domain=="ships"))
+            {
+                var takes=r.ResolvedIngredients.Select(i=>i==null ? null : sapi.World.Collectibles.Where(c=>c?.Code!=null && !c.IsMissing)
+                    .Select(c=>new ItemStack(c,c.MaxStackSize)).Where(s=>i.SatisfiesAsIngredient(s,true)).ToList()).ToList();
+                if(takes.Any(t=>t?.Count==0)) {clashes.Add(r.Output.Code.Path+": an ingredient nothing satisfies");continue;}
+                for(int n=0;n<takes.Max(t=>t?.Count??0);n++)
+                {
+                    var grid=Enumerable.Range(0,9).Select(_=>(ItemSlot)new DummySlot()).ToArray();
+                    for(int i=0;i<takes.Count;i++)
+                        if(takes[i]!=null) grid[i/r.Width*3+i%r.Width].Itemstack=takes[i][n%takes[i].Count].Clone();
+                    layouts++;
+                    if(!r.Matches(crafter,sapi.World,grid,3)) clashes.Add(r.Output.Code.Path+": does not match its own layout");
+                    foreach(var other in shaped)
+                        if(other!=r && other.Output.Code!=r.Output.Code && other.Matches(crafter,sapi.World,grid,3)) clashes.Add(r.Output.Code.Path+": also makes "+other.Output.Code);
+                }
+            }
+            Check(layouts>0 && clashes.Count==0,$"SH-0047: Ships' recipes, {layouts} layouts, each match no other recipe ("+(clashes.Count==0?"none":string.Join("; ",clashes))+")");
+
             // what one charter takes in raw materials, through its bundles
             var byOutput=recipes.ToDictionary(r=>r.Output.Code.Path);
             var raw=new Dictionary<string,int>();

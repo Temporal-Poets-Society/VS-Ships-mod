@@ -19,7 +19,7 @@ This is an early development release. The ship in it is the caravel; a larger ca
 - Vintage Story **1.22.0** or later. No other mod is required.
 - Install on the server **and** every client (the mod is required on both sides). Put `ships-<version>.zip` in your
   `Mods` folder without extracting it.
-- **Sea 0.6.0 or later** is optional and strongly recommended (Ships 0.1.4 was tested with Sea 0.6.4). With an older
+- **Sea 0.6.0 or later** is optional and strongly recommended (Ships 0.1.5 was tested with Sea 0.6.4). With an older
   Sea, Ships says Sea is too old (in chat and on the wind panel) and runs as without it until Sea is updated.
 - **Earth** is optional. If you use it, install its data parts and companions as Earth's own instructions say.
 - Magelan ship saves are not converted: Magelan ships do not load in Ships.
