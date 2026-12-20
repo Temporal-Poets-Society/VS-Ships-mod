@@ -54,7 +54,8 @@ namespace HansaTests
             Check(!Body(-4,-1.875,0),"153: a body entirely below the raised leaf swing does not block it");
             Check(pieces.Pick(new Vec3d(-4,3,0),new Vec3d(0,-1,0),4,out _)==null,"153: an open hatch has no selection box across its old closed plane");
             hatch.Open=false;
-            Check(pieces.Pick(new Vec3d(-4,3,0),new Vec3d(0,-1,0),4,out _)==null,"153: the gap between closed leaves is not a phantom face");
+            // (SH-0048) till 0.1.5 the seam between the shut leaves picked nothing, and a player on her centre line couldn't open it
+            Check(pieces.Pick(new Vec3d(-4,3,0),new Vec3d(0,-1,0),4,out double lid)==hatch && Math.Abs(3-lid-hatch.Box[4])<1e-6,"153: shut, the lid is whole: the seam between its leaves is the hatch too");
             Check(pieces.Pick(new Vec3d(-4,1.25,1),new Vec3d(0,0,-1),1,out _)==null,"153: fixed coaming is not a moving leaf's selection box");
 
             var mounts=MountLayout.Build(def);

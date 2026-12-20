@@ -68,6 +68,19 @@ namespace HansaTests
                 }
             foreach(var s in misses) Console.WriteLine("  miss "+s);
             Check(n>500 && missed==0 && refused==0,$"158: {n} rays over the shut hatch's top, from both ends and sides: {missed} not aimed at it, {refused} refused by the server");
+            // (SH-0048) along the line where the two leaves meet (they're drawn 1/32 apart), from a player standing on it: seen
+            // through, the crosshair was on "Woodwork" and a click did nothing. Her centre line, where one walks up to the hatch
+            int seam=0,through=0;
+            double mid=(hatch.Box[2]+hatch.Box[5])/2;
+            foreach(double side in new[]{-.015,-.01,0,.01,.015})
+                foreach(var feet in new[]{new Vec3d(-5.70,1.13,mid+side),new Vec3d(-6.70,1.13,mid+side),new Vec3d(-4,1.5,mid+side)})
+                    for(double x=hatch.Box[0]+.05;x<hatch.Box[3];x+=.05) {
+                        var eye=feet.AddCopy(0,eyeH,0);var aim=new Vec3d(x,hatch.Box[4],mid+side);var d=aim.SubCopy(eye).Normalize();
+                        if(eye.DistanceTo(aim)>range-.05) continue;
+                        seam++;var (p,_,_)=Client(eye,d);
+                        if(p!=hatch || !Server(eye,p)) through++;
+                    }
+            Check(seam>100 && through==0,$"SH-0048: {seam} rays along the seam between the hatch's leaves: {through} went through it");
             // (the leaves rise to 100°, past upright: a body beside them clears once its middle is 0.39 past the hinge edge, 0.32 at
             // 90°; one beside the coaming (0.125 wide) stands with its middle 0.425 out or more: the swing never refused the clicker)
             bool natural=true;
@@ -87,7 +100,39 @@ namespace HansaTests
                   Out(oldShip,"main:-6:-1") && Out(oldShip,"main:-5:-1") && !Out(oldShip,"main:-4:-1") && Out(oldShip,"beam:main:-6:-1") && moved.NewlyLaid.Count==0 &&
                   !Out(fresh,"main:-6:-1") && Out(fresh,"main:-5:-1") && Out(fresh,"main:-4:-1") && !Out(fresh,"beam:main:-6:-1") && !Out(mineState,"main:-6:-1"),
                 "158: an older caravel keeps her opening at -6..-4 ("+string.Join(", ",moved.Notes)+"), a player's own cell stays hers, a new one opens -5..-3");
+            HatchFixturesAimed(root);
             Console.WriteLine(failures==before?"notes158 ALL OK":$"notes158 {failures-before} FAILED");
         }
+
+        /// <summary>
+        /// (SH-0048) The hatches a design builds in (fixtures: the nao's, the carracks'), shut: aimed at from standing height
+        /// before, behind, beside and over them, their middle lines among the rays, the crosshair is on the hatch.
+        /// </summary>
+        static void HatchFixturesAimed(string root)
+        {
+            foreach(var path in System.IO.Directory.GetFiles(System.IO.Path.Combine(root,"assets","ships","config","ships"),"*.json").OrderBy(x=>x)) {
+                string code=System.IO.Path.GetFileNameWithoutExtension(path);
+                var (def,_)=LoadHullDesign(root,code);
+                foreach(var f in def.Fixtures.Where(f=>f.Type=="hatch" && f.Sel!=null && f.Box!=null)) {
+                    var grid=def.Grid.Clone();
+                    foreach(var g in def.Fixtures) if(g.Opens && g.Box!=null) grid.Fill(g.Box);
+                    double cx=(f.Box[0]+f.Box[3])/2,cz=(f.Box[2]+f.Box[5])/2,hx=(f.Box[3]-f.Box[0])/2,hz=(f.Box[5]-f.Box[2])/2,top=f.Box[4];
+                    int n=0,missed=0;string first=null;
+                    foreach(var (ex,ez) in new[]{(cx-hx-.7,cz),(cx+hx+.7,cz),(cx,cz-hz-.7),(cx,cz+hz+.7),(cx,cz)})
+                        for(int i=-9;i<=9;i++) for(int j=-9;j<=9;j++) {
+                            var eye=new Vec3d(ex,top+1.65,ez);var aim=new Vec3d(cx+hx*i/10,top,cz+hz*j/10);var d=aim.SubCopy(eye).Normalize();
+                            // (something of hers standing between: not this hatch's fault)
+                            if(grid.Raycast(eye,d,4.5)<eye.DistanceTo(aim)-.45) continue;
+                            n++;
+                            if(!ShipParts.Ray(def,grid,0,0,0,0,0,0,WorldOf(eye),WorldOf(d),4.5,_=>true,_=>false,_=>null,out var hit) || hit.Fixture!=f) {
+                                missed++;first??=$"from {eye} to {aim}: {hit.Fixture?.Code??hit.Part.Kind.ToString()}";
+                            }
+                        }
+                    Check(n>300 && missed==0,$"SH-0048: {code}'s {f.Code}: {n} rays at it shut, {missed} not on it{(first==null?"":" ("+first+")")}");
+                }
+            }
+        }
+
+        static Vec3d WorldOf(Vec3d l) { ShipFrame.ToWorld(0,0,0,l.X,l.Y,l.Z,out double x,out double y,out double z);return new Vec3d(x,y,z); }
     }
 }

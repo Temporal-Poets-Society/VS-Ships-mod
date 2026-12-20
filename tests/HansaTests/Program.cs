@@ -478,6 +478,7 @@ namespace HansaTests
             Notes151(root);
             Notes153(root);
             Notes157(root);
+            Notes158(root);
 
             Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED");
             return failures == 0 ? 0 : 1;

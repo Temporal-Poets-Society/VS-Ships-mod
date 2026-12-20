@@ -1,5 +1,10 @@
 # Ships changelog
 
+## 0.1.6 (20 December 2026)
+
+- **The main hatch opens from her centre line.** Aimed at the seam between its two leaves, the crosshair said "Woodwork"
+  and a click did nothing.
+
 ## 0.1.5 (19 December 2026)
 
 - **The caravel's planking can now be crafted in survival.** Its recipe was laid out like the wooden chest, so the

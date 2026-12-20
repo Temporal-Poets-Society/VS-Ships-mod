@@ -90,6 +90,13 @@ namespace Hansa
                     normal=new[]{nn[0]-o.X,nn[1]-o.Y,nn[2]-o.Z};t=hit;
                     }
                 }
+                // (SH-0048) shut, it's one lid: not seen through the seam its two leaves are drawn with
+                if (!piece.Open)
+                {
+                    var b=piece.Box;
+                    double hit=ShipFittings.RayBox(o,d,new Cuboidd(b[0],b[1],b[2],b[3],b[4],b[5]));
+                    if(hit>=0 && hit<=range && hit<t) { t=hit;normal=BoxNormal(o,d,b); }
+                }
                 return normal!=null;
             }
             if (piece.Role == PieceRole.Door && piece.Open && piece.Pivot != null && piece.Box != null)
