@@ -13,7 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Literata,Georgia,serif;overflow:hidden}
-#app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto auto}   /* the view takes the window's height less the UI's under it; nothing lies over the view */
+#app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto auto clamp(200px,40vh,440px);grid-template-rows:minmax(0,1fr) auto auto clamp(200px,40dvh,440px)}   /* the view: the whole width, not the whole height; the panels under it are always there, and nothing lies over the view */
 #view{position:relative;background:#12303a;overflow:hidden;touch-action:none}
 #view canvas{display:block;width:100%;height:100%}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:#2a3440;font-size:15px;padding:16px;text-align:center}
@@ -35,24 +35,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #steptag{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
 #steptag span{color:var(--mute)}
 #tag{flex:0 1 auto;max-width:50%;overflow:hidden;text-overflow:ellipsis;color:var(--acc)}#tag:empty{display:none}
-/* the selected timber's strip under the bar */
-#selbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:4px max(8px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));border-top:1px solid var(--line);background:light-dark(#eef4fa,#16202b);font-size:13px}
-#selbar[hidden]{display:none}
-#selbar .what{flex:1 1 240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#selbar .what span{color:var(--mute)}
-#selbar .acts{display:flex;gap:4px;margin-left:auto}
-#selbar .acts button{background:none;color:var(--acc);border:1px solid var(--acc);border-radius:5px;min-height:32px;padding:2px 8px;font-size:13px}
-#selbar .acts button.x{color:var(--ink);border-color:var(--line);min-width:32px;font-size:16px}
 #ships{display:flex;gap:4px}#ships[hidden]{display:none}
 #ships button{background:none;border:1px solid var(--line);border-radius:5px;min-height:32px;padding:2px 8px;font-size:13px}
 #ships button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .sep{width:1px;align-self:stretch;background:var(--line)}
 @media(max-width:700px){h1,.sep{display:none}}
 @media(max-width:480px){.right{margin-left:0;flex:1 1 100%;justify-content:space-between}}
-/* the dock under the bar: one panel at a time, opening downward; the view gives up the height it takes */
-#dock{border-top:1px solid var(--line);background:var(--bg);overflow:auto;max-height:min(40vh,420px);max-height:min(40dvh,420px);padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-#dock[hidden],.float[hidden]{display:none}
-#pan-tabs .pane{max-width:900px}
+/* the dock under the bar: the steps, the view's settings and the timbers side by side, each scrolling by itself; a narrow
+   window has room for one, which the bar's three buttons choose */
+#dock{border-top:1px solid var(--line);background:var(--bg);min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.25fr);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.float{overflow:auto;overscroll-behavior:contain;min-height:0;padding:6px 10px}
+.float+.float{border-left:1px solid var(--line)}
+#pan-tabs{padding-top:0}
+#pan-tabs .tabs{position:sticky;top:0;z-index:1;background:var(--bg);margin:0;padding:6px 0}
+#picks{display:none;gap:4px}
+@media(max-width:900px){#dock{grid-template-columns:minmax(0,1fr)}.float:not(.on){display:none}.float+.float{border-left:0}#picks{display:flex}}
 .ctl{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;margin:2px 0}
 .ctl[hidden],.ctl [hidden]{display:none}
 .ctl label{display:flex;gap:5px;align-items:center;min-height:32px;cursor:pointer}
@@ -65,7 +62,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .act button.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
 #each{display:flex;flex-wrap:wrap;gap:0 10px}
 #cuttag{min-width:9em;font-size:13px}
-ol{list-style:none;margin:0;padding:0;display:grid;gap:3px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:3px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 #steps button{width:100%;text-align:start;background:none;border:1px solid var(--line);border-radius:5px;padding:3px 8px;min-height:32px;display:grid;font-size:13px}
 #steps button b{font-weight:600}
 #steps button span{color:var(--mute);font-size:12px}
@@ -113,7 +110,7 @@ kbd{font:12px/1 ui-monospace,monospace;border:1px solid var(--line);border-radiu
 </div>
 <div id="line"><output id="steptag" for="stepat"></output><span id="tag"></span></div>
 <div id="bar">
-  <h1>The nao, timber by timber</h1>
+  <h1>Timber by timber</h1>
   <div id="ships" role="group" aria-label="Which ship" hidden></div>
   <span class="sep"></span>
   <span class="go">
@@ -123,16 +120,17 @@ kbd{font:12px/1 ui-monospace,monospace;border:1px solid var(--line);border-radiu
   <button class="ib" id="play" type="button" aria-label="Play the build" title="Play the build">⏵ Play</button>
   </span>
   <span class="right">
-  <button class="ib" type="button" data-pan="pan-steps" aria-expanded="false" title="All building steps">Steps</button>
-  <button class="ib" type="button" data-pan="pan-ctl" aria-expanded="false" title="Levels, exploded view, cut, sails and what moves">View</button>
-  <button class="ib" type="button" data-pan="pan-tabs" aria-expanded="false" title="The selected timber, the list of timbers, sailing and the joint check">Timbers</button>
+  <span id="picks" role="group" aria-label="Which panel is shown">
+  <button class="ib" type="button" data-pan="pan-steps" aria-pressed="true">Steps</button>
+  <button class="ib" type="button" data-pan="pan-ctl" aria-pressed="false">View</button>
+  <button class="ib" type="button" data-pan="pan-tabs" aria-pressed="false">Timbers</button>
+  </span>
   <button class="ib" id="all" type="button" title="Show all (Esc)" aria-label="Show all">⟲</button>
-  <button class="ib" type="button" data-pan="pan-about" aria-expanded="false" aria-label="About this model" title="About this model and the keys">?</button>
   </span>
 </div>
-<div id="selbar" hidden role="region" aria-label="The selected timber"><span class="what" id="selwhat"></span><span class="acts"><button type="button" id="s-alone" title="Show it alone (I)">Alone</button><button type="button" id="s-nbr" title="With its joined neighbours (N)">Neighbours</button><button type="button" id="s-more" title="Its joints and faults">Details</button><button type="button" class="x" id="s-x" aria-label="Clear the selection" title="Clear the selection (Esc)">×</button></span></div>
-<div id="dock" hidden>
-  <div class="float" id="pan-ctl" hidden role="group" aria-label="View settings">
+<div id="dock">
+  <div class="float on" id="pan-steps" role="group" aria-label="All building steps"><ol id="steps"></ol></div>
+  <div class="float" id="pan-ctl" role="group" aria-label="View settings">
     <div class="ctl">
       <label><input id="lev" type="checkbox" checked> Levels and waterline</label>
       <label><input id="hat" type="checkbox"> Hatch covers off</label>
@@ -151,23 +149,23 @@ kbd{font:12px/1 ui-monospace,monospace;border:1px solid var(--line);border-radiu
     </div>
     <div id="moves"></div>
   </div>
-  <div class="float" id="pan-tabs" hidden>
+  <div class="float" id="pan-tabs">
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="t-info" aria-selected="true">Selected</button>
       <button type="button" role="tab" id="t-list" aria-selected="false">Timbers</button>
       <button type="button" role="tab" id="t-sail" aria-selected="false">Sailing</button>
       <button type="button" role="tab" id="t-faults" aria-selected="false">Joint check</button>
+      <button type="button" role="tab" id="t-about" aria-selected="false">About</button>
     </div>
     <div class="pane" id="p-info"><div id="info"><p>No timber selected. Click one in the view, or pick one under Timbers.</p></div></div>
     <div class="pane" id="p-list" hidden><input id="find" type="search" placeholder="Find a timber" aria-label="Find a timber"><div id="list"></div></div>
     <div class="pane" id="p-sail" hidden></div>
     <div class="pane" id="p-faults" hidden><div id="faults"></div></div>
-  </div>
-  <div class="float" id="pan-steps" hidden><ol id="steps"></ol></div>
-  <div class="float" id="pan-about" hidden>
-    <p class="note">Click a timber to select it. <kbd>I</kbd> shows it alone, <kbd>N</kbd> brings back its joined neighbours, <kbd>Esc</kbd> shows everything again and clears the selection (so does a click on empty space or the ×), <kbd>←</kbd> <kbd>→</kbd> step through the stages.</p>
-    <p class="note">Every timber is its own closed solid, cut by its neighbours and joined to them by a named joint. Step through the shipyard's stages, pull the timbers apart, or click any one to see it alone with its joints. <span id="made"></span></p>
-    <p class="note" id="foot">The wind slider braces every yard round to the wind and shifts the sheets, tacks and bowlines with it; the starboard anchor goes from its place on the rail to the sea's bottom and is hove in again by the capstan. Her speeds are calculated from her own hull and sails, not measured. Not there yet: door leaves. Heights are on the game's grid: one block is a metre. <span id="heights"></span></p>
+    <div class="pane" id="p-about" hidden>
+      <p class="note">Click a timber to select it. <kbd>I</kbd> shows it alone, <kbd>N</kbd> brings back its joined neighbours, <kbd>Esc</kbd> shows everything again and clears the selection (so does a click on empty space), <kbd>←</kbd> <kbd>→</kbd> step through the stages.</p>
+      <p class="note">Every timber is its own closed solid, cut by its neighbours and joined to them by a named joint. Step through the shipyard's stages, pull the timbers apart, or click any one to see it alone with its joints. <span id="made"></span></p>
+      <p class="note" id="foot"><span id="works" hidden>The wind slider braces every yard round to the wind and shifts the sheets, tacks and bowlines with it; the starboard anchor goes from its place on the rail to the sea's bottom and is hove in again by the capstan. Her speeds are calculated from her own hull and sails, not measured. </span>Heights are on the game's grid: one block is a metre. <span id="heights"></span></p>
+    </div>
   </div>
 </div>
 </div>
@@ -502,7 +500,7 @@ function drawMoves() {
   D.motions.forEach((M, k) => at[k] = M.rest);
   $('moves').innerHTML = D.motions.map((M, k) => '<label for="m' + k + '">' + esc(M.label) + '</label><button type="button" data-m="' + k + '" id="mb' + k + '">Work it</button>' +
     '<input id="m' + k + '" type="range" min="' + M.values[0] + '" max="' + M.values[M.values.length - 1] + '" step="' + (M.values[M.values.length - 1] - M.values[0] < 20 ? 0.01 : 1) + '" value="' + M.rest + '"><span id="mt' + k + '"></span>').join('');
-  $('moves').hidden = !D.motions.length;
+  $('moves').hidden = !D.motions.length; $('works').hidden = !D.motions.some(M => M.name === 'wind');
   const g = D.motions.find(M => M.ground != null); bottom.visible = false; if (g) bottom.position.set(22, g.ground, 0);
   D.motions.forEach((_, k) => say(k)); bend();
 }
@@ -583,6 +581,8 @@ function stage(i) {
   stageNow = D.stages[i].stage; only = null;
   [...$('steps').querySelectorAll('button')].forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('later', k > i); b.setAttribute('aria-pressed', k === i); });
   $('stepat').value = i;
+  const row = $('steps').querySelectorAll('button')[i].getBoundingClientRect(), pane = $('pan-steps'), box = pane.getBoundingClientRect();
+  if (row.top < box.top || row.bottom > box.bottom) pane.scrollTop += row.top - box.top - (box.height - row.height) / 2;     // the step shown stays in its list's view
   $('steptag').innerHTML = '<b>' + esc(stepName(i)) + '</b> <span>' + esc(stepWhat(i)) + '</span>';
   $('prev').disabled = i === 0; $('next').disabled = i === D.stages.length - 1;
   visible(); tag.textContent = '';
@@ -601,28 +601,20 @@ function isolate(ids, pair) {
 }
 function showAll() { only = null; visible(); tag.textContent = ''; ctl.target.copy(CENTRE); }
 const NONE = '<p>No timber selected. Click one in the view, or pick one under Timbers.</p>';
-$('s-x').onclick = () => select(-1);
-$('s-more').onclick = () => { panel('pan-tabs', true); tab('info'); };
 
-// one panel at a time in the dock under the bar; its button opens it and closes it again
-function panel(id, open) {
-  const show = open ?? $(id).hidden;
-  document.querySelectorAll('[data-pan]').forEach(b => { const on = show && b.dataset.pan === id; $(b.dataset.pan).hidden = !on; b.setAttribute('aria-expanded', on); });
-  $('dock').hidden = !show;
+// a narrow window shows one panel of the dock, which these buttons choose; a wide one shows all three
+function panel(id) {
+  document.querySelectorAll('[data-pan]').forEach(b => { const on = b.dataset.pan === id; $(b.dataset.pan).classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 }
 document.querySelectorAll('[data-pan]').forEach(b => b.addEventListener('click', () => panel(b.dataset.pan)));
 function select(i) {
   sel = i; visible();
-  $('selbar').hidden = i < 0;
   if (i < 0) { $('info').innerHTML = NONE; return; }
   const t = D.timbers[i], js = nbr.get(i) || [];
   const faults = D.faults.filter(f => f.p.includes(i));
-  $('selwhat').innerHTML = '<b>' + esc(t.n) + '</b> <span>' + esc(t.k + ', stage ' + t.s + ', ' + js.length + ' joint' + (js.length === 1 ? '' : 's')) + (t.closed ? '' : ', <span class="bad">not closed</span>') + (faults.length ? ', <span class="bad">' + faults.length + ' fault' + (faults.length > 1 ? 's' : '') + '</span>' : '') + '</span>';
-  $('s-alone').onclick = () => isolate([i]);
-  $('s-nbr').onclick = () => isolate([i, ...js.map(j => j.i)]);
   $('info').innerHTML = '<h2></h2><dl><dt>Kind</dt><dd id="i-k"></dd><dt>Stage</dt><dd id="i-s"></dd><dt>Part of</dt><dd id="i-g"></dd>' +
     '<dt>Closed</dt><dd id="i-c"></dd><dt>Volume</dt><dd id="i-v"></dd><dt>Faces</dt><dd id="i-f"></dd></dl>' +
-    '<div class="act"><button type="button" id="b-alone">Show it alone</button><button type="button" class="alt" id="b-nbr">With its joined neighbours</button></div>' +
+    '<div class="act"><button type="button" id="b-alone">Show it alone</button><button type="button" class="alt" id="b-nbr">With its joined neighbours</button><button type="button" class="alt" id="b-x">Clear</button></div>' +
     '<h2 id="i-jh"></h2><div id="i-j"></div><div id="i-x"></div>';
   $('info').querySelector('h2').textContent = t.n;
   $('i-k').textContent = t.k; $('i-s').textContent = t.s + '. ' + D.stages.find(s => s.stage === t.s).label;
@@ -631,9 +623,10 @@ function select(i) {
   $('i-jh').textContent = js.length + ' joint' + (js.length === 1 ? '' : 's');
   $('i-j').innerHTML = js.map(j => '<button type="button" class="link" data-i="' + j.i + '">' + esc(D.timbers[j.i].n) + ' <small>' + esc(j.k) + (j.ok ? '' : ', open') + '</small></button>').join('');
   $('i-x').innerHTML = faults.length ? '<h2 class="bad">' + faults.length + ' fault' + (faults.length > 1 ? 's' : '') + '</h2>' + faults.map(f => faultBtn(f)).join('') : '';
+  $('b-x').onclick = () => select(-1);
   $('b-alone').onclick = () => isolate([i]);
   $('b-nbr').onclick = () => isolate([i, ...js.map(j => j.i)]);
-  tab('info');
+  tab('info'); panel('pan-tabs');
 }
 function faultBtn(f) {
   const k = D.faults.indexOf(f);
@@ -646,7 +639,7 @@ function showFault(k) {
 }
 
 function tab(name) {
-  for (const n of ['info', 'list', 'sail', 'faults']) { $('t-' + n).setAttribute('aria-selected', n === name); $('p-' + n).hidden = n !== name; }
+  for (const n of ['info', 'list', 'sail', 'faults', 'about']) { $('t-' + n).setAttribute('aria-selected', n === name); $('p-' + n).hidden = n !== name; }
 }
 function drawList() {
   const q = $('find').value.trim().toLowerCase();
@@ -679,7 +672,7 @@ for (const el of [$('info'), $('list'), $('faults')]) el.addEventListener('click
   const b = e.target.closest('button[data-i],button[data-f]'); if (!b) return;
   if (b.dataset.f != null) showFault(+b.dataset.f); else { const i = +b.dataset.i; if (only && !only.has(i)) showAll(); select(i); frame([i]); }
 });
-for (const n of ['info', 'list', 'sail', 'faults']) $('t-' + n).addEventListener('click', () => tab(n));
+for (const n of ['info', 'list', 'sail', 'faults', 'about']) $('t-' + n).addEventListener('click', () => tab(n));
 $('find').addEventListener('input', drawList);
 // the cut: a plane square to one of her axes, moved along it (by axis: what the slider counts)
 const CUT = {x: 'block', y: 'height', z: 'from her middle'};
@@ -769,7 +762,7 @@ function clear() {
   meshes.forEach(m => { scene.remove(m); m.geometry.dispose(); }); meshes = [];
   Object.values(tones).forEach(m => m.dispose()); tones = {};
   levels.clear(); things.clear();
-  $('info').innerHTML = NONE; $('selbar').hidden = true;
+  $('info').innerHTML = NONE;
 }
 async function open(name) {
   if (loading) return;
@@ -794,7 +787,7 @@ async function open(name) {
     ext.makeEmpty(); hull.makeEmpty(); const rigged = first(t => t.k === 'mast');
     boxes.forEach((b, i) => { if (D.timbers[i].u) return; ext.union(b); if (D.timbers[i].s < rigged) hull.union(b); });
     ext.getCenter(CENTRE);
-    const len = ext.max.x - ext.min.x;
+    const len = Math.max(ext.max.x - ext.min.x, (ext.max.y - ext.min.y) * 1.2);     // her masts too: the view is wide and low
     ctl.target.copy(CENTRE); cam.position.set(CENTRE.x + len * 0.55, CENTRE.y + len * 0.3, len * 1.5);
     const order = Object.entries(D.levels).filter(([k]) => k !== 'underside' && k !== 'waterline').sort((a, b) => a[1] - b[1]);
     $('made').textContent = D.made ? 'Model of ' + new Date(D.made).toLocaleString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'}) + '.' : '';
