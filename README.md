@@ -1,6 +1,7 @@
 # Ships
 
-Sail, explore and make a home aboard an ocean-going ship. A code mod for Vintage Story 1.22.
+Sail, explore and make a home aboard an ocean-going ship. A code mod for Vintage Story 1.23 (this
+version of the code needs 1.23.0-pre.4; the releases so far are for 1.22).
 
 Ships brings walkable sailing ships to Vintage Story: take the helm, work the sails, carry cargo, arrange life aboard
 and keep your vessel afloat when the sea turns rough. It was developed primarily for journeys across
@@ -16,7 +17,7 @@ This is an early development release. The ship in it is the caravel; a larger ca
 
 ## Requirements and install
 
-- Vintage Story **1.22.0** or later. No other mod is required.
+- Vintage Story **1.23.0-pre.4**. No other mod is required. (Ships 0.1.x is for 1.22.)
 - Install on the server **and** every client (the mod is required on both sides). Put `ships-<version>.zip` in your
   `Mods` folder without extracting it.
 - **Sea 0.6.0 or later** is optional and strongly recommended (Ships 0.1.5 was tested with Sea 0.6.4). With an older
@@ -231,7 +232,7 @@ reproduce it, and relevant logs and screenshots.
 ## Build and test
 
 The project references the game's DLLs from `VintageStoryPath` (or the `VINTAGE_STORY` environment variable, else
-`%APPDATA%\Vintagestory`). The bridge needs an existing Release build of Sea; `Ships.dll` itself doesn't. Neither
+`%APPDATA%\Vintagestory`); it must be game 1.23.0-pre.4. The bridge needs an existing Release build of Sea; `Ships.dll` itself doesn't. Neither
 build changes Sea.
 
 ```powershell
@@ -245,6 +246,30 @@ dotnet run --project tests/HansaTests -c Release -- sea-bridge     # after a Rel
 `tools/run_selftest.sh` (Git Bash) runs the self-test on a local dedicated server. It reads the packages from
 `SHIPS_ZIP` and `SEA_ZIP` (or `SEA_ROOT`), a server config template from `TEMPLATE_CONFIG`, and
 `HANSA_SELFTEST_ONLY` to run one part (for example `grid`).
+
+### Work in progress: the nao and the lateen caravel
+
+The branches `nao` and `caravel-lateen` are shared work in progress, not releases. `caravel-lateen` holds everything in
+`nao` and adds the new caravel's design. The simplest start, without Sea:
+
+```powershell
+$env:VINTAGE_STORY = "<folder of game 1.23.0-pre.4>"
+dotnet build Hansa.csproj -c Debug -p:WithNao=true      # the mod in bin/Debug/mod
+```
+
+- **The nao** is left out of every build unless it is told `-p:WithNao=true`.
+- **The lateen caravel** is only a design and a builder so far (`shipyard/ships/caravel-lateen/`); she is not in the game.
+  The caravel in the game is the earlier one.
+- **Ships are built from data** by Python tools (`tools/shipwright/README.md`). They need `numpy`, `scipy` and `Pillow`;
+  the tests need `pytest` too and take about five minutes:
+
+```powershell
+python tools/shipwright/timber/make.py shipyard/ships/nao-sloped <out>
+python -m pytest tests/shipwright -q
+```
+
+- **Changes** are welcome as pull requests to these branches. They are snapshots of a private repository, so a change is
+  carried over by hand and comes back with the next snapshot.
 
 ## Credits
 
