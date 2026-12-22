@@ -3,18 +3,23 @@
 After Red Bay 24M (Parks Canada 2007 IV): hearts, not deadeyes. A chain (`fittings.Channels`) comes up over the channel's edge to
 the strap of a lower heart; three turns of lanyard through the eyes tie it to the upper heart, which lies in a strop at the shroud's end,
 seized. A shroud goes up to its eye round the masthead, under the top; ratlines run across the shrouds outside them, hitched to
-each, `apart`. A stay leads from a mast's fore side to a strap round another spar (`to`: a `share` of its length, a height `over` a
+each, `apart` (none without the key). A stay leads from a mast's fore side to a strap round another spar (`to`: a `share` of its length, a height `over` a
 deck, or a height `y`), by a pair of greater hearts. On a mast without a top the eyes lie `eyes` metres
 under its head. Where a raked mast's shrouds all lead aft, their eyes stand `eyePitch` radii apart. Topmast shrouds
 stand on the top's rim, and under it futtock ropes hold the rim down to the shrouds. A mast's backstays go to the last chain of its channel. Ropes are straight and flat-sided.
+
+`tackles`: a mast's shrouds without a channel, as lateen ships' (the Boa Esperanca): each ends in an eye with a block, and a tackle
+draws it down to a ring in the side's inside, at `x`, `high` over the floor of `deck` (or with `in` on that floor, so far
+inside the side); its fall is belayed to a cleat on a frame or a rail's post, `cleat` [along from the ring, over the floor]. The lee ones are
+let go when the yard swings out. `long`: from ring to the shroud's eye.
 """
 import numpy as np
 
 from . import gear as G
 from . import mesh as M
-from .fastenings import Hitch
+from .fastenings import Bight, Cleat, Hitch, eyebolt, inside
 from .gear import SKIN, unit
-from .parts import Timber
+from .parts import CHISEL, Timber, near, settle, stand
 from .tops import Top
 
 
@@ -59,7 +64,9 @@ class Rigging:
             return
         self.ship = ship
         for name in self.R.masts:
-            if name in self.P["shrouds"]:
+            if name in self.P.get("tackles", {}):
+                self._tackled(name, self.P["tackles"][name])
+            elif name in self.P["shrouds"]:
                 self._shrouds(name)
             if f"{name} topmast" in self.R.spars and name in self.P["topmastShrouds"]["on"]:
                 self._topmast_shrouds(name)
@@ -148,7 +155,72 @@ class Rigging:
                 lines.append(line)
                 names.append(nm)
             self.lines[side] = lines, names
-            self._ratlines(name, side, lines, names, r, top, max(q.at(s)[1] for q in lines) + 0.25)
+            if "ratlines" in P:
+                self._ratlines(name, side, lines, names, r, top, max(q.at(s)[1] for q in lines) + 0.25)
+
+    def _side_ring(self, name, x, y, sg, r):
+        """A ring in the side's inside by a place, on the nearest timber broad enough for its plate."""
+        e, kinds = 0.94 * CHISEL, ("top", "futtock", "waterway")
+        for d in sorted(np.arange(-0.5, 0.501, CHISEL / 4), key=abs):
+            at = [[inside(self.ship, self.o, x + d + a, y + b, sg, kinds) for a in (-e, 0, e)] for b in (-e, e)]
+            Z = np.array([[z for z, _ in row] for row in at])
+            on = {n for row in at for _, n in row}
+            if len(on) == 1 and None not in on:
+                break
+        else:
+            raise AssertionError(f"{name}: no timber in the side for its ring at {x}")
+        lean, turn = (Z[0] - Z[1]).mean() / (2 * e), (Z[:, 2] - Z[:, 0]).mean() / (2 * e)
+        at = G.Place((x + d, y, sg * (Z.mean() - SKIN)), (0, 1, -sg * lean), (turn, 0, -sg))
+        ring, m = eyebolt(name, at, r)
+        ring.out = at.v
+        self._add(name, m, at.v, "iron", "iron")
+        for n, _ in near(self.ship, name, kinds, 0.01):
+            self.ship.join(name, n, "fay", gap=0.004, note="its shank through the side, clenched")
+        return ring
+
+    def _deck_ring(self, name, x, y, z, sg, r):
+        """A ring on a deck's floor, its shank through the board and the beam under it."""
+        ring, m = eyebolt(name, G.Place((x, y, sg * z), (1, 0, 0), (0, 1, 0)), r)
+        ring.out = np.array([0.0, 1.0, 0.0])
+        self._add(name, m, (0, 1, 0), "iron", "iron")
+        stand(self.ship, name, y - self.o[1], "fay", "its shank through the deck and the beam, clenched")
+        return ring
+
+    def _fall_cleat(self, x, y, sg):
+        """A cleat's place, upright, on the nearest frame's inner face, or the nearest rail post's."""
+        for d in sorted(np.arange(-0.4, 0.401, CHISEL / 4), key=abs):
+            at = [[inside(self.ship, self.o, x + d + a, y + b, sg, ("top", "futtock", "rail")) for a in (-0.5 * CHISEL, 0.5 * CHISEL)] for b in (-1.5 * CHISEL, 1.5 * CHISEL)]
+            on = {n for row in at for _, n in row}
+            if len(on) == 1 and None not in on:
+                Z = np.array([[z for z, _ in row] for row in at])
+                return G.Place((x + d, y, sg * (Z.min(1).mean() - SKIN)), (0, 1, sg * (Z[1] - Z[0]).mean() / (3 * CHISEL)), (0, 0, -sg)), on.pop()
+        raise AssertionError(f"no timber for a cleat at {x}")
+
+    def _tackled(self, name, q):
+        """Shrouds set up with tackles inside the side."""
+        from .guns import Gear                               # (guns.py and running.py stand on this module's ropes)
+        from .running import Block
+        gear, r, t = Gear(self.ship, self.o), self.P["shrouds"][name] / 2, q["rope"] / 2
+        top, new = self._under_head(name) - 0.19, []
+        for side, sg in (("starboard", 1), ("port", -1)):
+            for i, x in enumerate(q["x"]):
+                nm = f"{name} shroud {i + 1} {side}"
+                floor, on_floor = self.R.O.floor(q["deck"], x), "in" in q
+                ring = (self._deck_ring(f"{nm} ring", x, floor, inside(self.ship, self.o, x, floor - 0.1, sg)[0] - q["in"], sg, t) if on_floor
+                        else self._side_ring(f"{nm} ring", x, floor + q["high"], sg, t))
+                y = top - self.P.get("eyePitch", 2.5) * r * (2 * i + (sg < 0))
+                line, eye = self._line(ring.at, f"{name} mast", y, r, (0, 0, sg))
+                s, R = q["long"], 3.4 * r                    # its own eye, spliced round the block's strop
+                loop = G.grommet(G.arc(G.Place(line.at(s + R), line.d, line.out), R, 0, 330, 12), r, 6)
+                self._add(nm, M.concat([loop, line.piece(s + 2 * R, line.length, r, 6), eye]), line.d)
+                self.ship.join(nm, f"{name} mast", "lashed", gap=0.004, note="its eye over the masthead")
+                self.ropes[nm] = line, r
+                up = Block(Bight(nm, line.at(s), line.out, 1.2 * r, "through the shroud's eye"), q["block"], 0.08)
+                (at, post), a, b = self._fall_cleat(ring.at[0] + q["cleat"][0], floor + q["cleat"][1], sg), *((-45, 45) if on_floor else (-110, -40))
+                gear._reeve(f"{nm} tackle", [ring.at_side(a), up, Block(ring.at_side(b), q["block"], 0.08)], t, belay=at)
+                gear._put(f"{nm} cleat", Cleat.mesh(gear.belays[f"{nm} tackle"]), "cleat", at.u, "oak", [(post, "fay", 0.003, "nailed on"), (f"{nm} tackle", "lashed", 0.004, "made fast on it")])
+                new += gear.put(13, "rigging")
+        settle(self.ship, new)
 
     def _ratlines(self, name, side, lines, names, r, top, y):
         """Outside the shrouds, with a hitch's lump at each."""

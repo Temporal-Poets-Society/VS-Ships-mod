@@ -17,7 +17,7 @@ import numpy as np
 
 from . import gear as G
 from . import mesh as M
-from .fastenings import Cleat, eyebolt
+from .fastenings import Cleat, eyebolt, inside
 from .gear import SKIN, Place, unit
 from .motions import Motion
 from .parts import CHISEL, Timber, near, settle, stand
@@ -122,24 +122,7 @@ class Guns:
     # ------------------------------------------------------------------------------------------ in the side
     def _face(self, x, y, sg):
         """(how far out the side's inside stands at a place, the timber there): a frame, or a plank between two of them."""
-        least = np.inf, None
-        for n, t in self.ship.timbers.items():
-            if t.kind not in ("top", "futtock", "port frame", "plank", "wale"):
-                continue
-            p = t.mesh.bounds + self.o
-            if p[0, 0] > x or p[1, 0] < x or p[0, 1] > y or p[1, 1] < y or sg * p.sum(0)[2] < 0:
-                continue
-            T = t.mesh.V[t.mesh.F] + self.o
-            a, b, c = T[:, 0], T[:, 1], T[:, 2]
-            d = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
-            k = np.abs(d) > 1e-12
-            a, b, c, d = a[k], b[k], c[k], d[k]
-            p = ((b[:, 1] - c[:, 1]) * (x - c[:, 0]) + (c[:, 0] - b[:, 0]) * (y - c[:, 1])) / d
-            q = ((c[:, 1] - a[:, 1]) * (x - c[:, 0]) + (a[:, 0] - c[:, 0]) * (y - c[:, 1])) / d
-            k = (p >= 0) & (q >= 0) & (p + q <= 1)
-            if k.any():
-                least = min(least, (float((sg * (p * a[:, 2] + q * b[:, 2] + (1 - p - q) * c[:, 2])[k]).min()), n))
-        return least
+        return inside(self.ship, self.o, x, y, sg)
 
     def _rings(self, name, sg, q, deck):
         """The ring each side of the port, on the nearest timber of the side that is as deep as the port's own posts and as broad as its plate."""

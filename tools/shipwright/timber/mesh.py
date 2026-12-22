@@ -456,6 +456,31 @@ def split(m, n, d, eps=1e-9, merge=1e-6):
     return mb, ma
 
 
+def creased(m, n, d, eps=1e-9):
+    """The same closed mesh with corners where its edges cross the plane n . p = d: what lies past it can then be bent."""
+    V, s = list(m.V), m.V @ np.asarray(n, float) - d
+    new, F = {}, []
+
+    def at(a, b):
+        k = (min(a, b), max(a, b))
+        if k not in new:
+            a, b = k
+            new[k] = len(V)
+            V.append(V[a] + (V[b] - V[a]) * s[a] / (s[a] - s[b]))
+        return new[k]
+    for f in m.F:
+        ring = []
+        for a, b in zip(f, np.roll(f, -1)):
+            ring.append(int(a))
+            if s[a] * s[b] < 0 and min(abs(s[a]), abs(s[b])) > eps:
+                ring.append(at(a, b))
+        cuts = [i for i, a in enumerate(ring) if a >= len(m.V)]
+        k = cuts[0] if cuts else 0                           # a fan from a cut's corner: no triangle runs along an edge
+        ring = ring[k:] + ring[:k]
+        F += [(ring[0], ring[i], ring[i + 1]) for i in range(1, len(ring) - 1)]
+    return Mesh(np.array(V), np.array(F))
+
+
 def tris_mesh(T):
     T = np.asarray(T, float).reshape(-1, 3, 3)
     return Mesh(T.reshape(-1, 3), np.arange(len(T) * 3).reshape(-1, 3))

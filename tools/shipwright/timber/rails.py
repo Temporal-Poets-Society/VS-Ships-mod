@@ -31,17 +31,20 @@ class TopRails(Rails):
         for n, t in list(ship.timbers.items()):
             if t.kind == "deck plank" and abs(t.mesh.bounds[0, 0] - xc) < 1e-6 and t.mesh.bounds[1, 1] > yc + 0.01:
                 ship.join(n, "stern cap", "butt", note="its end against the stern's covering board")
-        self._trim(ship, [(k, self.line(k) - R["cap"]) for k in knots[-2:]])
+        self._trim(ship, [(k, self.line(k) - R["cap"]) for k in knots[-2:]], np.array([knots, tops - R["cap"]]).T)
         self._caps(ship, [xc] + [k for k in knots if k > xc + 0.05], self.C.get("gate"))
         self.across = [dict(a, at=round(a["x"] + XS + (self.R["post"] / 2 + 0.02) * a["in"], 6)) for a in self.C.get("acrossRails", [])]
         for name in [*O.aft[:1], *O.fore[-1:]]:
             a, b = O.span(name)
             self._side_rails(ship, name, xc - 0.12 if a is None else a + XS, O.span(O.aft[-1])[1] + XS if a is None else b + XS, knots, a is None)
 
-    def _trim(self, ship, at):
+    def _trim(self, ship, at, line):
         """The planks' ends at the bow cut along the side's last run to the stem: only planks that reach past the run's start,
-        so a level last run does not cut the higher side aft."""
+        so a level last run does not cut the higher side aft. Not where the side rises ever steeper to the stem: that run
+        carried on aft would cut the side under its own top."""
         (a, p), (b, q) = at
+        if (line[-3:-1, 1] > p + (q - p) / (b - a) * (line[-3:-1, 0] - a) + 1e-6).any():
+            return
         n = np.array([(p - q) / (b - a), 1.0, 0.0])
         for t in ship.timbers.values():
             if t.kind in ("plank", "wale") and t.mesh.V[:, 0].max() > a + 1e-6 and (t.mesh.V @ n).max() > n @ [a, p, 0.0] + 1e-6:
@@ -162,7 +165,7 @@ class TopRails(Rails):
             lo, hi = (-end if a == -z else a - h), (end if b == z else b + h)
             rail = f"{name} handrail{tag}"
             ship.add(Timber(rail, "rail", 9, M.box((x - rw / 2, y1 - rh, lo), (x + rw / 2, y1, hi)), grain=(0, 0, 1), group="rails"))
-            zs = np.linspace(a, b, max(1, int(round(b - a))) + 1)
+            zs = np.linspace(a, b, self.R.get("bays", {}).get(name, max(1, int(round(b - a)))) + 1)
             names = []
             for i, zp in enumerate(zs):
                 if abs(zp) == z:

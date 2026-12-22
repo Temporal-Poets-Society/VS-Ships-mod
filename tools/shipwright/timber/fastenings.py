@@ -118,3 +118,25 @@ class Cleat:
                                 (s * 0.6 * cls.FOOT, t + c, -w), (s * 0.4 * cls.FOOT, t + over, -cls.HALF - c), (-s * 0.4 * cls.FOOT, t + over, cls.HALF + c), (-s * 0.6 * cls.FOOT, t + c, w)]
         eight = half(1, 1.16 * r + SKIN) + half(-1, 3.2 * r)
         return at([way, (0, t + r, w + 0.3 * r), (cls.FOOT + c, low, w)]), G.grommet(at(eight), r, 6)
+
+
+def inside(ship, offset, x, y, sg, kinds=("top", "futtock", "port frame", "plank", "wale")):
+    """(how far out a side's inside stands at a place on the grid, the timber there): a frame, or a plank between two of them."""
+    least = np.inf, None
+    for n, t in ship.timbers.items():
+        if t.kind not in kinds:
+            continue
+        p = t.mesh.bounds + offset
+        if p[0, 0] > x or p[1, 0] < x or p[0, 1] > y or p[1, 1] < y or sg * p.sum(0)[2] < 0:
+            continue
+        T = t.mesh.V[t.mesh.F] + offset
+        a, b, c = T[:, 0], T[:, 1], T[:, 2]
+        d = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
+        k = np.abs(d) > 1e-12
+        a, b, c, d = a[k], b[k], c[k], d[k]
+        p = ((b[:, 1] - c[:, 1]) * (x - c[:, 0]) + (c[:, 0] - b[:, 0]) * (y - c[:, 1])) / d
+        q = ((c[:, 1] - a[:, 1]) * (x - c[:, 0]) + (a[:, 0] - c[:, 0]) * (y - c[:, 1])) / d
+        k = (p >= 0) & (q >= 0) & (p + q <= 1)
+        if k.any():
+            least = min(least, (float((sg * (p * a[:, 2] + q * b[:, 2] + (1 - p - q) * c[:, 2])[k]).min()), n))
+    return least

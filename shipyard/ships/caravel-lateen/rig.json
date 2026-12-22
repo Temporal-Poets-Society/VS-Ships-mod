@@ -3,12 +3,12 @@
  "about": "SH-0043. Two lateen masts, L's main and mizzen; her square foremast, spritsail, fourth mast and beakhead are left off (BRIEF.md). Lengths in beams (7.81) and heights over the waterline, as the nao's. L in metres (braca of 8 palmos de vara, 1.76 m): main mast 21.1, its yard 26.4; mizzen 15.8, its yard 21.1. 'cell': the whole cell on the centreline it stands in; 'rake': degrees forward",
  "masts": {
   "main": {
-   "about": "Cell 2: 40 % of her length from the bow, as the Boa Esperanca's (41 %, photographs). M puts it at the keel's middle (x -2.05), but M's and L's have a square foremast to balance it; with two lateens there the wind's centre lay 7 m abaft her hull's. Mortise and hatch 1.25 from the mast (M 1.28). Thick 0.51 (M), half that at the head; long 21.3 (L 21.1). Rake: as the replicas'",
+   "about": "Cell 2: 40 % of her length from the bow, as the Boa Esperanca's (41 %, photographs). M puts it at the keel's middle (x -2.05), but M's and L's have a square foremast to balance it; with two lateens there the wind's centre lay 7 m abaft her hull's. Mortise and hatch 1.25 from the mast (M 1.28). Thick 0.51 (M), half that at the head; long 23.1, its head 0.8 of her length over the water as the Boa Esperanca's 0.76, so that the yard hangs higher (the author, 22 December 2026; L 21.1). Rake: as the replicas'",
    "cell": 2,
    "rake": 5,
    "diameter": 0.0657,
    "pivot": "main",
-   "head": 2.475,
+   "head": 2.705,
    "step": {
     "on": "keelson",
     "level": 1.025,
@@ -24,12 +24,12 @@
    }
   },
   "mizzen": {
-   "about": "ours: about a fifth of her length from the stern, as the Boa Esperanca's, through the quarterdeck, forward of the whipstaff; stepped in a timber across the main deck (rule 30). Long 15.8 (L), 0.35 thick (M). Rake: as the replicas'",
+   "about": "ours: about a fifth of her length from the stern, as the Boa Esperanca's, through the quarterdeck, forward of the whipstaff; stepped in a timber across the main deck (rule 30). Long 17.1 (L 15.8), raised with the main mast, 0.35 thick (M). Rake: as the replicas'",
    "cell": -9,
    "rake": -3,
    "ofMain": 0.68,
    "pivot": "main",
-   "head": 2.19,
+   "head": 2.35,
    "step": {
     "on": "main",
     "thick": 0.21,
@@ -58,74 +58,112 @@
  },
  "sails": {
   "main": {
-   "about": "yard 26.4 long (L; the Boa's 26), of two spars lashed side by side; half the mast's thickness (M); fore end at the bulwark (Osorio 1571). High enough that 2 blocks stay clear under the sail over the bow's steps (rule 17)",
+   "about": "yard 26.4 long (L; the Boa's 26), of two spars lashed side by side; half the mast's thickness (M). Its fore end a little abaft the stem's head (the author, 22 December 2026, as the Boa's), 3 over the floor there; the sail's foot at least 2 blocks clear of every floor (rule 17)",
    "on": "main mast",
    "cut": "lateen",
    "length": 3.38,
    "steeve": 52,
-   "hang": 0.45,
+   "hang": 0.48,
    "over": "main",
-   "clear": 3.7,
+   "clear": 5.0,
    "pieces": {
     "overlap": 0.3
    },
    "clew": {
-    "x": -6,
+    "x": -4.25,
     "over": "quarterdeck",
     "clear": 2.8
    }
   },
   "mizzen": {
-   "about": "yard 21.1 long (L; the Boa's 20), half its mast's thickness (M). The sail's after corner ends 0.5 over the stern, so that it needs no spar out astern",
+   "about": "yard 19 long, hung by its middle (the author, 22 December 2026: symmetric; L 21.1, the Boa's 20); half its mast's thickness (M). The sail's after corner ends 0.5 over the stern, sheeted to the boomkin; its foot 2 blocks clear of the quarterdeck",
    "on": "mizzen mast",
    "cut": "lateen",
-   "length": 2.7,
-   "steeve": 52,
-   "hang": 0.33,
+   "length": 2.433,
+   "steeve": 60,
+   "hang": 0.5,
    "over": "quarterdeck",
-   "clear": 3.3,
+   "clear": 3.1,
    "pieces": {
     "overlap": 0.3
    },
    "clew": {
-    "x": -14,
+    "x": -14.5,
     "over": "quarterdeck",
     "clear": 3.3
    },
-   "thick": 0.0085
+   "thick": 0.0092
   }
  },
  "rigging": {
-  "about": "Shrouds only, no stays: the yards swing before the masts. No tops (Osorio 1571), so the eyes lie 'eyes' metres under the mastheads. Hearts, lanyards, ratlines: the nao's kind; no caravel source gives them",
+  "about": "Shrouds only, no stays: the yards swing before the masts. No tops (Osorio 1571), so the eyes lie 'eyes' metres under the mastheads. The Boa Esperanca's kind (photographs; the author, 22 December 2026): few shrouds, spread wide, no channels, chains or ratlines; each set up with a tackle inside the side, so that the lee ones can be let go for the yard to swing out",
   "shrouds": {
    "main": 0.036,
    "mizzen": 0.03
   },
   "eyes": {
    "main": 1.4,
-   "mizzen": 1.2
+   "mizzen": 0.75
   },
-  "hearts": {
-   "shroud": [
-    0.22,
-    0.16,
-    0.075
-   ]
-  },
-  "lanyard": {
-   "rope": 0.085,
-   "long": 1.3
-  },
-  "ratlines": {
-   "rope": 0.018,
-   "apart": 0.4,
-   "below": 2.2
-  },
-  "strap": [
-   0.14,
-   0.035
-  ],
   "stays": {},
-  "eyePitch": 3.4
+  "eyePitch": 3.4,
+  "tackles": {
+   "about": "'x' each shroud's ring in the side's inside, 'high' over the deck: four a side for the main mast, between the guns; three for the mizzen, in the quarterdeck's floor over its beams, as its side ends at the floor. 'long' from the ring to the shroud's eye. Block and rope sizes ours, after the photographs",
+   "main": {
+    "deck": "main",
+    "x": [
+     1.8,
+     -0.5,
+     -1.5,
+     -3.5
+    ],
+    "high": 0.75,
+    "long": 2.6,
+    "rope": 0.024,
+    "block": [
+     0.2,
+     0.12,
+     0.09
+    ],
+    "cleat": [
+     -0.5,
+     1.1
+    ]
+   },
+   "mizzen": {
+    "deck": "quarterdeck",
+    "x": [
+     -9.5,
+     -10.5,
+     -11.5
+    ],
+    "in": 0.47,
+    "cleat": [
+     0,
+     0.75
+    ],
+    "long": 2.1,
+    "rope": 0.02,
+    "block": [
+     0.17,
+     0.1,
+     0.08
+    ]
+   }
+  }
+ },
+ "boomkin": {
+  "deck": "quarterdeck",
+  "heel": {
+   "x": -12.4,
+   "under": 7.75
+  },
+  "rest": {
+   "x": -13.68,
+   "under": 8.0
+  },
+  "tip": -16.8,
+  "thick": 0.16,
+  "about": "the spar over the stern that the mizzen's sheet runs to: the Boa Esperanca's (photographs 005, 006) and the released caravel's. She has none at the bow: neither ship has a bowsprit, and Osorio (1571) gives lateen caravels none. Sizes ours"
  }
 }

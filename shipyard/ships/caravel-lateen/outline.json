@@ -18,15 +18,19 @@
   "tumble": 0.06
  },
  "stem": {
-  "about": "one sweep from the keel's fore end that rises 25 palmos (6.42) over the keel's top and reaches 21 palmos (5.39) forward of the keel's end at its head, both measured from the keel's top there (L; N measures its stem the same way), nearly upright there as Fernandez draws it",
-  "radius": 4.5,
-  "upperAngle": 66.0,
-  "headAngle": 74,
+  "about": "one sweep from the keel's fore end, nearly upright from the water to the rail (88 degrees at the head), as the Boa Esperanca's (the author, 22 December 2026). L: it rises 25 palmos (6.42) over the keel's top and reaches 21 palmos (5.39) forward there; Fernandez draws it nearly upright",
+  "radius": 5.0,
+  "upperAngle": 82.0,
+  "headAngle": 88,
   "headEase": 1.0,
   "rabbetBack": 0.14,
   "hoodHalf": 0.11,
-  "headAbove": 2.0,
-  "aboutHead": "the stem's head stands 2 over the bow's side, as on the Boa Esperanca (photo: about 2.3 at our size), the museum model and the released caravel; its rake at the head 74 degrees, as theirs lean forward (the author, 21 December 2026: the bow not right; then: like the Boa)"
+  "headAbove": 2.4,
+  "aboutHead": "the stem's head stands 2.4 over the bow's side, as on the Boa Esperanca (photo: about 2.5 at our size), and curves 0.3 back aft there ('horn'), narrowing to 0.6 of its depth (the author: ending vertical or slightly curved back)",
+  "horn": {
+   "back": 0.3,
+   "taper": 0.6
+  }
  },
  "post": {
   "about": "24 palmos high (6.16) over the keel's top, reaching 7 palmos (1.80) abaft the keel (L): 73.7 degrees to the keel, Fernandez' about 73; the line runs from the keel's underside, so its head reaches 1.88, 0.08 more than written",
@@ -85,17 +89,17 @@
      4.0
     ],
     [
-     -13.0,
-     6.0
+     -13.75,
+     6.5
     ],
     [
-     -13.5,
+     -14.25,
      10.0
     ]
    ],
-   "power": 2.0,
-   "planks": 6,
-   "about": "the post's rake up to the wing transom (L), a counter on nearly the same line to 6.0, so that the rudder, hung on the post's line, passes it and its tiller goes in over 6.0; then the upper stern leaning half a block aft in four up, nearly upright as the released caravel's and the Boa Esperanca's (the author, 21 December 2026). It stood at -13.5 from 6.0 up until 22 December: the rudder's head ran into it, and at an exactly upright stern the side planks' ends touch it only along an edge. Foot, head and top on the grid"
+   "power": 5.0,
+   "planks": 8,
+   "about": "the post's rake up to the wing transom (L), then a hollow counter sweeping out to a hard edge at 6.5, and over it a flat upper stern leaning half a block aft in 3.5 up: the Boa Esperanca's (photographs 005, 006; the author, 22 December 2026: its curve more pronounced). 'power' 5 keeps it on the post's line past the rudder's head and turns it out late. Foot, edge and top on the grid"
   }
  },
  "fullness": {
@@ -174,32 +178,28 @@
     5.5
    ],
    [
-    2,
+    4,
     5.5
    ],
    [
-    5,
-    5.67
+    6,
+    5.63
    ],
    [
-    7,
-    5.96
+    8,
+    6.01
    ],
    [
-    9,
-    6.41
+    10,
+    6.65
    ],
    [
     11,
-    7.0
+    7.07
    ],
    [
-    12.4,
-    7.5
-   ],
-   [
-    13,
-    7.5
+    12.5,
+    7.72
    ]
   ],
   "strakes": {
@@ -216,22 +216,19 @@
     5.5
    ]
   },
-  "aboutTop": "the side's top in straight runs on the grid (rules 4, 7-10 of the build-ship skill), after the museum model of a Portuguese caravel and the Boa Esperanca (the author, 21 December 2026: like the Boa; flat in the middle and gradually sloping up; the castle's top sloped): the quarterdeck over the last third, its side one straight rise from 6.5 at its front to 8.0 at the stern, touching its floor at each step's corner (rule 9), with an open rail 0.95 over it; the waist's side level at 5.5 from the quarterdeck's front to x 2, then rising ever steeper to 7.5 at the stem in two-block flat facets laid on the wales' curve (5.5 + 2.0 ((x - 2) / 10.4)^2), so the strakes run with it. The change at the quarterdeck's front is made over one block, as the nao's"
+  "aboutTop": "the side's top in straight runs on the grid (rules 4, 7-10 of the build-ship skill), after the museum model of a Portuguese caravel and the Boa Esperanca (the author, 21 December 2026): the quarterdeck over the last third, its side one straight rise from 6.5 at its front to 8.0 at the stern, with an open rail 0.95 over it; the waist's side level at 5.5 to x 4, the end of the foremost gun port (the author, 22 December), then rising ever steeper, laid on the wales' curve, right up to the stem at 7.7: no level tip. The change at the quarterdeck's front is made over one block, as the nao's"
  },
  "decks": {
-  "about": "a quarterdeck over the last third (x -5 to the stern, the Boa Esperanca's and the model's), its floor stepping up half a block at x -8 and -11 under its rising side (rules 8, 9); no poop and no bow deck (the author, 21 December: option A). The main deck steps up under it one block further out, at -9 and -12 (rule 11), so floor to floor stays 2.5 (rule 2), and forward at 5, 8, 10 and 11 (11, not 12: a step at 12 put its beam into the stem and the bow's last fork) under the rising waist, whose side stands 1.2 to 1.75 over it (M p. 99: the deck rises to each end). With grid.top the quarterdeck's 'rail' only sets how high her hull is drawn (the highest rail and a metre); the side's top is grid.top's, as the nao's",
+  "about": "a quarterdeck over the last third (x -5 to the stern, the Boa Esperanca's and the model's), its floor stepping up half a block at x -8 and -11 under its rising side (rules 8, 9); no poop and no bow deck (the author, 21 December: option A). The main deck steps up under it one block further out, at -9 (rule 11), so floor to floor stays 2.5 (rule 2); not again at -12, where only 0.4 of floor would be left before the stern, and forward at 6 and 9 (further on its beam runs into the stem) under the rising waist, whose side stands 1.1 to 2.7 over it (M p. 99: the deck rises to each end). With grid.top the quarterdeck's 'rail' only sets how high her hull is drawn (the highest rail and a metre); the side's top is grid.top's, as the nao's",
   "main": {
    "rail": 1.5,
    "steps": {
     "fore": [
-     5,
-     8,
-     10,
-     11
+     6,
+     9
     ],
     "aft": [
-     -9,
-     -12
+     -9
     ]
    }
   },
@@ -265,12 +262,12 @@
    "deck": "main",
    "level": [
     2.0,
-    -6.0
+    -4.0
    ],
    "aft": 1.5,
-   "fore": 2.0,
+   "fore": 2.2,
    "above": 1.6,
-   "aboutAbove": "the wales' line 0.1 over the waist's side (1.6 over the main deck), level from x -3 to 2, rising 2.0 to the bow and 1.5 to the stern (as the quarterdeck's side does, so the boards between keep their width: rule 33) as a curve the side's top is laid on, so the strakes run with the sheer and the sheer cuts the top strake, never leaving a gap under it"
+   "aboutAbove": "the wales' line 0.1 over the waist's side (1.6 over the main deck), level from x -3 to 4, rising 2.2 to the bow and 1.5 to the stern (as the quarterdeck's side does, so the boards between keep their width: rule 33) as a curve the side's top is laid on, so the strakes run with the sheer and the sheer cuts the top strake, never leaving a gap under it"
   }
  },
  "hold": {
@@ -289,7 +286,10 @@
     0.125
    ],
    "mid": 0.125,
-   "about": "a covering board on the side's top and an open rail on posts on the quarterdeck, as the museum model's balustrade and the nao's rails (sizes the nao's)"
+   "about": "a covering board on the side's top and an open rail on posts on the quarterdeck, as the museum model's balustrade and the nao's rails (sizes the nao's)",
+   "bays": {
+    "stern": 5
+   }
   }
  }
 }

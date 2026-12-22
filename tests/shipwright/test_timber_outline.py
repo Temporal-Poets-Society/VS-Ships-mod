@@ -173,6 +173,15 @@ def test_the_wales_line_lifts_by_above(ship):
     assert lifted == pytest.approx(base + 1.5 * P["scale"])
 
 
+def test_a_side_rising_ever_steeper_to_the_stem_is_not_cut_under_its_top():
+    from types import SimpleNamespace
+    from shipwright.timber import mesh as M
+    from shipwright.timber.rails import TopRails
+    side = SimpleNamespace(kind="plank", mesh=M.box((8.0, 5.0, 0.0), (12.5, 6.0, 0.1)))
+    TopRails._trim(None, SimpleNamespace(timbers={"side": side}), [(11.0, 7.0), (12.5, 8.0)], np.array([[8.0, 6.0], [11.0, 7.0], [12.5, 8.0]]))
+    assert np.isclose(side.mesh.volume(), 4.5 * 0.1)
+
+
 def test_the_bows_cut_spares_planks_aft_of_the_last_run():
     """A level last run cuts the planks reaching past its start at its height, and leaves the higher side aft whole."""
     from types import SimpleNamespace
@@ -180,6 +189,6 @@ def test_the_bows_cut_spares_planks_aft_of_the_last_run():
     from shipwright.timber.rails import TopRails
     aft = SimpleNamespace(kind="plank", mesh=M.box((-10.0, 7.0, 0.0), (-6.0, 8.5, 0.1)))
     bow = SimpleNamespace(kind="plank", mesh=M.box((11.0, 6.0, 0.0), (13.5, 7.5, 0.1)))
-    TopRails._trim(None, SimpleNamespace(timbers={"aft": aft, "bow": bow}), [(12.0, 7.0), (13.0, 7.0)])
+    TopRails._trim(None, SimpleNamespace(timbers={"aft": aft, "bow": bow}), [(12.0, 7.0), (13.0, 7.0)], np.array([[11.0, 6.5], [12.0, 7.0], [13.0, 7.0]]))
     assert aft.mesh.V[:, 1].max() == 8.5
     assert abs(bow.mesh.V[:, 1].max() - 7.0) < 1e-9

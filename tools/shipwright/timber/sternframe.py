@@ -208,6 +208,8 @@ class StandingKnees:
         """Sections across the knee from its level arm's end to its upper arm's (starboard): the side against the timbers, then the other."""
         T, t, r = self.T, K["moulded"], K["throat"]
         y0, half = T.yb + T.yh, K["sided"] / 2
+        if K["across"] < 2 * (t + r):
+            raise AssertionError("transom.whole.standing: its level arm is too short for its throat")
 
         def ring(yo, zo, yi, zi):
             x = [float(T.H.x_after(y)) + 0.5 * T.depth for y in (yo, yi)]

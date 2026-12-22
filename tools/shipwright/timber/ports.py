@@ -3,6 +3,11 @@
 A port is `wide` and from `y[0]` to `y[1]` high in the middle of a block. The planks in its way are notched or end at it. The
 frames' timbers in the block end under its sill; instead of them two posts as deep as the frames stand on it, up to the side's
 top, and a lintel lies between them. Its `lid`, so thick, hangs outside from the port's upper edge, swung open.
+With `deck` its `y` is counted from that deck's floor in its block, so that it rises with a floor that steps up.
+
+`stern`: ports through the flat stern, one each side of the post, their middles `z` off it, `wide`, `y` over the floor of `deck` there
+(at `x`). The counter timbers either side of a port are its posts, so her data stands them there (`transom.counterTimbers`); a sill and
+a lintel are let in between them.
 
 The gate is an opening like it up through the side's top, the way on board. Its posts are deeper at the foot, so that their inner
 edge is upright and the leaf shuts against them though the side leans in. Its `leaf` of boards on two battens is hung on the after
@@ -56,6 +61,7 @@ def box_cut(m, x0, x1, y0, y1):
 
 class Ports:
     APART = 2e-4                                             # each port so much lower than the last: two notches in one plank not in one plane
+    SHELL = ("plank", "wale", "transom plank")
     CLEAR = 0.002                                            # the planks end beside the lattice's columns, not on them
 
     def __init__(self, lat, inner, C, side=None):
@@ -69,12 +75,15 @@ class Ports:
         new = []
         top = lambda x: float(self.I.H.sheer(np.array([x]))[0])
         for i, c in enumerate(P["cells"], 1):
-            y0, y1 = (y - u - i * self.APART for y in P["y"])
+            floor = self.I.H.O.floor(P["deck"], c + 0.5) if "deck" in P else 0.0
+            y0, y1 = (floor + y - u - i * self.APART for y in P["y"])
             a, b = c + 0.5 + XS - P["wide"] / 2, c + 0.5 + XS + P["wide"] / 2
             for side, sg in (("starboard", 1), ("port", -1)):
                 new += self._port(ship, f"gun port {i}", side, sg, a, b, y0, y1, P["lining"], c + XS + 0.02, c + XS + 0.98, top)
                 if "lid" in P:
                     new += self._lid(ship, f"gun port {i} lid", side, sg, a, b, y1, y1 - y0, P["lid"])
+        if "stern" in P:
+            new += self._stern(ship, P)
         G = self.C.get("gate")
         if G:
             a, b = (G["cell"] + 0.5 + XS + e * G["wide"] / 2 for e in (-1, 1))
@@ -89,7 +98,7 @@ class Ports:
         ga, gb = a - t, b + t
         for n, q in list(ship.timbers.items()):
             p = q.mesh.bounds
-            if sg * p.sum(0)[2] < 0 or p[0, 2] * p[1, 2] < 0 or p[1, 1] < y0 or p[0, 1] > y1 or p[1, 0] < xa or p[0, 0] > xb:
+            if sg * p.sum(0)[2] < 0 or p[0, 2] * p[1, 2] < 0 or p[1, 1] < y0 or p[0, 1] > y1 + (0.0 if q.kind in ("plank", "wale") else t) or p[1, 0] < xa or p[0, 0] > xb:
                 continue
             if q.kind in ("plank", "wale"):
                 box = (a - self.CLEAR, b + self.CLEAR, y0, y1)
@@ -99,21 +108,7 @@ class Ports:
                 continue
             if p[1, 0] <= box[0] + 1e-6 or p[0, 0] >= box[1] - 1e-6 or p[1, 1] <= box[2] + 1e-6 or p[0, 1] >= box[3] - 1e-6:
                 continue
-            pieces = [m for m in box_cut(q.mesh, *box) if m.volume() > 2e-5]
-            held = [(j["b"] if j["a"] == n else j["a"], j) for j in ship.joints.values() if n in (j["a"], j["b"])]
-            del ship.timbers[n]
-            ship.joints = {k: j for k, j in ship.joints.items() if n not in k}
-            stem, end = (n[:-len(side) - 1], " " + side) if n.endswith(" " + side) else (n, "")
-            for k, m in enumerate(pieces):
-                nm = n if k == 0 else f"{stem} over port{'' if k == 1 else ' ' + str(k)}{end}"
-                while nm in ship.timbers:
-                    nm = nm.replace(" over port", " over port again", 1)
-                ship.add(Timber(nm, q.kind, q.stage, m, q.grain, q.group, q.material))
-                cut.append(nm)
-                for o, j in held:
-                    q_, r_ = ship.timbers[o].mesh.bounds, m.bounds
-                    if min(q_[1, 1], r_[1, 1]) - max(q_[0, 1], r_[0, 1]) > 0.015:          # more than its end's edge
-                        ship.join(nm, o, j["kind"], j["gap"], j["note"])
+            cut += self._instead(ship, n, box_cut(q.mesh, *box), side)
         # the lining, between the planks' inside and the frames'
         C = [x for x in self.L.xs if ga + 1e-6 < x < gb - 1e-6]
         def piece(nm, x0, x1, ya, yb, upright=False):
@@ -144,25 +139,87 @@ class Ports:
             for n, o in list(ship.timbers.items()):
                 r = o.mesh.bounds
                 if o.kind in ("plank", "wale") or o.kind in ("top", "futtock"):
+                    if o.kind in ("plank", "wale") and q[1, 1] > r[0, 1] and q[0, 1] < r[1, 1] and min(q[1, 0], r[1, 0]) - max(q[0, 0], r[0, 0]) > 0.01:
+                        r = M.split(M.split(o.mesh, (1, 0, 0), q[0, 0])[1], (1, 0, 0), q[1, 0])[0]                  # the plank where the port is
+                        if not len(r.F):
+                            continue
+                        r = np.array([r.V[r.F].min((0, 1)), r.V[r.F].max((0, 1))])
                     over = np.minimum(q[1], r[1]) - np.maximum(q[0], r[0])
                     if (over > -0.012).all() and (o.kind not in ("plank", "wale") or over[1] > 0.04):
                         ship.join(p, n, "fay" if o.kind in ("plank", "wale") else "butt", gap=0.008 if o.kind in ("plank", "wale") else 0.0,
                                   note="behind the planking" if o.kind in ("plank", "wale") else "the cut frame's end on it")
         return [*cut, *own]
 
-    def _lid(self, ship, name, side, sg, a, b, y1, high, t):
-        """The lid, hung from the port's upper edge and swung up past the level, on two straps that go on up the planking."""
-        zx = lambda x, y: self.S._outside(x, y) + 0.004
+    @staticmethod
+    def _instead(ship, n, pieces, side="", level=False):
+        """The pieces a timber is cut into in its place, each joined to what it still reaches: their names. `level`: a plank across
+        the stern, its seams level."""
+        q, cut = ship.timbers[n], []
+        held = [(j["b"] if j["a"] == n else j["a"], j) for j in ship.joints.values() if n in (j["a"], j["b"])]
+        del ship.timbers[n]
+        ship.joints = {k: j for k, j in ship.joints.items() if n not in k}
+        stem, end = (n[:-len(side) - 1], " " + side) if side and n.endswith(" " + side) else (n, "")
+        for k, m in enumerate(m for m in pieces if m.volume() > 2e-5):
+            nm = n if k == 0 else f"{stem} over port{'' if k == 1 else ' ' + str(k)}{end}"
+            while nm in ship.timbers:
+                nm = nm.replace(" over port", " over port again", 1)
+            ship.add(Timber(nm, q.kind, q.stage, m, q.grain, q.group, q.material))
+            cut.append(nm)
+            for o, j in held:
+                q_, r_ = ship.timbers[o].mesh.bounds, m.bounds
+                over = np.minimum(q_[1], r_[1]) - np.maximum(q_[0], r_[0])
+                seam = j["kind"] == "seam" and not level and over[0] > 0.02 and over[1] > -1e-3       # side by side along a level seam
+                if seam or over[2 if level else 1] > 0.005 and (not level or over[1] > -1e-6):          # more than its end's edge
+                    ship.join(nm, o, j["kind"], j["gap"], j["note"])
+        return cut
+
+    def _stern(self, ship, P):
+        """The two ports through the flat stern, their sills, lintels and lids."""
+        Q, H, T, new = P["stern"], self.I.H, self.I.T, []
+        t, floor = P["lining"], H.O.floor(P["deck"], Q["x"]) - self.C["grid"]["offset"][1]
+        turned = lambda m: M.Mesh(m.V[:, ::-1].copy(), m.F[:, ::-1])                         # x for z, still the right way out
+        for i, (side, sg) in enumerate((("starboard", 1), ("port", -1))):
+            name = f"stern port {side}"
+            y0, y1 = (floor + y - i * self.APART for y in Q["y"])
+            a, b = sorted(sg * (Q["z"] + e * Q["wide"] / 2) for e in (-1, 1))
+            posts = [n for z in (a - T.st_sided / 2, b + T.st_sided / 2)
+                     for n, zc, lo, hi in T.stern_z if abs(zc - z) < 1e-6 and lo < y0 - t and hi > y1 + t]
+            if len(posts) != 2:
+                raise AssertionError(f"{name}: no counter timber on each side of it (transom.counterTimbers)")
+            for n, q in list(ship.timbers.items()):
+                p = q.mesh.bounds
+                if q.kind == "transom plank" and p[0, 1] < y1 - 1e-6 and p[1, 1] > y0 + 1e-6 and p[0, 2] < b and p[1, 2] > a:
+                    new += self._instead(ship, n, [turned(m) for m in box_cut(turned(q.mesh), a - self.CLEAR, b + self.CLEAR, y0, y1)], level=True)
+            for what, ya, yb in (("sill", y0 - t, y0), ("lintel", y1, y1 + t)):
+                x = lambda y: float(H.x_after(y))
+                m = M.loft([np.array([[x(y) + 0.004, y, a], [x(y) + 0.004, y, b], [x(y) + T.depth, y, b], [x(y) + T.depth, y, a]]) for y in (ya, yb)])
+                nm = f"stern port {what} {side}"
+                ship.add(Timber(nm, "port frame", 7, m if m.volume() > 0 else m.flipped(), grain=(0, 0, 1), group="ports"))
+                new.append(nm)
+                for q in posts:
+                    ship.join(nm, q, "tenon", note="let into the counter timber")
+                for q, _ in near(ship, nm, ("transom plank",), 0.012):
+                    ship.join(nm, q, "fay", gap=0.008, note="behind the planking")
+            if "lid" in P:
+                out = lambda z, y: T.t - float(H.x_after(y)) + 0.004
+                new += self._lid(ship, "stern port lid", side, sg, a, b, y1, y1 - y0, P["lid"], out, lambda z, y, q: [-q, y, z])
+        return new
+
+    def _lid(self, ship, name, side, sg, a, b, y1, high, t, face=None, at=None):
+        """The lid, hung from the port's upper edge and swung up past the level, on two straps that go on up the planking.
+        `face`: how far out the planking is at a place along the port and a height; `at`: such a place on the ship (else her side's)."""
+        zx = face or (lambda x, y: self.S._outside(x, y) + 0.004)
+        at = at or (lambda x, y, q: [x, y, sg * q])
         z = lambda y: max(zx(a, y), zx(b, y))
         r = np.radians(8.0)
         out, up = np.array([np.sin(r), np.cos(r)]), np.array([np.cos(r), -np.sin(r)])          # (y, z)
-        o, e = np.array([y1 + 0.015, z(y1 + 0.015) + 0.012]), 0.02
-        box = lambda x0, x1, P: [np.array([[x, y, sg * q] for y, q in P]) for x in (x0, x1)]
+        o, e = np.array([y1 + 0.015, z(y1 + 0.015) + 0.012 + (max(0.0, z(y1 + 0.015 + t) - z(y1 + 0.015)) if face else 0.0)]), 0.02      # clear of a stern leaning out over it
+        box = lambda x0, x1, P: [np.array([at(x, y, q) for y, q in P]) for x in (x0, x1)]
 
         def put(nm, x0, x1, P, kind, **k):
             m = M.loft(box(x0, x1, P))
             return ship.add(Timber(nm, kind, 7, m if m.volume() > 0 else m.flipped(), group="ports", **k)).name
-        lid = put(f"{name} {side}", a - e, b + e, [o, o + (high + e) * out, o + (high + e) * out + t * up, o + t * up], "port lid", grain=(1, 0, 0))
+        lid = put(f"{name} {side}", a - e, b + e, [o, o + (high + e) * out, o + (high + e) * out + t * up, o + t * up], "port lid", grain=np.subtract(at(1.0, 0, 0), at(0.0, 0, 0)))
         new = [lid]
         for k, x in (("aft", a + 0.14), ("fore", b - 0.14)):
             q, s, y2 = o + (t + 0.002) * up, 0.015, y1 + 0.24
@@ -171,9 +228,9 @@ class Ports:
             P += [[q[0] + 0.01 + s, max(z(q[0] + 0.01 + s), q[1]) + s], [y2, z(y2) + s]]
             new.append(put(f"{name} strap {k} {side}", x - 0.03, x + 0.03, P, "iron", grain=(0, 1, 0), material="iron"))
             ship.join(new[-1], lid, "fay", gap=0.004, note="nailed to the lid")
-            for n, _ in near(ship, new[-1], ("plank", "wale"), 0.03):
+            for n, _ in near(ship, new[-1], self.SHELL, 0.03):
                 ship.join(new[-1], n, "hinge", gap=0.03, note="its eye nailed to the planking over the port")
-        for n, _ in near(ship, lid, ("plank", "wale"), 0.03):
+        for n, _ in near(ship, lid, self.SHELL, 0.03):
             ship.join(lid, n, "hinge", gap=0.03, note="hung before the port")
         return new
 

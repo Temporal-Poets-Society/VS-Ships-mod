@@ -63,6 +63,7 @@ class Planking:
         self.bed = P.get("bed", 0.003)
         self.length = Bt.get("plankLength", 7.5)
         self.stagger = int(Bt.get("shift", 3))
+        self.from_end = Bt.get("fromEnd", 1.5)               # no butt nearer a strake's end than this
         self.t = lat.plank
         self.wales = P.get("wales", {})                      # strakes: hull down from the wale's line, castles up from it
         self.tw = lat.plank + lat.wale
@@ -588,7 +589,7 @@ class Planking:
                 out = []
                 for p in merged:
                     butts = [s for i, s in enumerate(st_list) if (i - k0) % per == 0 and p[0] + 1e-6 < s < p[1] - 1e-6
-                             and min(abs(s - f) for f in fixed) >= 1.5]
+                             and min(abs(s - f) for f in fixed) >= self.from_end]
                     edges = [p[0]] + butts + [p[1]]
                     for a_, b_ in zip(edges[:-1], edges[1:]):
                         out.append(dict(k=k, x0=a_, x1=b_, top=p[2],

@@ -394,6 +394,22 @@ class Backbone:
                     R[q] = R[run[0]]
         return R
 
+    def _horn(self, ship):
+        """The stem's head curving back over the rail (`backbone.stem.horn`): from the height `from` up to its top it leans `back` metres
+        aft, ever more, and narrows to `taper` of its depth, its after face running in to its fore face."""
+        Q, t = self.C["backbone"]["stem"].get("horn"), ship.timbers.get("stem")
+        if not Q or t is None:
+            return
+        y0, m = Q["from"], t.mesh
+        for y in np.linspace(y0, self.head, 9)[:-1]:
+            m = M.creased(m, (0, 1, 0), y)
+        V, up = m.V.copy(), m.V[:, 1] > y0
+        y, x = V[up, 1], V[up, 0]
+        u = (y - y0) / (self.head - y0)
+        face = np.interp(y, self.outer[:, 1], self.outer[:, 0])
+        V[up, 0] = face - (face - x) * (1 - (1 - Q["taper"]) * u) - Q["back"] * u * u
+        t.mesh = M.Mesh(V, m.F)
+
     def _head_knee(self, ship):
         """The knee of the head on the stem's fore face (`backbone.headKnee`): level sections from its foot up, each
         from the stem's face, as the stem's own columns have it, out to the knee's curved fore edge; the last lie
@@ -467,6 +483,7 @@ class Backbone:
             i0, i1 = max(run[0] - 1, 0), min(run[-1] + 1, len(env) - 1)
             m = M.loft(rings[i0:i1 + 1])
             ship.add(Timber(name, kind, stage, m, grain=_grain(kind, m), group="backbone"))
+        self._horn(ship)
         self._head_knee(ship)
         # the joints
         j = ship.join
@@ -1010,7 +1027,10 @@ class Transom:
                 for nb in lb:
                     if not ({na.split()[-1], nb.split()[-1]} == {"starboard", "port"}):
                         ship.join(na, nb, "seam")
-        self.counter_z = self._counter_places(yt)
+        zcs, own = self._counter_places(yt), self.C["transom"].get("counterTimbers")
+        if own and not self._upper():
+            raise AssertionError("transom.counterTimbers: they need an upper transom to stand under")
+        self.counter_z = sorted([-z for z in own] + own) if own else zcs         # a stern port's posts, not under the stern timbers
         self._wing(ship, yt)
         # the fashion pieces, from the tuck to the wing transom; the lower transoms between them, from just above
         # the tuck to below the wing transom at the pitch, top down so the highest lies under the wing transom
@@ -1052,12 +1072,12 @@ class Transom:
                 for fp in fps:
                     if fp.startswith("side counter timber"):
                         ship.join(nm, fp, "butt", note="housed in the side counter timber")
-        st, zcs, h = [], self.counter_z, self.st_sided / 2
+        st, h = [], self.st_sided / 2
         # (name, heel on, the heights it stands between)
         runs = ([("counter timber", "yugo", yt, self.upper[1]), ("stern timber", self.upper[0], self.upper[2], self.top)]
                 if self.upper else [("stern timber", "yugo", yt, self.top)])
         for base, heel, y0, y1 in runs:
-            for i, zc in enumerate(zcs, 1):
+            for i, zc in enumerate(self.counter_z if heel == "yugo" else zcs, 1):
                 nm = f"{base} {i}"
                 let = heel == "yugo" and self.whole and "feet" in self.whole["wing"]
                 if ship.add(Timber(nm, "stern timber", 2, counter_foot(self, zc, heights(y0, y1)) if let else self._stern_timber(zc, heights(y0, y1)), grain=(0, 1, 0),

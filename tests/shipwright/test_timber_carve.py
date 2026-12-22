@@ -73,3 +73,12 @@ def test_a_loft_ending_in_a_thin_face_of_many_points_closes():
     m = M.loft([end - (0.2, 0.0, 0.0), end])
     assert not any(M.edges_report(m).values())
     assert m.volume() > 0
+
+
+def test_a_creased_solid_is_the_same_and_can_be_bent_there():
+    m = _box(0, 1, 0, 2, 0.5)
+    c = M.creased(M.creased(m, (0, 1, 0), 0.5), (0, 1, 0), 1.0)
+    assert not any(M.edges_report(c).values()) and np.isclose(c.volume(), m.volume())
+    assert {0.5, 1.0} <= set(np.round(c.V[:, 1], 9))
+    c.V[c.V[:, 1] > 1.0, 0] -= 0.3
+    assert not any(M.edges_report(c).values()) and np.isclose(c.volume(), m.volume())

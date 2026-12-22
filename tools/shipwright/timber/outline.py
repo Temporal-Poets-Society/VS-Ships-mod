@@ -8,7 +8,8 @@ castles `over` it or each other, an after one from the stern `to` a share of the
 to the stem, both rounded to a whole cell. Each lies a deck step off the deck it names. A castle's `rail`, and the main
 deck's, is how far its side stands over its floor; an after castle's falls by `drop` to its fore end and goes down to the
 next one's in a curve `sweep` long; the side rises into a fore castle over `ramp`, and by `sheer.bow.rise` to the stem. With
-no fore castle that last rise begins at `sheer.bow.from`. The stem ends at the rail, or `stem.headAbove` over it.
+no fore castle that last rise begins at `sheer.bow.from`. The stem ends at the rail, or `stem.headAbove` over it, there
+leaning `horn.back` aft and narrowing to `horn.taper` of its depth.
 
 Or the key points stand on the grid themselves, for order: `grid.top` is the side's top as runs through [x, y] points,
 from the stern forward (the stem's head is the last one's height), and `transom.lean.grid` the stern's after face as such
@@ -464,6 +465,8 @@ def construction(C0, O, plank=None):
     bb["post"]["afterFaceAtWaterline"] = X(O.post_x(O.wl)) - 0.05
     bb["stem"]["head"] = Y(O.bow + (O.open["cap"] if O.open and O.at_bow in O.open["castles"] else 0.0)
                            + O.P["stem"].get("headAbove", 0.0) * s)                        # a head standing over the rail
+    if "horn" in O.P["stem"]:                               # that curves back
+        bb["stem"]["horn"] = {**O.P["stem"]["horn"], "back": O.P["stem"]["horn"]["back"] * s, "from": Y(O.bow)}
     bb["stem"]["outerAtKeel"] = 0.0                         # the outline's stem line is the stem's outside,
     bb["stem"]["proud"] = 0.0                               # running on from the keel's underside; the hull's
     bb["stem"]["rabbetBack"] = O.P["stem"]["rabbetBack"] * s       # rabbet inside it (Outline.hood)

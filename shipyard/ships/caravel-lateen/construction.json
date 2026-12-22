@@ -178,12 +178,12 @@
    "standing": {
     "about": "two upright knees on the wing transom, their upper arms up the side counter timbers, which carry the fashion pieces on (III-132 to 144); the section is the lodging knees', 'tip' their arms' ends. Both alike: the tiller swings between the helm port's timbers, inboard of them",
     "sided": 0.16,
-    "moulded": 0.2,
-    "throat": 0.15,
-    "tip": 0.12,
+    "moulded": 0.15,
+    "throat": 0.07,
+    "tip": 0.11,
     "across": 0.45,
     "up": 0.9,
-    "aboutHers": "the level arm 0.45 across, ending short of the outermost counter timber (her stern is narrower than the nao's)"
+    "aboutHers": "the level arm 0.45 across, ending short of the outermost counter timber (her stern is narrower than the nao's), and so a slighter knee than the nao's (ours)"
    },
    "knees": {
     "about": "lodging knees, hers on the 2nd, 4th and 6th transom, arms 1.28 to 1.63 'across' and 1.40 to 2.27 'along' at our size, the larger higher. Ours on the 2nd, 5th and 7th, as the 4th lies behind the lower deck's waterway; the lowest shorter, between the stern's middle and the lower deck's first hanging knee",
@@ -209,8 +209,8 @@
    "width": 1.15,
    "height": 0.5,
    "lintel": 0.2,
-   "over": 2.0,
-   "about": "the tiller's port through the flat stern, its sill 2.0 over the wing transom (at 6.0, on the upper transom): the tiller has to pass over the two stern guns (L) and under the quarterdeck's beams (6.5). Its width lets the tiller swing 30 degrees each way clear of the counter timbers"
+   "over": 1.25,
+   "about": "the tiller's port through the counter, its sill 1.25 over the wing transom, as on the Boa Esperanca, where the rudder's head stands under the overhang; under the quarterdeck's beams (6.5). Its width lets the tiller swing 30 degrees each way clear of the counter timbers"
   }
  },
  "mould": {
@@ -553,7 +553,9 @@
    "plankLength": 7.5,
    "minLength": 2.5,
    "stagger": 1.5,
-   "shift": 3
+   "shift": 3,
+   "fromEnd": 2.0,
+   "aboutFromEnd": "the upper strakes' ends follow the counter's hollow: a butt 1.8 from the stern left them open"
   },
   "wales": {
    "hull": [
@@ -600,8 +602,8 @@
   "post": 0.14,
   "gap": 0.05,
   "bottom": 0.08,
-  "wide": 1.28,
-  "narrow": 0.77,
+  "wide": 0.95,
+  "narrow": 0.5,
   "turnsIn": [
    0.6,
    4.6
@@ -616,7 +618,7 @@
    "over": 0.2,
    "tenon": 0.1
   },
-  "about": "stage 10. M: the rudder 1.28 wide at the foot and 0.77 at the head; L: 7 pairs of irons (M 6), a tiller and a whipstaff. Hung on a rudder post over the transom's planks, 'post' proud of them, 'gap' between; 'thick' a wedge from its fore to its after edge, and the irons 'letIn' flush: the nao's, from Red Bay 24M. The tiller lies on the rudder's head, 'over' the helm port's sill, and reaches to the whipstaff",
+  "about": "stage 10. 0.95 wide at the foot and 0.5 at the head, after the Boa Esperanca (the author, 22 December 2026: smaller; M: 1.28 and 0.77); L: 7 pairs of irons (M 6), a tiller and a whipstaff. Hung on a rudder post over the transom's planks, 'post' proud of them, 'gap' between; 'thick' a wedge from its fore to its after edge, and the irons 'letIn' flush: the nao's, from Red Bay 24M. The tiller lies on the rudder's head, 'over' the helm port's sill, and reaches to the whipstaff",
   "letIn": 0.015,
   "thick": [
    0.16,
@@ -628,131 +630,49 @@
   "board": 0.25,
   "clear": 0.035
  },
- "channels": [
+ "ports": {
+  "about": "gun ports on the main deck: three a side along the waist, each in the middle of a block, under and between the main shrouds and clear of their rings (the author, 22 December 2026: only six, in the middle; L has four a side, two in the stern and two a side on the quarterdeck). 'y' over the floor in its block (ports.py `deck`). Size and sill are ours, the nao's kind. The quarterdeck's guns have no ports: its side ends at its floor (rule 10), so the falconets stand on swivels on its rail",
+  "deck": "main",
+  "cells": [
+   -3,
+   0,
+   3
+  ],
+  "y": [
+   0.25,
+   1.0
+  ],
+  "wide": 0.75,
+  "lining": 0.0625,
+  "lid": 0.0625
+ },
+ "stairs": [
   {
-   "name": "main",
-   "x": [
-    -1.6,
-    2.0
-   ],
-   "y": 5.2,
-   "knees": [
-    1.33,
-    0.76,
-    -0.33,
-    -0.9
-   ],
-   "width": 0.36,
-   "chains": [
-    1.7,
-    0.95,
-    0.2,
-    -0.55,
-    -1.3
-   ],
-   "thick": 0.125,
-   "bracketSided": 0.125,
-   "bracketReach": 0.92,
-   "bracketDrop": 0.5,
-   "bracketThick": 0.125,
-   "chainDrop": 0.5,
-   "uprights": {
-    "over": 0,
-    "wide": 0.125,
-    "thick": 0.1875,
-    "above": 1.25,
-    "notched": true
-   },
-   "about": "Boards that carry the shrouds clear of the rail, on uprights that stand on the upper wale (the nao's kind; no caravel source gives them). The main's from abreast of the mast aft, clear of the gun port in cell 3; five shrouds a side"
-  },
-  {
-   "name": "mizzen",
-   "x": [
-    -10.3,
-    -8.3
-   ],
-   "y": 6.7,
-   "knees": [
-    -8.87,
-    -9.72
-   ],
-   "width": 0.4,
-   "chains": [
-    -8.6,
-    -9.3,
-    -10.0
-   ],
-   "thick": 0.125,
-   "bracketSided": 0.125,
-   "bracketReach": 0.92,
-   "bracketDrop": 0.5,
-   "bracketThick": 0.125,
-   "chainDrop": 0.5,
-   "uprights": {
-    "over": 0,
-    "wide": 0.125,
-    "thick": 0.1875,
-    "above": 1.25,
-    "notched": true
-   },
-   "about": "three shrouds a side, on the quarterdeck's side"
+   "name": "quarterdeck stair",
+   "from": "main",
+   "to": "quarterdeck",
+   "x": -5,
+   "up": -1,
+   "wide": 1.0,
+   "run": 2,
+   "z": 0,
+   "about": "from the waist up the middle to the quarterdeck, clear of the guns (rule 14). No caravel source gives a stair: the nao's sterncastle stair (ours)"
   }
  ],
  "planned": {
   "about": "SH-0043. Filled stage by stage in building order (shipyard/carpentry/order.json). At the outline stage it holds only where things stand on her floors, in the nao's keys, so that the outline's pictures can show them; each source is in SOURCES.md. x on the grid, 0 her master section; z to starboard; a cell is the block from x to x + 1.",
-  "ports": {
-   "about": "gun ports. L: on the main deck four a side, by the bitts, before the mast (clear of the boat and the cooking place), behind it and at the quarter, and two in the stern; on the quarterdeck two a side, one before the capstan and one behind it. Their size, sill and the cells are ours: one in the middle of a block, as the nao's. 'stern': the stern's two, [z of each], 'quarterdeck': that deck's. 'y' is on the deck's middle level; where a floor steps up (outline.json, decks.*.steps) a port stands as much higher as its floor ('onFloor'), so the one at the quarter, the stern's two and the quarterdeck's aftmost sit half a block up",
-   "onFloor": true,
-   "cells": [
-    -9,
-    -6,
-    3,
-    6
-   ],
-   "y": [
-    4.25,
-    5.0
-   ],
-   "wide": 0.75,
-   "lining": 0.0625,
-   "lid": 0.0625,
-   "stern": {
-    "z": [
-     -1,
-     1
-    ],
-    "y": [
-     4.25,
-     5.0
-    ],
-    "wide": 0.75
-   },
-   "quarterdeck": {
-    "cells": [
-     -8,
-     -3
-    ],
-    "y": [
-     6.75,
-     7.5
-    ],
-    "wide": 0.5
-   }
-  },
   "guns": {
-   "about": "which gun lies at each port, by how far it reaches inboard run in (from the side's inside): 'long' the nao's iron gun (2.31), 'short' the released caravel's bronze one (1.7), 'small' a falconet (ours, 1.2). L names ports, not guns; Correia's lateen caravels of 1502 had four heavy guns below and falconets above. The guns are built at the fittings stage",
+   "about": "which gun lies at each port, by how far it reaches inboard run in (from the side's inside): 'long' the nao's iron gun (2.31), 'short' the released caravel's bronze one (1.7), 'small' a falconet (ours, 1.2). The quarterdeck's stand on swivels on its rail. L names ports, not guns; Correia's lateen caravels of 1502 had four heavy guns below and falconets above. The guns are built at the fittings stage",
    "inboard": {
     "long": 2.31,
     "short": 1.7,
     "small": 1.2
    },
    "main": {
-    "-9": "short",
-    "-6": "long",
-    "3": "long",
-    "6": "short"
+    "-3": "long",
+    "0": "long",
+    "3": "long"
    },
-   "stern": "short",
    "quarterdeck": "small"
   },
   "hatches": [
@@ -770,11 +690,11 @@
     "deck": "main",
     "name": "store",
     "x": [
-     -5,
-     -4
+     -7,
+     -6
     ],
     "wide": 1.0,
-    "about": "L: a small hatch aft for the store; its place is ours, under the quarterdeck between the mast and the gun behind it"
+    "about": "L: a small hatch aft for the store; its place is ours, under the quarterdeck, abaft the stair"
    }
   ],
   "capstan": {
@@ -815,11 +735,11 @@
    "in": -1,
    "gaps": [
     [
-     1.5,
-     2.5
+     -0.5,
+     0.5
     ]
    ],
-   "about": "across the quarterdeck's front (rule 13), open where its stairs will come up"
+   "about": "across the quarterdeck's front (rule 13), open where its stairs come up"
   }
  ],
  "breastHook": {
