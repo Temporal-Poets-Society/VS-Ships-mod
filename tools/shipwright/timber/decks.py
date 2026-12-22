@@ -144,8 +144,9 @@ class Decks:
                     made.append((nm, xs_[0], xs_[-1]))
                     zs = [q[:, 2] for q in rings]
                     for bn, b in beams:
-                        if min(b[1, 0], xs_[-1]) - max(b[0, 0], xs_[0]) > 0.01 and \
-                                min(b[1, 2], max(z.max() for z in zs)) - max(b[0, 2], min(z.min() for z in zs)) > 0.01:
+                        along = min(b[1, 0], xs_[-1]) - max(b[0, 0], xs_[0])
+                        across = min(b[1, 2], max(z.max() for z in zs)) - max(b[0, 2], min(z.min() for z in zs))
+                        if min(along, across) > 0.01 and along * across > 0.0015:             # more than a pointed board's tip
                             ship.join(nm, bn, "fay", note="nailed to the beam")
                     for xe, sn in against.items():
                         if min(abs(xe - xs_[0]), abs(xe - xs_[-1])) < 1e-6:

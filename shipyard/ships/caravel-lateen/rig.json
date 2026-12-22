@@ -1,8 +1,131 @@
 {
  "schema": "rig-0",
- "about": "SH-0043. Two lateen masts, L's main and mizzen; her square foremast, spritsail, fourth mast and beakhead are left off (BRIEF.md). At the outline stage only where the masts stand and how they rake; their sizes go in at the rig stage, in beams as the nao's. L in metres (braca of 8 palmos de vara, 1.76 m): main mast 21.1, its yard 26.4; mizzen 15.8, its yard 21.1. 'cell': the whole cell on the centreline it stands in; 'rake': degrees forward",
+ "about": "SH-0043. Two lateen masts, L's main and mizzen; her square foremast, spritsail, fourth mast and beakhead are left off (BRIEF.md). Lengths in beams (7.81) and heights over the waterline, as the nao's. L in metres (braca of 8 palmos de vara, 1.76 m): main mast 21.1, its yard 26.4; mizzen 15.8, its yard 21.1. 'cell': the whole cell on the centreline it stands in; 'rake': degrees forward",
  "masts": {
-  "main": {"cell": -3, "rake": 5, "about": "M: at the middle of the keel (x -2.05); the cell's middle is 0.45 abaft it, so that the quarterdeck ends two beams before it, L. Rake: as the replicas'"},
-  "mizzen": {"cell": -9, "rake": -3, "about": "ours: about a fifth of her length from the stern, as the Boa Esperanca's, through the quarterdeck, forward of the whipstaff. Rake: as the replicas'"}
+  "main": {
+   "about": "Cell 2: 40 % of her length from the bow, as the Boa Esperanca's (41 %, photographs). M puts it at the keel's middle (x -2.05), but M's and L's have a square foremast to balance it; with two lateens there the wind's centre lay 7 m abaft her hull's. Mortise and hatch 1.25 from the mast (M 1.28). Thick 0.51 (M), half that at the head; long 21.3 (L 21.1). Rake: as the replicas'",
+   "cell": 2,
+   "rake": 5,
+   "diameter": 0.0657,
+   "pivot": "main",
+   "head": 2.475,
+   "step": {
+    "on": "keelson",
+    "level": 1.025,
+    "heel": [
+     0.4,
+     "main"
+    ],
+    "tenon": [
+     0.34,
+     0.17,
+     0.14
+    ]
+   }
+  },
+  "mizzen": {
+   "about": "ours: about a fifth of her length from the stern, as the Boa Esperanca's, through the quarterdeck, forward of the whipstaff; stepped in a timber across the main deck (rule 30). Long 15.8 (L), 0.35 thick (M). Rake: as the replicas'",
+   "cell": -9,
+   "rake": -3,
+   "ofMain": 0.68,
+   "pivot": "main",
+   "head": 2.19,
+   "step": {
+    "on": "main",
+    "thick": 0.21,
+    "length": 0.25,
+    "toSides": true,
+    "heel": [
+     0.28,
+     "quarterdeck"
+    ],
+    "tenon": [
+     0.14,
+     0.2,
+     0.095
+    ]
+   }
+  }
+ },
+ "lashing": 0.002,
+ "masthead": 0.02,
+ "tenon": 0.12,
+ "mastTaper": 0.5,
+ "yards": {
+  "thick": 0.0097,
+  "arms": 0.5,
+  "sailShare": 0.92
+ },
+ "sails": {
+  "main": {
+   "about": "yard 26.4 long (L; the Boa's 26), of two spars lashed side by side; half the mast's thickness (M); fore end at the bulwark (Osorio 1571). High enough that 2 blocks stay clear under the sail over the bow's steps (rule 17)",
+   "on": "main mast",
+   "cut": "lateen",
+   "length": 3.38,
+   "steeve": 52,
+   "hang": 0.45,
+   "over": "main",
+   "clear": 3.7,
+   "pieces": {
+    "overlap": 0.3
+   },
+   "clew": {
+    "x": -6,
+    "over": "quarterdeck",
+    "clear": 2.8
+   }
+  },
+  "mizzen": {
+   "about": "yard 21.1 long (L; the Boa's 20), half its mast's thickness (M). The sail's after corner ends 0.5 over the stern, so that it needs no spar out astern",
+   "on": "mizzen mast",
+   "cut": "lateen",
+   "length": 2.7,
+   "steeve": 52,
+   "hang": 0.33,
+   "over": "quarterdeck",
+   "clear": 3.3,
+   "pieces": {
+    "overlap": 0.3
+   },
+   "clew": {
+    "x": -14,
+    "over": "quarterdeck",
+    "clear": 3.3
+   },
+   "thick": 0.0085
+  }
+ },
+ "rigging": {
+  "about": "Shrouds only, no stays: the yards swing before the masts. No tops (Osorio 1571), so the eyes lie 'eyes' metres under the mastheads. Hearts, lanyards, ratlines: the nao's kind; no caravel source gives them",
+  "shrouds": {
+   "main": 0.036,
+   "mizzen": 0.03
+  },
+  "eyes": {
+   "main": 1.4,
+   "mizzen": 1.2
+  },
+  "hearts": {
+   "shroud": [
+    0.22,
+    0.16,
+    0.075
+   ]
+  },
+  "lanyard": {
+   "rope": 0.085,
+   "long": 1.3
+  },
+  "ratlines": {
+   "rope": 0.018,
+   "apart": 0.4,
+   "below": 2.2
+  },
+  "strap": [
+   0.14,
+   0.035
+  ],
+  "stays": {},
+  "eyePitch": 3.4
  }
 }

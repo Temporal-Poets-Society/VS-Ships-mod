@@ -557,14 +557,12 @@
   },
   "wales": {
    "hull": [
-    0,
-    2,
     4,
     6
    ],
    "aft": [],
    "fore": [],
-   "about": "L: six wales a side from the main deck up, single, 4 fingers (7.3 cm) thick, about 0.51 apart; M: the lowest at the deck's clamp. Here four, every other strake from the waist's top down to the clamp (hull, counted down from the wales' line 1.5 over the main deck): after the Boa Esperanca's profile (the author, 21 December 2026) the quarterdeck's side lies at its floor and leaves no room for L's upper two; the Boa shows about three",
+   "about": "L: six wales a side from the main deck up, single, 4 fingers (7.3 cm) thick, about 0.51 apart; M: the lowest at the deck's clamp. Here only the two lowest (the author, 22 December 2026), at the deck's clamp and a strake over it, counted down from the wales' line 1.6 over the main deck; the two over them were taken off, and their strakes are ordinary boards",
    "scarf": {
     "long": 2.5,
     "nib": 0.15,
@@ -630,7 +628,76 @@
   "board": 0.25,
   "clear": 0.035
  },
- "channels": [],
+ "channels": [
+  {
+   "name": "main",
+   "x": [
+    -1.6,
+    2.0
+   ],
+   "y": 5.2,
+   "knees": [
+    1.33,
+    0.76,
+    -0.33,
+    -0.9
+   ],
+   "width": 0.36,
+   "chains": [
+    1.7,
+    0.95,
+    0.2,
+    -0.55,
+    -1.3
+   ],
+   "thick": 0.125,
+   "bracketSided": 0.125,
+   "bracketReach": 0.92,
+   "bracketDrop": 0.5,
+   "bracketThick": 0.125,
+   "chainDrop": 0.5,
+   "uprights": {
+    "over": 0,
+    "wide": 0.125,
+    "thick": 0.1875,
+    "above": 1.25,
+    "notched": true
+   },
+   "about": "Boards that carry the shrouds clear of the rail, on uprights that stand on the upper wale (the nao's kind; no caravel source gives them). The main's from abreast of the mast aft, clear of the gun port in cell 3; five shrouds a side"
+  },
+  {
+   "name": "mizzen",
+   "x": [
+    -10.3,
+    -8.3
+   ],
+   "y": 6.7,
+   "knees": [
+    -8.87,
+    -9.72
+   ],
+   "width": 0.4,
+   "chains": [
+    -8.6,
+    -9.3,
+    -10.0
+   ],
+   "thick": 0.125,
+   "bracketSided": 0.125,
+   "bracketReach": 0.92,
+   "bracketDrop": 0.5,
+   "bracketThick": 0.125,
+   "chainDrop": 0.5,
+   "uprights": {
+    "over": 0,
+    "wide": 0.125,
+    "thick": 0.1875,
+    "above": 1.25,
+    "notched": true
+   },
+   "about": "three shrouds a side, on the quarterdeck's side"
+  }
+ ],
  "planned": {
   "about": "SH-0043. Filled stage by stage in building order (shipyard/carpentry/order.json). At the outline stage it holds only where things stand on her floors, in the nao's keys, so that the outline's pictures can show them; each source is in SOURCES.md. x on the grid, 0 her master section; z to starboard; a cell is the block from x to x + 1.",
   "ports": {
@@ -639,7 +706,7 @@
    "cells": [
     -9,
     -6,
-    2,
+    3,
     6
    ],
    "y": [
@@ -682,7 +749,7 @@
    "main": {
     "-9": "short",
     "-6": "long",
-    "2": "long",
+    "3": "long",
     "6": "short"
    },
    "stern": "short",
@@ -808,5 +875,69 @@
   ],
   "helm": 14,
   "pin": 0.2
+ },
+ "mastStep": {
+  "about": "the main mast's step (keelson.py): the keelson swells into it, 0.42 wide, let down over the floors (W: 115 x 32 x 30 cm for a ship half her size, over 3 floors; H: 2.25 m x 40 x 25 cm). Ours 1.55 long, as much as opens the hold's floor over one bearer. Mortise with wedges (rule 30; H 65 x 17 cm, W 42 x 15-17), three buttresses a side on the floors (W 6 in all), foot wales, boards and limber boards: the nao's kind",
+  "x": [
+   1.75,
+   3.3
+  ],
+  "wide": 0.42,
+  "shoulder": 0.1,
+  "let": [
+   0.05,
+   0.02
+  ],
+  "mortise": [
+   1.9,
+   2.62
+  ],
+  "buttresses": {
+   "x": [
+    2.17,
+    2.67,
+    3.17
+   ],
+   "wide": 0.16,
+   "high": [
+    0.24,
+    0.14
+   ]
+  },
+  "footWale": {
+   "x": [
+    -3.5,
+    6.5
+   ],
+   "inner": 0.6,
+   "wide": 0.26,
+   "thick": 0.1,
+   "let": 0.045
+  },
+  "boards": {
+   "thick": 0.03125,
+   "clear": 0.006
+  },
+  "limber": {
+   "thick": 0.05,
+   "long": 1.5,
+   "clear": 0.01,
+   "over": 0.04
+  }
+ },
+ "hold": {
+  "about": "the hold's floor on bearers, a loose floor of boards: the nao's kind, lighter; open over the mast step",
+  "bearer": 0.25,
+  "open": 1.17,
+  "carling": 0.2,
+  "thick": 0.055,
+  "board": 0.25
+ },
+ "bilgeClamp": {
+  "about": "one thick plank line a side over the floors' heads (Red Bay 24M; the nao's), lighter",
+  "wide": 0.26,
+  "thick": 0.07,
+  "long": 3.5,
+  "clear": 0.01
  }
 }

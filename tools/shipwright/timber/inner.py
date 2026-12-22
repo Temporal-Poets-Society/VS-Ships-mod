@@ -198,7 +198,7 @@ class Inner:
         xc = o["cell"] + 0.5 - self.C["grid"]["offset"][0]
         whole = [b for b in [*beams, *self._step_beams(name)] if abs(0.5 * (b[0] + b[1]) - xc) >= 0.3]
         x0, x1 = max((b[1] for b in whole if b[1] < xc), default=-1e9), min((b[0] for b in whole if b[0] > xc), default=1e9)
-        assert 1.0 < x1 - x0 < 1.8, f"{name}: no beam on one side of the {o['spar']}"
+        assert 1.0 < x1 - x0 < 2.0, f"{name}: no beam on one side of the {o['spar']}"
         a = np.linspace(np.pi, 0, SIDES // 2 + 1)            # the spar's own sides
         for side, sg in (("starboard", 1), ("port", -1)):
             rings = []

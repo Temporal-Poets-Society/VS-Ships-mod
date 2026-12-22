@@ -1,8 +1,8 @@
 """The lateen caravel's hull as built: her planks' ends on a flat stern, the quarterdeck's boards of one width, two flats of one deck each
-with its own waterway, and the rudder, tiller and whipstaff clear of the counter and the deck over them."""
+with its own waterway, the rudder, tiller and whipstaff clear of the counter and the deck
+over them, and masts without tops or stays held by shrouds."""
 import os
 import re
-import shutil
 
 import pytest
 
@@ -13,12 +13,9 @@ FOLDER = os.path.join(os.path.dirname(__file__), "..", "..", "shipyard", "ships"
 
 
 @pytest.fixture(scope="module")
-def her(tmp_path_factory):
-    """(ship, construction), without her rig.json: it holds only her masts' places until the rig stage."""
-    folder = tmp_path_factory.mktemp("caravel-lateen")
-    for f in ("outline.json", "construction.json"):
-        shutil.copy(os.path.join(FOLDER, f), folder)
-    return build.build(str(folder), log=lambda *_: None)
+def her():
+    """(ship, construction)."""
+    return build.build(FOLDER, log=lambda *_: None)
 
 
 def _heights(mesh, x):
@@ -69,3 +66,24 @@ def test_no_rail_post_stands_abaft_its_rail(her):
     post = min(t.mesh.V[:, 0].min() for n, t in S.timbers.items() if "rail post" in n)
     rail = min(t.mesh.V[:, 0].min() for n, t in S.timbers.items() if "quarterdeck handrail" in n)
     assert post >= rail - 1e-6
+
+
+def test_her_topless_masts_stand_in_their_steps_held_by_shrouds(her):
+    S, _ = her
+    assert {"main mast", "mizzen mast", "main yard", "main yard upper", "mizzen yard", "mizzen yard upper"} <= set(S.timbers)
+    joints = {frozenset(k): j["kind"] for k, j in S.joints.items()}
+    assert joints[frozenset(("main mast", "keelson"))] == joints[frozenset(("mizzen mast", "mizzen mast step"))] == "tenon"
+    for mast, count in (("main", 5), ("mizzen", 3)):
+        shrouds = [n for n in S.timbers if re.match(rf"{mast} shroud \d (starboard|port)$", n)]
+        head = S.timbers[f"{mast} mast"].mesh.V[:, 1].max()
+        assert len(shrouds) == 2 * count and all(joints[frozenset((n, f"{mast} mast"))] == "lashed" for n in shrouds)
+        assert all(1.0 < head - S.timbers[n].mesh.V[:, 1].max() < 3.0 for n in shrouds)
+    r = check.run(S)
+    rig = {n for n, t in S.timbers.items() if t.stage in (11, 13)}
+    assert not [u for u in r["undeclared"]["list"] if {u["a"], u["b"]} & rig]
+    assert not [j for j in r["joints"]["openList"] if {j["a"], j["b"]} & rig]
+
+
+def test_only_her_two_bottom_wales(her):
+    S, _ = her
+    assert len({t.group for t in S.timbers.values() if t.kind == "wale"}) == 2

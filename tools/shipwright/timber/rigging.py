@@ -4,8 +4,9 @@ After Red Bay 24M (Parks Canada 2007 IV): hearts, not deadeyes. A chain (`fittin
 the strap of a lower heart; three turns of lanyard through the eyes tie it to the upper heart, which lies in a strop at the shroud's end,
 seized. A shroud goes up to its eye round the masthead, under the top; ratlines run across the shrouds outside them, hitched to
 each, `apart`. A stay leads from a mast's fore side to a strap round another spar (`to`: a `share` of its length, a height `over` a
-deck, or a height `y`), by a pair of greater hearts. Topmast shrouds stand on the top's rim, and under it futtock ropes hold the rim
-down to the shrouds. A mast's backstays go to the last chain of its channel. Ropes are straight and flat-sided.
+deck, or a height `y`), by a pair of greater hearts. On a mast without a top the eyes lie `eyes` metres
+under its head. Where a raked mast's shrouds all lead aft, their eyes stand `eyePitch` radii apart. Topmast shrouds
+stand on the top's rim, and under it futtock ropes hold the rim down to the shrouds. A mast's backstays go to the last chain of its channel. Ropes are straight and flat-sided.
 """
 import numpy as np
 
@@ -126,14 +127,20 @@ class Rigging:
         end, slope = self.Ch.chains[name][i]
         return (end + self.o - [0, slope * (self.Ch.LINK + self.IRON * self.P["hearts"][heart][0]) + SKIN, 0]) * [1, 1, sg]
 
+    def _under_head(self, name):
+        """The height the ropes' eyes lie under: the shoulder below a mast's top, or on a mast without one `eyes` under its head."""
+        if name in self.R.P.get("tops", {}):
+            return Top(self.R, name).low - self.R.P["tops"]["shoulder"]
+        return self.R.spars[f"{name} mast"].b[1] - self.P["eyes"][name]
+
     def _shrouds(self, name):
         P = self.P
         r, n = P["shrouds"][name] / 2, len(self.Ch.chains[name]) - (name in P.get("backstays", {}))
-        top, self.lines = Top(self.R, name).low - self.R.P["tops"]["shoulder"] - 0.19, {}
+        top, self.lines = self._under_head(name) - 0.19, {}
         for side, sg in (("starboard", 1), ("port", -1)):
             lines, names = [], []
             for i in range(n):
-                y = top - 2.5 * r * (2 * i + (sg < 0))       # the eyes one on another, side and side about
+                y = top - self.P.get("eyePitch", 2.5) * r * (2 * i + (sg < 0))       # the eyes one on another, side and side about
                 line, eye = self._line(self._chain(name, i, sg, "shroud"), f"{name} mast", y, r, (0, 0, sg))
                 nm = f"{name} shroud {i + 1} {side}"
                 s = self._hearts(nm, line, P["hearts"]["shroud"], r, f"{name} chain {i + 1} {side}", 0.011)
@@ -210,7 +217,7 @@ class Rigging:
         mast, to, P = self.R.spars[on], self.R.spars[q["to"]], self.P
         r, size = q["rope"] / 2, P["hearts"][q.get("heart", "stay")]
         w, t = (k * size[0] / P["hearts"]["stay"][0] for k in P["strap"])
-        y = Top(self.R, name).low - self.R.P["tops"]["shoulder"] - 0.065 if on != name else self.R.spars[f"{name.split()[0]} topsail yard"].a[1] + 0.75
+        y = self._under_head(name) - 0.065 if on != name else self.R.spars[f"{name.split()[0]} topsail yard"].a[1] + 0.75
         c, _ = mast.at(y)
         if "share" in q:
             a = q["share"]
