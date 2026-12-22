@@ -1,0 +1,461 @@
+{
+ "schema": "rig-0",
+ "about": "the masts, bowsprit and yards (rig.py, spars.py). Heights are above the waterline and lengths whole, both in beams (outside, outline.json); every value's source is in SOURCES.md. 'cell': the whole cell on the centreline a mast stands in (its middle at deck 'pivot'); 'ofMain': its diameter as a share of the main mast's; 'mastTaper': its head's share of its own; a mast has a 'topmast' or none; 'rake': degrees forward; 'step.level': the height of its heel on the grid; 'step.heel': its thickness there and the deck from which it is hewn down to it (the main's 34 to 38 cm by the treatises, 0.40 to 0.44 at our size; the others' to fit their steps); 'step.tenon': along her, across, deep. The steps lie across her as Red Bay 24M's (Parks Canada 2007 III-179, 199, 200; her sizes by 1.164).",
+ "lashing": 0.002,
+ "masthead": 0.02,
+ "tenon": 0.12,
+ "mastTaper": 0.72,
+ "masts": {
+  "main": {
+   "cell": 1,
+   "diameter": 0.0732,
+   "rake": 0,
+   "pivot": "main",
+   "head": 2.4905,
+   "step": {
+    "on": "keelson",
+    "level": 1.2385,
+    "heel": [
+     0.44,
+     "main"
+    ],
+    "tenon": [
+     0.375,
+     0.2,
+     0.185
+    ]
+   },
+   "topmast": {
+    "long": 1.3636,
+    "ofHead": 0.8,
+    "taper": 0.6,
+    "caps": [
+     0.07,
+     1.15
+    ],
+    "cap": 0.28
+   }
+  },
+  "fore": {
+   "cell": 14,
+   "ofMain": 0.8,
+   "rake": 3.5,
+   "pivot": "main",
+   "head": 2.1605,
+   "topmast": {
+    "long": 1.0909,
+    "ofHead": 0.8,
+    "taper": 0.6,
+    "caps": [
+     0.07,
+     1.15
+    ],
+    "cap": 0.28
+   },
+   "step": {
+    "on": "lower",
+    "thick": 0.25,
+    "length": 0.35,
+    "wide": 2.5625,
+    "heel": [
+     0.48,
+     "main"
+    ],
+    "tenon": [
+     0.17,
+     0.43,
+     0.12
+    ]
+   }
+  },
+  "mizzen": {
+   "cell": -12,
+   "ofMain": 0.68,
+   "rake": 0,
+   "pivot": "main",
+   "head": 2.23,
+   "step": {
+    "on": "main",
+    "thick": 0.21,
+    "length": 0.25,
+    "toSides": true,
+    "heel": [
+     0.28,
+     "quarterdeck"
+    ],
+    "tenon": [
+     0.14,
+     0.23,
+     0.095
+    ]
+   }
+  }
+ },
+ "tops": {
+  "main": {
+   "floor": 24.0,
+   "around": 1.0,
+   "sole": 0.875
+  },
+  "fore": {
+   "floor": 21.0,
+   "around": 0.917,
+   "sole": 0.833
+  },
+  "high": 1.25,
+  "board": 0.0625,
+  "boardWidth": 0.25,
+  "frame": [
+   0.125,
+   0.125
+  ],
+  "trestle": [
+   0.125,
+   0.25
+  ],
+  "cheek": 0.125,
+  "shoulder": 0.4,
+  "climb": 0.6,
+  "clear": 0.02,
+  "stave": [
+   0.125,
+   0.0625
+  ],
+  "hoop": 0.0625,
+  "rim": [
+   0.1875,
+   0.125
+  ],
+  "about": "tops.py. 'floor': its level on the grid; 'around', 'sole': the way round the rim and the floor, in beams; 'high': the rim's top over the floor; 'climb': the opening's length abaft the mast; 'stave': breadth, thickness; 'apart': from stave to stave at the rim, about. Sizes in whole chisel steps of 1/16 (the author, 19 December)",
+  "apart": 0.25
+ },
+ "bowsprit": {
+  "ofMain": 0.64,
+  "steeve": 26,
+  "tip": 0.9,
+  "taper": 0.6,
+  "clear": 0.005,
+  "rest": 0.54,
+  "bitts": {
+   "cell": 15,
+   "on": "main",
+   "under": "forecastle",
+   "post": 0.2,
+   "cross": 0.3,
+   "deep": 0.22
+  },
+  "gammoning": {
+   "ahead": 0.25,
+   "below": 0.6,
+   "turns": 6,
+   "rope": 0.045
+  }
+ },
+ "yards": {
+  "thick": 0.0185,
+  "arms": 0.5,
+  "sailShare": 0.92
+ },
+ "sails": {
+  "main": {
+   "on": "main mast",
+   "length": 2.333,
+   "height": 1.9305,
+   "foot": 0.549
+  },
+  "main topsail": {
+   "on": "main topmast",
+   "length": 1.0,
+   "height": 3.3341,
+   "foot": 2.0405,
+   "footWidth": 1.656,
+   "arch": 1.2,
+   "thick": 0.026
+  },
+  "fore": {
+   "on": "fore mast",
+   "length": 1.556,
+   "height": 1.6205,
+   "foot": 0.87
+  },
+  "spritsail": {
+   "on": "bowsprit",
+   "length": 1.17,
+   "height": 0.75,
+   "foot": 0.35
+  },
+  "mizzen": {
+   "on": "mizzen mast",
+   "cut": "lateen",
+   "length": 2.1,
+   "thick": 0.0135,
+   "steeve": 51,
+   "hang": 0.42,
+   "over": "quarterdeck",
+   "clear": 5.2,
+   "swing": 35,
+   "clew": {
+    "x": -17.2,
+    "over": "quarterdeck",
+    "clear": 3.3
+   }
+  },
+  "fore topsail": {
+   "on": "fore topmast",
+   "length": 0.8,
+   "height": 2.7814,
+   "foot": 1.7205,
+   "footWidth": 1.105,
+   "arch": 1.2,
+   "thick": 0.026
+  }
+ },
+ "rigging": {
+  "about": "rigging.py; diameters in metres. Red Bay 24M (Parks Canada 2007 IV): hearts and not deadeyes, 7 main and 3 to 4 fore shrouds a side, 3.0-3.5 cm, hearts 17-24 cm, the fore stay's 40 cm to a strap two thirds out on the bowsprit, no shrouds found for the mizzen. Her main stay is not known; here it goes to the fore mast's foot. Ratlines and the lanyard are drawn thicker than hers (0.8 and 2.4 cm). Hearts: length, breadth, thickness; the lanyard's thickness and the space between two hearts in hearts",
+  "shrouds": {
+   "main": 0.04,
+   "fore": 0.036
+  },
+  "hearts": {
+   "shroud": [
+    0.22,
+    0.16,
+    0.075
+   ],
+   "topmast": [
+    0.15,
+    0.11,
+    0.055
+   ],
+   "stay": [
+    0.4,
+    0.28,
+    0.13
+   ]
+  },
+  "lanyard": {
+   "rope": 0.085,
+   "long": 1.3
+  },
+  "ratlines": {
+   "rope": 0.018,
+   "apart": 0.4,
+   "below": 2.2
+  },
+  "strap": [
+   0.14,
+   0.035
+  ],
+  "stays": {
+   "main": {
+    "to": "fore mast",
+    "deck": [
+     "forecastle",
+     14.5
+    ],
+    "over": 1.1,
+    "rope": 0.07
+   },
+   "fore": {
+    "to": "bowsprit",
+    "share": 0.667,
+    "rope": 0.06
+   },
+   "main topmast": {
+    "to": "fore mast",
+    "y": 22.62,
+    "rope": 0.036,
+    "heart": "shroud"
+   },
+   "fore topmast": {
+    "to": "bowsprit",
+    "share": 0.93,
+    "rope": 0.032,
+    "heart": "shroud"
+   }
+  },
+  "topmastShrouds": {
+   "on": {
+    "main": 5,
+    "fore": 4
+   },
+   "rope": 0.028
+  },
+  "backstays": {
+   "main": 0.03,
+   "fore": 0.026
+  }
+ },
+ "hull": {
+  "kg": 2.995,
+  "about": "performance.py: her centre of weight over the keel's underside, 3.2 over the grid's 0.125 (ballast and stores on the hold's floor; not known, ours)"
+ },
+ "running": {
+  "about": "running.py; ropes' diameters and blocks in metres. Ties, halyard, parrel, braces, sheets, tacks and bowlines as Palacio 1587 and Red Bay 24M; the leads on the ship are ours. A lead is a place on a side's 'rail' (x), on a 'spar' or on a 'stay' (share of its length); 'belay' is where on the rail it is made fast",
+  "slack": 0.6,
+  "rope": {
+   "tie": 0.05,
+   "halyard": 0.034,
+   "parrel": 0.03,
+   "brace": 0.026,
+   "sheet": 0.034,
+   "tack": 0.036,
+   "bowline": 0.022,
+   "lift": 0.026,
+   "clewline": 0.02
+  },
+  "block": [
+   0.24,
+   0.14,
+   0.1
+  ],
+  "sheaves": [
+   0.38,
+   0.22,
+   0.23
+  ],
+  "knight": [
+   0.34,
+   0.24,
+   1.35
+  ],
+  "sails": {
+   "main": {
+    "tieOver": 0.72,
+    "bonnet": 3,
+    "knight": {
+     "deck": "main",
+     "x": -1.3,
+     "over": 2.6
+    },
+    "brace": {
+     "rail": -7.7
+    },
+    "lift": 23.88,
+    "sheet": {
+     "rail": -8.8
+    },
+    "tack": {
+     "rail": 8.6,
+     "sag": 0.3
+    },
+    "bowline": {
+     "rail": 10.3
+    },
+    "clewline": 3.0
+   },
+   "fore": {
+    "tieOver": 0.66,
+    "bonnet": 3,
+    "knight": {
+     "deck": "forecastle",
+     "x": 12.6,
+     "over": 2.4,
+     "z": 0.32
+    },
+    "brace": {
+     "stay": "main",
+     "share": 0.45,
+     "belay": 9.9
+    },
+    "lift": 20.88,
+    "sheet": {
+     "rail": 5.4
+    },
+    "tack": {
+     "spar": "bowsprit",
+     "share": 0.57
+    },
+    "bowline": {
+     "spar": "bowsprit",
+     "share": 0.9,
+     "belay": 15.02
+    },
+    "clewline": 2.2
+   },
+   "main topsail": {
+    "tieOver": 0.95,
+    "sheetOn": "main",
+    "purchase": {
+     "x": 0.85,
+     "y": 24.4,
+     "floor": 24.0,
+     "over": 2.2
+    },
+    "brace": {
+     "spar": "mizzen mast",
+     "y": 23.3,
+     "belay": -12.4
+    },
+    "bowline": {
+     "stay": "main topmast",
+     "share": 0.3
+    }
+   },
+   "fore topsail": {
+    "tieOver": 0.95,
+    "sheetOn": "fore",
+    "purchase": {
+     "x": 14.75,
+     "y": 21.4,
+     "z": 0.24,
+     "floor": 21.0,
+     "over": 2.9
+    },
+    "brace": {
+     "stay": "main topmast",
+     "share": 0.5,
+     "belay": 9.3
+    },
+    "bowline": {
+     "stay": "fore topmast",
+     "share": 0.25
+    }
+   },
+   "spritsail": {
+    "brace": {
+     "stay": "fore",
+     "share": 0.2,
+     "belay": 13.7
+    },
+    "sheet": {
+     "rail": 14.1
+    }
+   },
+   "mizzen": {
+    "tieOver": 1.7,
+    "one": true,
+    "purchase": {
+     "x": -11.1,
+     "y": 11.4,
+     "z": -0.55,
+     "floor": 11.0,
+     "over": 3.0
+    },
+    "sheet": {
+     "spar": "boomkin",
+     "share": 0.93,
+     "belay": -14.45,
+     "over": true
+    },
+    "tack": {
+     "rail": -6.8
+    }
+   }
+  }
+ },
+ "boomkin": {
+  "about": "rig.py, spars.py: the spar over the stern for the mizzen's sheet; 'heel' and 'rest': where it lies, and on what height; 'tip': its outer end; 'thick' in metres. On Red Bay's incised plank; its size is ours",
+  "deck": "quarterdeck",
+  "heel": {
+   "x": -12.3,
+   "under": 11.1
+  },
+  "rest": {
+   "x": -14.7,
+   "under": 11.503
+  },
+  "tip": -18.3,
+  "thick": 0.19
+ }
+}

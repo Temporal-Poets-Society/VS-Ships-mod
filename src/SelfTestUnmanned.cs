@@ -24,7 +24,7 @@ namespace Hansa
             sapi.World.SpawnEntity(ship);
             // as the crash saved her: anchor up, full sail, way on her and a turn
             ship.Anchored = false;
-            ship.SailSet = 2;
+            ship.SailSet = ship.Steps.Full;
             ship.SailFraction = 1;
             ship.Speed = 6;
             ship.YawRate = 0.02f;
@@ -40,10 +40,10 @@ namespace Hansa
                     $"loaded under sail with nobody aboard: anchored, furled and still at once, and saved so (moved {Math.Sqrt(moved):0.00})");
                 // set going again with nobody aboard (no load): she keeps her way for the grace seconds
                 ship.Anchored = false;
-                ship.SailSet = 2;
+                ship.SailSet = ship.Steps.Full;
                 WaitFor(() => false, 0.5, __ =>
                 {
-                    Check(!ship.Anchored && ship.SailSet == 2 && mod.Config.UnmannedStopSeconds > 0.5f,
+                    Check(!ship.Anchored && ship.SailSet == ship.Steps.Full && mod.Config.UnmannedStopSeconds > 0.5f,
                         "set going with nobody aboard, not loaded: under sail for the grace seconds");
                     WaitFor(() => ship.Anchored && ship.SailSet == 0, mod.Config.UnmannedStopSeconds + 2, stopped =>
                     {

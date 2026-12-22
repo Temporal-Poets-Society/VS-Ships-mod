@@ -15,7 +15,7 @@ namespace HansaTests
             var (def,file)=LoadHullDesign(root,"caravel");
             def.Surfaces=ShipSurfaces.From(file,def.Slots);
             var set=new ShipPieceSet();var mesh=new PlacementMesh(PlacementMesh.Prepare(def,file));
-            var poses=new Dictionary<string,float[]>();PlacementMesh.RigPoses(def,poses,-1,0,0);
+            var poses=new Dictionary<string,float[]>();PlacementMesh.RigPoses(def,poses,-1,0,0, SailSteps.Of(def));
             bool Visible(string group,int index) {
                 if(file.SlotQuads==null || !file.SlotQuads.TryGetValue(group,out var refs)) return true;
                 int owner=refs[index*2],facing=refs[index*2+1];

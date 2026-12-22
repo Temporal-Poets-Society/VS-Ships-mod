@@ -2,7 +2,7 @@
   "type": "code",
   "modid": "ships",
   "name": "Ships",
-  "version": "0.1.6",
+  "version": "0.2.0-pre.1",
   "description": "Build, sail and live aboard your own ships. A caravel built from a block-grid master model: sailing, building aboard, cargo, guns, damage and repairs.",
   "authors": [
     "Andris"
@@ -12,6 +12,6 @@
   "requiredOnClient": true,
   "requiredOnServer": true,
   "dependencies": {
-    "game": "1.22.0"
+    "game": "1.23.0-pre.4"
   }
 }

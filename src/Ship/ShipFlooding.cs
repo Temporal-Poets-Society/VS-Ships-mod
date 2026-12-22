@@ -283,18 +283,23 @@ namespace Hansa
             get
             {
                 if (PartDamage == null || DamageParts == null || !DamageOn) return 1;
-                if (sailDriveVersion == DamageVersion) return sailDrive;
-                sailDrive = SailArea.Drive(DamageParts, PartDamage);
-                sailDriveVersion = DamageVersion;
+                // (with sail steps, of the sails she has set; furled, of them all)
+                float set = Steps.Any ? SailFraction : 0;
+                if (sailDriveOf == (DamageVersion, set)) return sailDrive;
+                sailDrive = SailArea.Drive(DamageParts, PartDamage, set > 0 ? i => Steps.Sail(i, set) : null);
+                sailDriveOf = (DamageVersion, set);
                 return sailDrive;
             }
         }
 
         double sailDrive = 1;
-        int sailDriveVersion = int.MinValue;
+        (int Version, float Set) sailDriveOf = (int.MinValue, 0);
 
         /// <summary>The sails' set as it draws: how far they're set times what of them is whole (<see cref="SailDrive"/>).</summary>
-        public double SailsDrawing => SailFraction * SailDrive * LateenRig.Drive(Def, LeeShown);
+        public double SailsDrawing => Steps.Set(SailFraction) * SailDrive * LateenRig.Drive(Def, LeeShown);
+
+        /// <summary>The share of all her canvas that's set and whole: what the wind heels and steadies her by.</summary>
+        public double SailsPressing => Steps.Any ? Steps.Canvas(SailFraction) * SailDrive : SailsDrawing;
 
         /// <summary>How well her rudder answers (0.2..1).</summary>
         public double RudderAnswers
@@ -534,7 +539,7 @@ namespace Hansa
             ShipFrame.ToLocal(Pos.Yaw, Pitch, Roll, dir.X / len, dir.Y / len, dir.Z / len, out double dx, out double dy, out double dz);
             var o = new Vec3d(ox, oy, oz);
             var d = new Vec3d(dx, dy, dz);
-            int i = l.SailAt(o, d, range, Brace, Sheet, PartMotion.DrawnSail(SailFraction), out double t, LeeShown, LateenSheet, SailMeshRay == null ? null : (si, so, sd, sr) => SailMeshRay(this, si, so, sd, sr));
+            int i = l.SailAt(o, d, range, Brace, Sheet, SailFraction, out double t, LeeShown, LateenSheet, SailMeshRay == null ? null : (si, so, sd, sr) => SailMeshRay(this, si, so, sd, sr), Steps);
             if (i < 0 || got && t > hit.Distance - 0.02) return got;
             var sd = Def.Sails[l.Parts[i].Sail];
             if (sd.Mast != null && OpenFittings.Contains(sd.Mast)) return got;
@@ -717,7 +722,7 @@ namespace Hansa
             SailStrainTick(step);
 
             // how deep the water puts her, unless she's on the bottom
-            double want = l.SinkageFor(Water + DeckWater);
+            double want = l.SinkageFor(Water + DeckWater) - Lighter;
             double next = Sinkage + Math.Clamp(want - Sinkage, -0.3 * step, 0.3 * step);
             if (next > Sinkage && SettleBlocked(next))
             {
@@ -726,7 +731,7 @@ namespace Hansa
             else
             {
                 if (next < Sinkage - 0.01 && OnBottom) OnBottom = false;
-                Sinkage = Math.Max(0, next);
+                Sinkage = Math.Max(-Lighter, next);
                 // (review H1-7) pumped up slowly, or the ground dug away under her: off the bottom once a settling step down is free
                 if (OnBottom && !SettleBlocked(Sinkage + 0.3 * step)) OnBottom = false;
             }
@@ -834,15 +839,13 @@ namespace Hansa
             AgeBottom(dh / 24, k);
             // the sails: chafe while they're set (tearing in a gale or taken aback is the strain's, in real seconds:
             // SailStrainTick, 0.3.12)
-            double set = SailFraction;
-            if (set <= 0.05) return;
+            if (SailFraction <= 0.05) return;
             var w = WindHere(Pos.X, Pos.Z);
-            double chafe = SailWear.Chafe(d, set, w.Strength) * Math.Max(0, cfg.SailWear);
-            if (chafe <= 0) return;
             foreach (var p in l.Parts)
             {
                 if (p.Kind != DamageKind.Sail) continue;
-                PartDamage.Hurt[p.Index] = (float)Math.Min(1, PartDamage.Hurt[p.Index] + chafe * dh * k * p.WearRate);
+                double chafe = SailWear.Chafe(d, Steps.Sail(p.Sail, SailFraction), w.Strength) * Math.Max(0, cfg.SailWear);
+                if (chafe > 0) PartDamage.Hurt[p.Index] = (float)Math.Min(1, PartDamage.Hurt[p.Index] + chafe * dh * k * p.WearRate);
             }
         }
 
@@ -907,7 +910,7 @@ namespace Hansa
             var cfg = Mod.Config;
             float factor = Math.Max(0, cfg.SailDamage);
             SailsTear = factor > 0;
-            double set = SailFraction;
+            double set = Steps.Canvas(SailFraction);
             double gale = 0, back = 0, apparent = 0;
             bool aback = false;
             bool afloat = Stage == SinkStage.Afloat || Stage == SinkStage.Foundering;
@@ -927,7 +930,7 @@ namespace Hansa
             double now = World.ElapsedMilliseconds / 1000.0;
             if (strainNotice.Due(SailStrain > 0, now))
             {
-                NotifyAboard("ships:sails-strain-notice", SailWear.Warning(d, set, apparent, aback, 0) >= 2
+                NotifyAboard("ships:sails-strain-notice", SailWear.Warning(d, set, apparent, aback, 0, Steps.Least) >= 2
                     ? "ships:sails-strain-storm" : "ships:sails-strain-gale");
             }
             // ((0.3.24) a tear close only where they'd tear: from SailTearWind)
@@ -942,7 +945,7 @@ namespace Hansa
             int worstPart = -1;
             foreach (var p in l.Parts)
             {
-                if (p.Kind != DamageKind.Sail) continue;
+                if (p.Kind != DamageKind.Sail || Steps.Any && Steps.Sail(p.Sail, SailFraction) <= 0.05f) continue;
                 bool square = p.Sail < 0 || p.Sail >= l.SailFrames.Length || l.SailFrames[p.Sail]?.ForeAndAft != true;
                 double hurt = (tearGale + (square ? tearBack : 0)) * step;
                 var before = StateOfPart(p.Index);

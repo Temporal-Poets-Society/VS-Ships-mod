@@ -159,7 +159,7 @@ namespace HansaTests
             Check(jet.Count==240 && PumpJet.Stream(direction,flight,0).Count==0 && Enumerable.Range(0,20).All(n=>PumpJet.Pulse(n*.17,1)==1),"149: continuous connected stream while pumping, no drips or stroke gaps, none dry");
             File.WriteAllText(Path.Combine(outDir,"pump-stream.json"),JsonConvert.SerializeObject(new {textures=new[]{"game:block/liquid/waterportion"},groups=new Dictionary<string,List<float[]>>{{"pump-stream",jet.Select(q=>{var r=(float[])q.Clone();for(int k=0;k<4;k++){r[1+8*k]+=(float)spout.X;r[2+8*k]+=(float)spout.Y;r[3+8*k]+=(float)spout.Z;}return r;}).ToList()}}}));
 
-            var floor=new VoxelGrid(0,0,0,24,20,24,.25,new byte[(24*20*24+7)/8]);floor.Fill(new[]{0.0,0,0,6,.25,6});
+            var floor=new VoxelGrid(0,0,0,24,20,24,.25);floor.Fill(new[]{0.0,0,0,6,.25,6});
             var elk=new CreatureDeckMotion(3,2,3,1.2,1.8,.9);
             for(int i=0;i<100;i++) elk.Move(floor,0,-.04,0);
             Check(elk.OnGround && Math.Abs(elk.Y-.25)<1e-8 && Math.Abs(elk.HalfX-.45)<1e-9 && Math.Abs(elk.HalfZ-.6)<1e-9,"elk: a full creature collision box lands and stands on the deck");

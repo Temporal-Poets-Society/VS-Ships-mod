@@ -1,7 +1,7 @@
 param(
     [string]$SeaRoot = 'C:\VS mods\Sea',
     [string]$SeaSourceRoot = $SeaRoot,
-    [string]$GameRoot = 'C:\Users\andri\AppData\Roaming\Vintagestory',
+    [string]$GameRoot = 'C:\Users\andri\AppData\Roaming\Vintagestory-1.23.0-pre.4',
     [string]$Python = 'C:\AstoCAD\bin\python.exe'
 )
 $ErrorActionPreference = 'Stop'

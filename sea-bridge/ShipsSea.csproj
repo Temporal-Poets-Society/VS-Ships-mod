@@ -16,7 +16,7 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <EnableDefaultItems>false</EnableDefaultItems>
     <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
-    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory-1.23.0-pre.4</VintageStoryPath>
     <SeaRoot Condition="'$(SeaRoot)' == ''">..\..\Sea</SeaRoot>
     <!-- Ships.dll as just built by Hansa.csproj (it passes its own output) -->
     <ShipsDll Condition="'$(ShipsDll)' == ''">..\bin\$(Configuration)\mod\Ships.dll</ShipsDll>

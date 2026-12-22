@@ -88,7 +88,9 @@ namespace Hansa
             }
             var ship = ShipById(p.ShipId);
             var ep = player.Entity;
-            if (ship?.Def == null || ep == null || !ep.Alive) return;
+            if (ship?.Def == null || ep == null || !ep.Alive || ep.Pos.Dimension != ship.Pos.Dimension) return;
+            // ((SH-0059) each of these rebuilds her: one a player at most every 100 ms)
+            if (!Pace.Allow(player.PlayerUID, "decor", sapi.World.ElapsedMilliseconds, 100)) return;
             // (review H1-4) someone not of her crew may still open her doors and hatches put aboard and sit on her seats, as
             // the design's (OnFixture), while she's not laid up; nothing else
             bool guestUse = p.Action == DecorPacket.Use && !ship.LaidUp && EntityShip.GuestMayUse(ship.Pieces.Get(p.Piece));

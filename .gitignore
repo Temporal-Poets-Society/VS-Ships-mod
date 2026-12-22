@@ -18,3 +18,5 @@ models/caravel/cells.brep
 models/caravel/export/
 # the caravel's draft variants (24 October 2026, note 73): built with CARAVEL_OUT, viewed with variant_views.py
 models/caravel/variants/
+# the shipwright's build output
+shipyard/build/

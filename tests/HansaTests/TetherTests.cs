@@ -28,7 +28,7 @@ namespace HansaTests
                 Check(finite && points>=4 && native.FirstPoint!=native.LastPoint && Math.Abs(start.DistanceTo(safe)-Math.Max(1.5,distance))<1e-9,
                     $"155 rope: {distance} m creature distance creates finite cloth with distinct endpoints and minimum length");
             }
-            var grid=new VoxelGrid(-2,-1,-2,32,24,32,.125,new byte[32*24*32/8]);
+            var grid=new VoxelGrid(-2,-1,-2,32,24,32,.125);
             grid.Fill(new[]{-2.0,-1,-2,2,0,2});
             var from=new Vec3d(0,.8,0);var to=new Vec3d(.4,-2,.3);
             int hit=TetherGeometry.Move(grid,from,to);

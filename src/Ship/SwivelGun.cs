@@ -40,6 +40,12 @@ namespace Hansa
         /// </summary>
         public const double RailOut = 0.2, RailIn = 0.12, RailClear = 0.10;
 
+        /// <summary>A design may give a gun of its own shape (its pins, muzzle and tail); what it doesn't give is a berço's.</summary>
+        public static double PinsOver(FixtureDef f) => f?.Trunnion?.Length >= 3 && f.Pos?.Length >= 3 ? f.Trunnion[1] - f.Pos[1] : PinHeight;
+        public static double TailReachOf(FixtureDef f) => f?.Tail > 0 ? f.Tail : TailReach;
+        public static double MuzzleReachOf(FixtureDef f) => f?.Trunnion?.Length >= 3 && f.Muzzle?.Length >= 3
+            ? Math.Sqrt((f.Muzzle[0] - f.Trunnion[0]) * (f.Muzzle[0] - f.Trunnion[0]) + (f.Muzzle[2] - f.Trunnion[2]) * (f.Muzzle[2] - f.Trunnion[2])) : MuzzleReach;
+
         /// <summary>
         /// Can it be laid so without its barrel or its tail going into the rail cap under it? Trained along the rail, the
         /// barrel lies over the cap: depressed (or the tail, elevated) it would go into it; trained out, the muzzle is past
@@ -50,15 +56,15 @@ namespace Hansa
         public static bool ClearOfRail(FixtureDef f, GunLay lay)
         {
             double railIn = f?.Rail?.Length >= 2 ? f.Rail[0] : RailIn, railOut = f?.Rail?.Length >= 2 ? f.Rail[1] : RailOut;
-            double t = lay.Train * Math.PI / 180, e = lay.Elevation * Math.PI / 180;
+            double t = lay.Train * Math.PI / 180, e = lay.Elevation * Math.PI / 180, pins = PinsOver(f);
             // how far across the rail a point r along the barrel is, and how far up from the pins
             double across = Math.Abs(Math.Cos(e) * Math.Cos(t)), up = Math.Sin(e);
-            foreach (double r in new[] { MuzzleReach, -TailReach })
+            foreach (double r in new[] { MuzzleReachOf(f), -TailReachOf(f) })
             {
                 // the farthest point of that half of the barrel still over the cap
                 double half = r*Math.Cos(t) > 0 ? railOut : railIn;
                 double over = across < 1e-6 ? Math.Abs(r) : Math.Min(Math.Abs(r), half / across);
-                if (PinHeight + Math.Sign(r) * over * up < RailClear) return false;
+                if (pins + Math.Sign(r) * over * up < RailClear) return false;
             }
             return true;
         }

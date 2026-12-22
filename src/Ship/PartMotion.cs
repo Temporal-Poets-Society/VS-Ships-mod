@@ -85,14 +85,16 @@ namespace Hansa
             for (int r = 0; r < 3; r++) m[12 + r] = (float)(b[r] - (L[r, 0] * a[0] + L[r, 1] * a[1] + L[r, 2] * a[2]));
         }
 
-        /// <summary>Scale everything toward the sail's yard line (its axis point and direction) by s: a sail furled to s of its drop.</summary>
+        /// <summary>Scale everything toward the sail's yard line (its axis point and direction) by s: a sail furled to s of its drop
+        /// (its wide foot drawn in along the yard over the last of it, <see cref="SailDef.Gather"/>).</summary>
         public static void FurlMatrix(SailDef sail, float s, float[] m)
         {
             double[] d = { sail.AxisDir[0], sail.AxisDir[1], sail.AxisDir[2] }, a = { sail.AxisPoint[0], sail.AxisPoint[1], sail.AxisPoint[2] };
+            double along = sail.Gather > 0 && s < 1 ? 1 - (1 - sail.Gather) * Math.Pow(1 - s, 4) : 1;
             var S = new double[3, 3];
             for (int r = 0; r < 3; r++)
                 for (int c = 0; c < 3; c++)
-                    S[r, c] = d[r] * d[c] + s * ((r == c ? 1 : 0) - d[r] * d[c]);
+                    S[r, c] = along * d[r] * d[c] + s * ((r == c ? 1 : 0) - d[r] * d[c]);
             for (int c = 0; c < 3; c++)
                 for (int r = 0; r < 3; r++)
                     m[c * 4 + r] = (float)S[r, c];
@@ -128,6 +130,9 @@ namespace Hansa
 
         /// <summary>How far the sails are drawn set: never quite gone, so a furled sail still shows on its yard.</summary>
         public static float DrawnSail(float sailFraction) => Math.Max(0.06f, sailFraction);
+
+        /// <summary>How far a sail is drawn set: one that's rolled up on its yard (<see cref="RolledSail"/>) goes altogether.</summary>
+        public static float DrawnSail(SailDef sail, float set) => sail?.Roll != null ? set : DrawnSail(set);
 
         /// <summary>A fired gun: seconds it takes to run back, stands there (the breeching taut), and is run out again by its crew.</summary>
         public const double RecoilBack = 0.18, RecoilHold = 0.6, RecoilOut = 3.5;

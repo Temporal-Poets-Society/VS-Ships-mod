@@ -25,6 +25,10 @@ namespace Hansa
         public FixtureDef[] Fixtures = Array.Empty<FixtureDef>();
         public LightDef[] Lights = Array.Empty<LightDef>();
         public SailDef[] Sails = Array.Empty<SailDef>();
+        /// <summary>Her sail set a few sails at a time (<see cref="Hansa.SailSteps"/>), or null: all of them together, half and full.</summary>
+        public SailStepDef[] SailSteps;
+        /// <summary>What of her is fitted once she floats, step by step, if she can be built by hand (null: she can't). A ship has all of it but while she is being built (<see cref="Hansa.Outfit"/>).</summary>
+        public OutfitDef Outfit;
         public double[][] BoardPoints = Array.Empty<double[]>();
 
         public float Length, Beam, Draft, Waterline, KeelY, DeckY, HullHalfWidthAtDeck;
@@ -67,6 +71,13 @@ namespace Hansa
         public HookDef[] Hooks;
         public BorderPlaceDef[] BorderPlaces;
         public StartPieceDef[] StartPieces;
+        /// <summary>
+        /// Each deck's whole blocks a player can put something on ([i, k, how many more are free on top of it] on her grid),
+        /// as her design's own plan of her floors has them, measured on her timbers. Null: where the walking grid, coarser, has floor and room.
+        /// </summary>
+        public Dictionary<string, int[][]> FloorPlaces;
+        /// <summary>How far her own timbers may reach into one of <see cref="FloorPlaces"/> at its sides and at its foot (a rib's edge, a waterway): no hindrance there.</summary>
+        public double[] FloorEase;
         public StairDef[] Stairs;
         public KeepClearDef[] KeepClear;
         /// <summary>(0.3.16, notes 154–158) The pieces a new ship starts with on her places: cabin fronts, windows, doors, railings, stairs, panels (docs/modular-pieces.md).</summary>
@@ -132,6 +143,8 @@ namespace Hansa
         /// <summary>A mesh built in memory (a grid ship's: <see cref="GridShips"/>) instead of <see cref="ShipShapes.Skin"/>'s file.</summary>
         [JsonIgnore] public ShipSkinFile SkinFile;
         [JsonIgnore] public PlacementMesh Placement;
+        /// <summary>Server: <see cref="Placement"/> being made in the background (null in it: it couldn't be).</summary>
+        [JsonIgnore] public System.Threading.Tasks.Task<PlacementMesh> PlacementLoad;
         /// <summary>What part of her a spot of her collision is (the hull's shell, a deck, a mast...): <see cref="ShipPartMap"/>.</summary>
         [JsonIgnore] public ShipPartMap PartMap;
         /// <summary>
@@ -159,6 +172,7 @@ namespace Hansa
         {
             Grid = VoxelGrid.Decode(GridOrigin, GridSize, VoxelSize, Solid);
             Solid = null;
+            Outfit?.Init(this);
             if (WaterClip != null)
             {
                 // the band Sea is told is dry (ShipRenderer.AddWaterClips), with a little to spare
@@ -711,7 +725,8 @@ namespace Hansa
         public bool Interior;
         /// <summary>
         /// Drawn only while: "manned:" / "unmanned:" + a seat's fixture (an oar out while someone rows, stowed
-        /// otherwise), "open:" / "shut:" + a fixture (a boat's sail only while her mast is up). Null: always.
+        /// otherwise), "open:" / "shut:" + a fixture (a boat's sail only while her mast is up), "runin:" / "runout:" + a gun
+        /// (its breeching, taut or slack). Null: always.
         /// </summary>
         public string Shown;
     }
@@ -872,6 +887,8 @@ namespace Hansa
         /// <see cref="SwivelGun.RailOut"/>.
         /// </summary>
         public float[] Rail;
+        /// <summary>swivel gun: from its pins back to its tail's end (blocks); 0: <see cref="SwivelGun.TailReach"/>.</summary>
+        public double Tail;
         /// <summary>
         /// gun, laying it (<see cref="GunLaying"/>): the point on the upright it trains about (in its port), the point on
         /// the trunnions' line it elevates about (across the barrel), where the gun captain stands (feet, laid square, run
@@ -901,6 +918,13 @@ namespace Hansa
         /// (the smoke).
         /// </summary>
         public double[] Fire, Cook, Chimney;
+        /// <summary>hearth: how big the fire in it is drawn to vanilla's firepit (its bottom centre stays at Pos).</summary>
+        public float Size = 1;
+        /// <summary>
+        /// hearth: where a pot's bottom stands over the fire (ship-local), in its full size whatever the fire's
+        /// (<see cref="Size"/>). Null: on the fire, as vanilla's firepit has it.
+        /// </summary>
+        public double[] Pot;
         /// <summary>
         /// pump: where the water comes out of its spout (ship-local) and the way it leaves it (a unit vector): what the
         /// pump takes out of her hold gushes from there onto the deck (<see cref="PumpJet"/>). Without them, 0.65 over Pos
@@ -950,396 +974,24 @@ namespace Hansa
         public double[] AxisPoint;
         public double[] AxisDir;
         public float Area;
+        /// <summary>A sail wider at its foot than its yard (a topsail): how wide it is, of its full width, rolled up on the yard (0: it isn't).</summary>
+        public float Gather;
         /// <summary>Where its shape is drawn from where the shape file has it (a grid ship's rig moved with its mast).</summary>
         [JsonIgnore] public double[] Offset;
         /// <summary>The fixture of the mast it's set on, if that folds down: lowered, the sail isn't drawn and doesn't drive her.</summary>
         public string Mast;
         /// <summary>(note 64) A lateen that's dipped round its mast to the lee side (<see cref="LateenDipDef"/>), or null.</summary>
         public LateenDipDef Dip;
+        /// <summary>It's gathered up and rolled into a bundle under its yard as it's taken in, or null: drawn squashed against it.</summary>
+        public SailRollDef Roll;
     }
 
-    /// <summary>Solid voxels of a ship in ship-local space.</summary>
-    public class VoxelGrid
+    /// <summary>A sail taken in (<see cref="RolledSail"/>): the skin groups of the canvas rolled up and of the ropes tied round it, which way the sail hangs from its yard, and how far.</summary>
+    public class SailRollDef
     {
-        public readonly double OX, OY, OZ;
-        public readonly int NX, NY, NZ;
-        public readonly double V;
-        readonly byte[] bits;
-
-        public VoxelGrid Clone() => new VoxelGrid(OX, OY, OZ, NX, NY, NZ, V, (byte[])bits.Clone());
-
-        /// <summary>Make this grid a copy of another of the same size (cheap: one array copy).</summary>
-        public void CopyFrom(VoxelGrid other) => Buffer.BlockCopy(other.bits, 0, bits, 0, bits.Length);
-
-        /// <summary>Set every cell whose centre lies in the box (ship-local x0 y0 z0 x1 y1 z1).</summary>
-        public void Fill(double[] box, bool solid = true)
-        {
-            int i0 = Math.Max(0, (int)Math.Ceiling((box[0] - OX) / V - 0.5)), i1 = Math.Min(NX - 1, (int)Math.Floor((box[3] - OX) / V - 0.5));
-            int j0 = Math.Max(0, (int)Math.Ceiling((box[1] - OY) / V - 0.5)), j1 = Math.Min(NY - 1, (int)Math.Floor((box[4] - OY) / V - 0.5));
-            int k0 = Math.Max(0, (int)Math.Ceiling((box[2] - OZ) / V - 0.5)), k1 = Math.Min(NZ - 1, (int)Math.Floor((box[5] - OZ) / V - 0.5));
-            for (int i = i0; i <= i1; i++)
-                for (int j = j0; j <= j1; j++)
-                    for (int k = k0; k <= k1; k++)
-                    {
-                        long n = ((long)i * NY + j) * NZ + k;
-                        if (solid) bits[n >> 3] |= (byte)(1 << (int)(n & 7));
-                        else bits[n >> 3] &= (byte)~(1 << (int)(n & 7));
-                    }
-        }
-
-        /// <summary>The bounds of the cells <see cref="Fill"/> sets for this box (x0 y0 z0 x1 y1 z1), or null if none.</summary>
-        public double[] CellsOf(double[] box)
-        {
-            int i0 = Math.Max(0, (int)Math.Ceiling((box[0] - OX) / V - 0.5)), i1 = Math.Min(NX - 1, (int)Math.Floor((box[3] - OX) / V - 0.5));
-            int j0 = Math.Max(0, (int)Math.Ceiling((box[1] - OY) / V - 0.5)), j1 = Math.Min(NY - 1, (int)Math.Floor((box[4] - OY) / V - 0.5));
-            int k0 = Math.Max(0, (int)Math.Ceiling((box[2] - OZ) / V - 0.5)), k1 = Math.Min(NZ - 1, (int)Math.Floor((box[5] - OZ) / V - 0.5));
-            if (i1 < i0 || j1 < j0 || k1 < k0) return null;
-            return new[] { OX + i0 * V, OY + j0 * V, OZ + k0 * V, OX + (i1 + 1) * V, OY + (j1 + 1) * V, OZ + (k1 + 1) * V };
-        }
-
-        public VoxelGrid(double ox, double oy, double oz, int nx, int ny, int nz, double v, byte[] bits)
-        {
-            OX = ox; OY = oy; OZ = oz; NX = nx; NY = ny; NZ = nz; V = v; this.bits = bits;
-        }
-
-        /// <summary>
-        /// Cells below topY that are inside the hull: flood the empty cells from the grid's sides and bottom (not its top
-        /// at topY, where the hatches open), and take every cell the flood can't reach, plus the solid ones.
-        /// </summary>
-        public static VoxelGrid InsideMask(VoxelGrid g, double topY)
-        {
-            int nx = g.NX, nz = g.NZ, band = Math.Clamp(g.CellY(topY), 0, g.NY);
-            var reached = new bool[nx * band * nz];
-            var queue = new System.Collections.Generic.Queue<int>();
-            void Seed(int i, int j, int k)
-            {
-                if (i < 0 || j < 0 || k < 0 || i >= nx || j >= band || k >= nz || g.Solid(i, j, k)) return;
-                int n = (i * band + j) * nz + k;
-                if (reached[n]) return;
-                reached[n] = true;
-                queue.Enqueue(n);
-            }
-            for (int j = 0; j < band; j++)
-            {
-                for (int k = 0; k < nz; k++) { Seed(0, j, k); Seed(nx - 1, j, k); }
-                for (int i = 0; i < nx; i++) { Seed(i, j, 0); Seed(i, j, nz - 1); }
-            }
-            for (int i = 0; i < nx; i++)
-                for (int k = 0; k < nz; k++) Seed(i, 0, k);
-            while (queue.Count > 0)
-            {
-                int n = queue.Dequeue();
-                int k = n % nz, j = n / nz % band, i = n / nz / band;
-                Seed(i + 1, j, k); Seed(i - 1, j, k);
-                Seed(i, j + 1, k); Seed(i, j - 1, k);
-                Seed(i, j, k + 1); Seed(i, j, k - 1);
-            }
-            var bits = new byte[(nx * (long)g.NY * nz + 7) / 8];
-            for (int i = 0; i < nx; i++)
-                for (int j = 0; j < band; j++)
-                    for (int k = 0; k < nz; k++)
-                    {
-                        if (!g.Solid(i, j, k) && reached[(i * band + j) * nz + k]) continue;
-                        long n = ((long)i * g.NY + j) * nz + k;
-                        bits[n >> 3] |= (byte)(1 << (int)(n & 7));
-                    }
-            return new VoxelGrid(g.OX, g.OY, g.OZ, nx, g.NY, nz, g.V, bits);
-        }
-
-        public static VoxelGrid Decode(double[] origin, int[] size, double v, string b64)
-        {
-            byte[] packed = Convert.FromBase64String(b64);
-            using var ms = new MemoryStream(packed);
-            using var z = new ZLibStream(ms, CompressionMode.Decompress);
-            using var outMs = new MemoryStream();
-            z.CopyTo(outMs);
-            return new VoxelGrid(origin[0], origin[1], origin[2], size[0], size[1], size[2], v, outMs.ToArray());
-        }
-
-        public bool Solid(int i, int j, int k)
-        {
-            if (i < 0 || j < 0 || k < 0 || i >= NX || j >= NY || k >= NZ) return false;
-            long n = ((long)i * NY + j) * NZ + k;
-            return (bits[n >> 3] >> (int)(n & 7) & 1) != 0;
-        }
-
-        public int CellX(double x) => (int)Math.Floor((x - OX) / V);
-        public int CellY(double y) => (int)Math.Floor((y - OY) / V);
-        public int CellZ(double z) => (int)Math.Floor((z - OZ) / V);
-
-        public double MaxX => OX + NX * V;
-        public double MaxY => OY + NY * V;
-        public double MaxZ => OZ + NZ * V;
-
-        public bool SolidAt(double x, double y, double z) => Solid(CellX(x), CellY(y), CellZ(z));
-
-        /// <summary>
-        /// (0.3.13) This grid grown by n cells every way (a cell is solid if any within n cells along each axis is), on a
-        /// grid n cells bigger all round so nothing is cut off at its edges.
-        /// </summary>
-        public VoxelGrid Dilated(int n)
-        {
-            if (n <= 0) return Clone();
-            int nx = NX + 2 * n, ny = NY + 2 * n, nz = NZ + 2 * n;
-            var a = new bool[nx * ny * nz];
-            int Ix(int i, int j, int k) => (i * ny + j) * nz + k;
-            for (int i = 0; i < NX; i++)
-                for (int j = 0; j < NY; j++)
-                    for (int k = 0; k < NZ; k++)
-                        if (Solid(i, j, k)) a[Ix(i + n, j + n, k + n)] = true;
-            // separable: along z, then y, then x, each a running window of 2n + 1
-            var b = new bool[a.Length];
-            void Pass(bool[] src, bool[] dst, int axis)
-            {
-                int len = axis == 0 ? nx : axis == 1 ? ny : nz;
-                int o1 = axis == 0 ? ny : nx, o2 = axis == 2 ? ny : nz;
-                for (int p = 0; p < o1; p++)
-                    for (int q = 0; q < o2; q++)
-                    {
-                        int I(int t) => axis == 0 ? Ix(t, p, q) : axis == 1 ? Ix(p, t, q) : Ix(p, q, t);
-                        int count = 0;
-                        for (int t = 0; t < Math.Min(n, len); t++) if (src[I(t)]) count++;
-                        for (int t = 0; t < len; t++)
-                        {
-                            if (t + n < len && src[I(t + n)]) count++;
-                            if (t - n - 1 >= 0 && src[I(t - n - 1)]) count--;
-                            dst[I(t)] = count > 0;
-                        }
-                    }
-            }
-            Pass(a, b, 2);
-            Pass(b, a, 1);
-            Pass(a, b, 0);
-            var bits = new byte[(nx * (long)ny * nz + 7) / 8];
-            for (long m = 0; m < b.Length; m++)
-                if (b[m]) bits[m >> 3] |= (byte)(1 << (int)(m & 7));
-            return new VoxelGrid(OX - n * V, OY - n * V, OZ - n * V, nx, ny, nz, V, bits);
-        }
-
-        public int CountSolid()
-        {
-            int c = 0;
-            foreach (byte b in bits) for (int i = 0; i < 8; i++) c += (b >> i) & 1;
-            return c;
-        }
-
-        /// <summary>Does the box (ship-local) overlap any solid voxel? Boxes touching a voxel face don't count.</summary>
-        public bool Collides(double x0, double y0, double z0, double x1, double y1, double z1)
-        {
-            const double e = 1e-6;
-            int i0 = CellX(x0 + e), i1 = CellX(x1 - e);
-            int j0 = CellY(y0 + e), j1 = CellY(y1 - e);
-            int k0 = CellZ(z0 + e), k1 = CellZ(z1 - e);
-            if (i1 < 0 || j1 < 0 || k1 < 0 || i0 >= NX || j0 >= NY || k0 >= NZ) return false;
-            i0 = Math.Max(i0, 0); j0 = Math.Max(j0, 0); k0 = Math.Max(k0, 0);
-            i1 = Math.Min(i1, NX - 1); j1 = Math.Min(j1, NY - 1); k1 = Math.Min(k1, NZ - 1);
-            for (int i = i0; i <= i1; i++)
-                for (int j = j0; j <= j1; j++)
-                    for (int k = k0; k <= k1; k++)
-                        if (Solid(i, j, k)) return true;
-            return false;
-        }
-
-        /// <summary>
-        /// Moves a box along one axis by delta, stopping at the first solid voxel. Returns the distance actually moved.
-        /// </summary>
-        public double Sweep(int axis, double delta, double x0, double y0, double z0, double x1, double y1, double z1)
-        {
-            if (delta == 0) return 0;
-            const double e = 1e-6;
-            double[] lo = { x0, y0, z0 }, hi = { x1, y1, z1 };
-            double[] o = { OX, OY, OZ };
-            int[] n = { NX, NY, NZ };
-
-            // cells spanned on the two other axes
-            int a1 = (axis + 1) % 3, a2 = (axis + 2) % 3;
-            int p0 = (int)Math.Floor((lo[a1] + e - o[a1]) / V), p1 = (int)Math.Floor((hi[a1] - e - o[a1]) / V);
-            int q0 = (int)Math.Floor((lo[a2] + e - o[a2]) / V), q1 = (int)Math.Floor((hi[a2] - e - o[a2]) / V);
-            if (p1 < 0 || q1 < 0 || p0 >= n[a1] || q0 >= n[a2]) return delta;
-            p0 = Math.Max(p0, 0); q0 = Math.Max(q0, 0); p1 = Math.Min(p1, n[a1] - 1); q1 = Math.Min(q1, n[a2] - 1);
-
-            int[] c = new int[3];
-            if (delta > 0)
-            {
-                int s0 = (int)Math.Floor((hi[axis] - e - o[axis]) / V) + 1;   // first cell ahead of the box
-                int s1 = (int)Math.Floor((hi[axis] + delta - e - o[axis]) / V);
-                s0 = Math.Max(s0, 0); s1 = Math.Min(s1, n[axis] - 1);
-                for (int s = s0; s <= s1; s++)
-                {
-                    c[axis] = s;
-                    for (int p = p0; p <= p1; p++)
-                        for (int q = q0; q <= q1; q++)
-                        {
-                            c[a1] = p; c[a2] = q;
-                            if (Solid(c[0], c[1], c[2])) return Math.Max(0, o[axis] + s * V - hi[axis]);
-                        }
-                }
-                return delta;
-            }
-            else
-            {
-                int s0 = (int)Math.Floor((lo[axis] + e - o[axis]) / V) - 1;   // first cell behind the box
-                int s1 = (int)Math.Floor((lo[axis] + delta + e - o[axis]) / V);
-                s0 = Math.Min(s0, n[axis] - 1); s1 = Math.Max(s1, 0);
-                for (int s = s0; s >= s1; s--)
-                {
-                    c[axis] = s;
-                    for (int p = p0; p <= p1; p++)
-                        for (int q = q0; q <= q1; q++)
-                        {
-                            c[a1] = p; c[a2] = q;
-                            if (Solid(c[0], c[1], c[2])) return Math.Min(0, o[axis] + (s + 1) * V - lo[axis]);
-                        }
-                }
-                return delta;
-            }
-        }
-
-        /// <summary>Distance along a ray (ship-local, dir normalised) to the first solid voxel, or double.MaxValue.</summary>
-        public double Raycast(Vec3d from, Vec3d dir, double maxDist)
-        {
-            // Amanatides & Woo voxel traversal, starting where the ray enters the grid
-            double tEnter = 0, tExit = maxDist;
-            // (review H1-22: on the stack, not 9 arrays a ray; several rays a ship a frame)
-            Span<double> p = stackalloc double[] { from.X, from.Y, from.Z };
-            Span<double> d = stackalloc double[] { dir.X, dir.Y, dir.Z };
-            Span<double> lo = stackalloc double[] { OX, OY, OZ };
-            Span<double> hi = stackalloc double[] { MaxX, MaxY, MaxZ };
-            for (int a = 0; a < 3; a++)
-            {
-                if (Math.Abs(d[a]) < 1e-12)
-                {
-                    if (p[a] < lo[a] || p[a] >= hi[a]) return double.MaxValue;
-                    continue;
-                }
-                double t0 = (lo[a] - p[a]) / d[a], t1 = (hi[a] - p[a]) / d[a];
-                if (t0 > t1) (t0, t1) = (t1, t0);
-                tEnter = Math.Max(tEnter, t0);
-                tExit = Math.Min(tExit, t1);
-            }
-            if (tEnter > tExit) return double.MaxValue;
-
-            double t = tEnter + 1e-7;
-            Span<int> cell = stackalloc int[3];
-            Span<int> step = stackalloc int[3];
-            Span<double> tMax = stackalloc double[3];
-            Span<double> tDelta = stackalloc double[3];
-            Span<int> n = stackalloc int[] { NX, NY, NZ };
-            for (int a = 0; a < 3; a++)
-            {
-                double pos = p[a] + d[a] * t;
-                cell[a] = Math.Clamp((int)Math.Floor((pos - lo[a]) / V), 0, n[a] - 1);
-                if (d[a] > 0) { step[a] = 1; tMax[a] = t + (lo[a] + (cell[a] + 1) * V - pos) / d[a]; tDelta[a] = V / d[a]; }
-                else if (d[a] < 0) { step[a] = -1; tMax[a] = t + (lo[a] + cell[a] * V - pos) / d[a]; tDelta[a] = -V / d[a]; }
-                else { step[a] = 0; tMax[a] = double.MaxValue; tDelta[a] = double.MaxValue; }
-            }
-            while (t <= tExit)
-            {
-                if (Solid(cell[0], cell[1], cell[2])) return t;
-                int ax = tMax[0] < tMax[1] ? (tMax[0] < tMax[2] ? 0 : 2) : (tMax[1] < tMax[2] ? 1 : 2);
-                t = tMax[ax];
-                cell[ax] += step[ax];
-                if (cell[ax] < 0 || cell[ax] >= n[ax]) return double.MaxValue;
-                tMax[ax] += tDelta[ax];
-            }
-            return double.MaxValue;
-        }
-
-        /// <summary>
-        /// (0.1.0-dev.8, note 77) Where a ray (dir normalised) that meets solid voxels at t0 (<see cref="Raycast"/>) comes out
-        /// of them again: t where it enters the first voxel that isn't solid, or maxDist if they go on that far.
-        /// </summary>
-        public double SolidExit(Vec3d from, Vec3d dir, double t0, double maxDist)
-        {
-            double t = t0 + 1e-7;
-            Span<double> p = stackalloc double[] { from.X + dir.X * t, from.Y + dir.Y * t, from.Z + dir.Z * t };
-            Span<double> d = stackalloc double[] { dir.X, dir.Y, dir.Z };
-            Span<double> lo = stackalloc double[] { OX, OY, OZ };
-            Span<int> cell = stackalloc int[3];
-            Span<int> step = stackalloc int[3];
-            Span<double> tMax = stackalloc double[3];
-            Span<double> tDelta = stackalloc double[3];
-            for (int a = 0; a < 3; a++)
-            {
-                cell[a] = (int)Math.Floor((p[a] - lo[a]) / V);
-                if (d[a] > 0) { step[a] = 1; tMax[a] = t + (lo[a] + (cell[a] + 1) * V - p[a]) / d[a]; tDelta[a] = V / d[a]; }
-                else if (d[a] < 0) { step[a] = -1; tMax[a] = t + (lo[a] + cell[a] * V - p[a]) / d[a]; tDelta[a] = -V / d[a]; }
-                else { step[a] = 0; tMax[a] = double.MaxValue; tDelta[a] = double.MaxValue; }
-            }
-            while (t < maxDist)
-            {
-                if (!Solid(cell[0], cell[1], cell[2])) return t;
-                int ax = tMax[0] < tMax[1] ? (tMax[0] < tMax[2] ? 0 : 2) : (tMax[1] < tMax[2] ? 1 : 2);
-                t = tMax[ax];
-                cell[ax] += step[ax];
-                tMax[ax] += tDelta[ax];
-            }
-            return maxDist;
-        }
-
-        /// <summary>
-        /// Like <see cref="Raycast"/>, and which cell the ray meets and through which of its faces it came in: axis 0 (x),
-        /// 1 (y) or 2 (z), the face looking back along the ray; -1 if the ray starts in that cell. skipStart: a ray that
-        /// starts inside solid cells (an eye against a wall) goes on until it has left them, instead of meeting them at once.
-        /// </summary>
-        public double RaycastCell(Vec3d from, Vec3d dir, double maxDist, out int ci, out int cj, out int ck, out int axis, bool skipStart = false)
-        {
-            ci = cj = ck = axis = -1;
-            double tEnter = 0, tExit = maxDist;
-            int enterAxis = -1;
-            // (review H1-22: on the stack, not 9 arrays a ray; several rays a ship a frame)
-            Span<double> p = stackalloc double[] { from.X, from.Y, from.Z };
-            Span<double> d = stackalloc double[] { dir.X, dir.Y, dir.Z };
-            Span<double> lo = stackalloc double[] { OX, OY, OZ };
-            Span<double> hi = stackalloc double[] { MaxX, MaxY, MaxZ };
-            for (int a = 0; a < 3; a++)
-            {
-                if (Math.Abs(d[a]) < 1e-12)
-                {
-                    if (p[a] < lo[a] || p[a] >= hi[a]) return double.MaxValue;
-                    continue;
-                }
-                double t0 = (lo[a] - p[a]) / d[a], t1 = (hi[a] - p[a]) / d[a];
-                if (t0 > t1) (t0, t1) = (t1, t0);
-                if (t0 > tEnter) { tEnter = t0; enterAxis = a; }
-                tExit = Math.Min(tExit, t1);
-            }
-            if (tEnter > tExit) return double.MaxValue;
-
-            double t = tEnter + 1e-7;
-            Span<int> cell = stackalloc int[3];
-            Span<int> step = stackalloc int[3];
-            Span<double> tMax = stackalloc double[3];
-            Span<double> tDelta = stackalloc double[3];
-            Span<int> n = stackalloc int[] { NX, NY, NZ };
-            for (int a = 0; a < 3; a++)
-            {
-                double pos = p[a] + d[a] * t;
-                cell[a] = Math.Clamp((int)Math.Floor((pos - lo[a]) / V), 0, n[a] - 1);
-                if (d[a] > 0) { step[a] = 1; tMax[a] = t + (lo[a] + (cell[a] + 1) * V - pos) / d[a]; tDelta[a] = V / d[a]; }
-                else if (d[a] < 0) { step[a] = -1; tMax[a] = t + (lo[a] + cell[a] * V - pos) / d[a]; tDelta[a] = -V / d[a]; }
-                else { step[a] = 0; tMax[a] = double.MaxValue; tDelta[a] = double.MaxValue; }
-            }
-            int last = tEnter > 0 ? enterAxis : -1;
-            bool leaving = skipStart && last < 0;
-            while (t <= tExit)
-            {
-                bool solid = Solid(cell[0], cell[1], cell[2]);
-                if (solid && !leaving)
-                {
-                    ci = cell[0]; cj = cell[1]; ck = cell[2]; axis = last;
-                    return Math.Max(0, t - 1e-7);
-                }
-                if (!solid) leaving = false;
-                int ax = tMax[0] < tMax[1] ? (tMax[0] < tMax[2] ? 0 : 2) : (tMax[1] < tMax[2] ? 1 : 2);
-                t = tMax[ax];
-                cell[ax] += step[ax];
-                last = ax;
-                if (cell[ax] < 0 || cell[ax] >= n[ax]) return double.MaxValue;
-                tMax[ax] += tDelta[ax];
-            }
-            return double.MaxValue;
-        }
+        public string Bundle, Gaskets;
+        public double[] Down;
+        public double Drop;
     }
 
     /// <summary>(0.3.29) What a layout revision changed: each deck slot's start before it ("filled"/"empty"), and whether her castle ports became a board and a port (a ship laid before: a port in wherever its board is out).</summary>

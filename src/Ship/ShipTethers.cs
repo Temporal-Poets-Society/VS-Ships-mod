@@ -52,6 +52,8 @@ namespace Hansa
         public static ClothSystem Attach(EntityShip ship,ShipPiece post,EntityAgent byEntity,ItemSlot slot,ClothSystem sys)
         {
             if(!IsPost(post) || ship.World.Side!=EnumAppSide.Server || ship.GoneDown) return null;
+            // ((SH-0059) her posts are her crew's, as her fittings are, and not while she's laid up)
+            if(byEntity is EntityPlayer bp && !(ship.MayUse(bp.PlayerUID) && !ship.LaidUp)) return null;
             var at=PostPosition(post);
             var manager=ship.Api.ModLoader.GetModSystem<ClothManager>();
             bool created=sys==null;

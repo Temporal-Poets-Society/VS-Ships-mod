@@ -1,0 +1,22 @@
+// the game's own tar, which nothing in it makes: shown in the handbook now that something does, and dark, where the game's
+// texture looks like grey gravel (that texture itself is left alone: the alchemists' clutter uses it)
+[
+	{
+		op: "replace",
+		file: "game:itemtypes/liquid/tar.json",
+		path: "/attributes/handbook/exclude",
+		value: false
+	},
+	{
+		op: "replace",
+		file: "game:itemtypes/liquid/tar.json",
+		path: "/texture/base",
+		value: "tarburning:block/liquid/tar"
+	},
+	{
+		op: "replace",
+		file: "game:itemtypes/liquid/tar.json",
+		path: "/attributes/waterTightContainerProps/texture/base",
+		value: "tarburning:block/liquid/tar"
+	}
+]

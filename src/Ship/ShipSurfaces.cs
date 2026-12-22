@@ -35,7 +35,7 @@ namespace Hansa
             {
                 int[] ranges = null;
                 // (her hull and decks' edge strips are in the exterior group: a deck closed to her curved side)
-                if (kv.Key == "interior" || kv.Key == "exterior") ranges = new[] { 0, kv.Value.Length };
+                if (kv.Key == "interior" || kv.Key == "exterior" || OutfitDef.IsGroup(kv.Key)) ranges = new[] { 0, kv.Value.Length };
                 else if (file.HullIn != null && file.HullIn.TryGetValue(kv.Key, out var r)) ranges = r;
                 else if (kv.Key.StartsWith("slot:hull") && file.SlotQuads != null && file.SlotQuads.TryGetValue(kv.Key, out var refs))
                 {

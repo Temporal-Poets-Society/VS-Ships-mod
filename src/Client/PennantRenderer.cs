@@ -56,7 +56,7 @@ namespace Hansa
                         var mast = def.Masts[m];
                         // the mainmast's long one, the fore's shorter; none on the mizzen (or a mast with no name)
                         double length = mast.Code == "main" ? 4.5 : mast.Code == "fore" ? 3 : 0;
-                        if (length <= 0) continue;
+                        if (length <= 0 || ship.Outfit?.HasMasthead(mast.Code) == false) continue;
                         ship.LocalToWorld(mast.X, mast.Y1, mast.Z, out double px, out double py, out double pz);
                         var (mesh, data) = Mesh(ship.EntityId, m);
                         Build(data, ax, az, length, t + ship.EntityId % 7 + m * 1.3);

@@ -1,0 +1,265 @@
+{
+  "schema": "outline-0",
+  "about": "The great nao (SH-0042, the author 14 December 2026: a variant about 38 blocks long, between the caravel and a galleon, with one more deck): the nao's outline at scale 1.3, her depth to the main deck raised by a full deck (a lower deck at 4, the main deck at 7, as the older carrack of SH-0015 has). Heights of the shapes are the nao's, stretched in that proportion up to the main deck and kept in blocks above it. Palacio's 400 t nao of 1587 is as deep: puntal 11.5 codos to a beam of 16. Everything else as in ../nao/outline.json.",
+  "scale": 1.3,
+  "keel": {
+    "length": 16.0,
+    "depth": 0.4,
+    "sided": 0.34,
+    "masterFromMiddle": 0.6,
+    "about": "the keel's depth and width: Red Bay 24M's keel with its carved garboards is 0.38-0.56 wide and 0.38-0.44 deep (Parks Canada 2007 III p. 31); chosen 0.34 x 0.40 until the garboards are built"
+  },
+  "section": {
+    "about": "Red Bay 24M's section amidships (Parks Canada 2007 III, oversize p. 331, section C), her beam 7.56 m against ours of 8.0 (half the 16 m keel, as the old rule has it; 7 clear blocks between the frames on the main deck amidships, the author, 13 December): a flat floor a third of the beam (Palacio), a round bilge, the greatest beam high, at the main deck (the author, 13 December: the bulb was too small and too low); above it the lean of Magelan's carrack, which the author likes. tumble is the most the side leans in, metres a metre of height",
+    "halfBeam": 4.0,
+    "beamHeight": 4.6,
+    "deckHeight": 5.288,
+    "floorShare": 0.33,
+    "tumble": 0.35
+  },
+  "stem": {
+    "about": "an arc from the keel's fore end to upperAngle (rake from the horizontal), then its rake rising evenly (headEase 1) to headAngle at the head: one convex sweep bulging outward, its top turning in as the Victoria replica's at Punta Arenas (the author, 13 December: the earlier fit bent forward above the forefoot, an inward curve); the forefoot's radius is Red Bay's 5.16 m (9 codos) scaled to a 16 m keel",
+    "radius": 5.6,
+    "upperAngle": 45.0,
+    "headAngle": 78.0,
+    "headEase": 1.0,
+    "rakeLaw": [
+      4.292038,
+      0.516457,
+      -0.02807
+    ],
+    "rakeMax": 86.0,
+    "aboutRakeLaw": "the stem drawn by the author over the profile (13 December: a belly out, tangential curvature, the head turning in, as the Victoria replica's photos), fitted as its rake rising with the length along it, phi = 4.29 s + 0.516 s^2 - 0.0281 s^3 degrees (s in m from the keel's fore end): almost level off the keel, through 45 degrees near the waterline, turning almost upright at the head (capped at 86 degrees: the backbone is built in slices across the ship, so the head may not lean back over itself); this replaces the arc and its angles above",
+    "rabbetBack": 0.16,
+    "hoodHalf": 0.14
+  },
+  "post": {
+    "angle": 70.0,
+    "halfWidth": 0.15
+  },
+  "transom": {
+    "about": "the stern as the Nao Victoria replica's (the author's photographs, 13 December): a narrow V lower transom on the post's line from the tuck up to the wing transom; from there the counter curves out with no edge at its base (the author) to a hard edge at the upper transom, and the upper stern stands parallel to the post above it. halfWidth [height, half] is drawn through smoothly (PCHIP); lean {from, to, aft, power, planks}: the counter's foot and head, how far abaft the post's line it carries the stern, its curve (share of height ^ power), and how many flat planks make it; fade {over, sigma}: how the stern's own turns ease out forward of it",
+    "foot": 3.34,
+    "halfWidth": [
+      [
+        3.34,
+        0.15
+      ],
+      [
+        3.757,
+        0.19
+      ],
+      [
+        4.175,
+        0.42
+      ],
+      [
+        4.731,
+        0.88
+      ],
+      [
+        5.288,
+        1.36
+      ],
+      [
+        5.596,
+        1.78
+      ],
+      [
+        5.942,
+        2.1
+      ],
+      [
+        6.365,
+        2.27
+      ],
+      [
+        6.98,
+        2.3
+      ],
+      [
+        7.903,
+        2.1
+      ],
+      [
+        8.903,
+        1.85
+      ],
+      [
+        9.903,
+        1.68
+      ],
+      [
+        10.75,
+        1.56
+      ]
+    ],
+    "lean": {
+      "from": 5.942,
+      "to": "quarterdeck",
+      "aft": 0.95,
+      "power": 2.0,
+      "planks": 8
+    },
+    "fade": {
+      "over": 3.0,
+      "sigma": 0.8
+    }
+  },
+  "fullness": {
+    "about": "each waterline one quartic curve from the master section to the stem and to the post or transom, with no jump in curvature (form.MidbodyEnds.curve): [a, b, d, c] at the keel's top and at height 'at' and above",
+    "bow": {
+      "keel": [
+        0.2,
+        0.5,
+        0.25,
+        0.2
+      ],
+      "at": 5.01,
+      "above": [
+        0.17,
+        0.4,
+        0.08,
+        0.48
+      ]
+    },
+    "run": {
+      "keel": [
+        0.1,
+        0.25,
+        0.4,
+        0.05
+      ],
+      "at": 6.211,
+      "above": [
+        0.3,
+        0.6,
+        0.15,
+        0.3
+      ]
+    },
+    "tumble": {
+      "from": 3.0,
+      "to": 12.0,
+      "share": 0.25
+    },
+    "middle": {
+      "about": "how far forward of the master section (x 0) she keeps her full section, [height above the keel's underside, x]: at and above the turn of the bilge to the forecastle's break (the author, 14 December: a flat belly from the master to frame 21.25, then one frame further, 7.75 on the grid), less at the keel, where the forefoot begins",
+      "fore": [
+        [
+          0.557,
+          5.5
+        ],
+        [
+          5.01,
+          7.75
+        ]
+      ]
+    }
+  },
+  "grid": {
+    "underside": 0.125,
+    "waterlineAbove": 3.654,
+    "about": "every deck on a whole level, a deck step (3 cells: 2 clear and 1 for the deck's structure; the poop too, the author, 13 December, where the Victoria's is about 2 m over her quarterdeck) apart ('decks')",
+    "deckStep": 3,
+    "rise": {
+      "about": "an option, off (no steps; the author, 14 December, after seeing it: it raised the castles out of proportion): abaft each x of 'aft' and forward of each x of 'fore' (whole cells, scaled) all decks lie 'step' higher, so the height between two decks is the same all along; the castles of 'beyond' lie wholly on the last rise",
+      "step": 0.5,
+      "aft": [],
+      "fore": [],
+      "beyond": [
+        "poop",
+        "forecastle"
+      ]
+    }
+  },
+  "decks": {
+    "about": "her decks and castles (outline.py says how they are read). 'to', 'from': shares of her length on deck; 'rail' and 'drop' in blocks, 'sweep' and 'ramp' lengths at scale 1. The castles' ends are set so the open waist is 0.42 to 0.44 of her waterline's length as on the FNV's Santa Maria (9.6 of 22.0 m; the author, 14 December: the main deck looked too short between the castles)",
+    "lower": {
+      "under": "main"
+    },
+    "main": {
+      "rail": 1.1
+    },
+    "quarterdeck": {
+      "over": "main",
+      "to": 0.365,
+      "rail": 1.0,
+      "drop": 0.1,
+      "sweep": 1.2
+    },
+    "forecastle": {
+      "over": "main",
+      "from": 0.77,
+      "rail": 1.1,
+      "ramp": 1.2
+    },
+    "poop": {
+      "over": "quarterdeck",
+      "to": 0.11,
+      "rail": 1.0,
+      "drop": 0.195,
+      "sweep": 5.0
+    }
+  },
+  "rails": {
+    "open": {
+      "castles": [],
+      "about": "an option, off ('castles' empty: the author, 14 December, after seeing it): on the named castles the solid side ends level with the floor under a covering board 'cap' thick, its top flush with the floor, and above it stand open rails 'height' over the floor, level. 'strakes': the lines those castles' planking is laid to, cut by the level top: height above the deck's own level at the castle's break and at the ship's end",
+      "cap": 0.06,
+      "height": 1.0,
+      "post": 0.09,
+      "rail": [
+        0.12,
+        0.08
+      ],
+      "mid": 0.06,
+      "every": 1.0,
+      "strakes": {
+        "quarterdeck": [
+          1.1,
+          2.3
+        ],
+        "poop": [
+          0.95,
+          1.4
+        ],
+        "forecastle": [
+          0.95,
+          1.75
+        ]
+      }
+    }
+  },
+  "sheer": {
+    "about": "the hull's top in one sweep with no steps, as the Punta Arenas replica shows it whole: the stern's rail falling in a long curve to the quarterdeck's, a curve down to the low waist, and a curve up into the forecastle and on to the bow. 'bow': how far the rail rises from the last castle's break to the stem. 'frameLine': the line the frames' heads are measured from, the waist's rail, level between x 'level' and rising 'aft' and 'fore' to the ends. 'wale': the line the planking is laid from, the upper edge of the highest wale: on the floor of 'deck' and level with it from 'level' cells off the quarterdeck's break to 'level' off the forecastle's (the author, 15 December: no wale above the main deck's floor, and parallel to it amidships), rising 'aft' to the transom and 'fore' to the stem. Lengths at scale 1, but for 'bow' and 'level' of the wale, in cells",
+    "bow": {
+      "rise": 0.8
+    },
+    "frameLine": {
+      "level": [
+        -3.0,
+        7.0
+      ],
+      "aft": 1.35,
+      "fore": 1.35
+    },
+    "wale": {
+      "deck": "main",
+      "level": [
+        -1.0,
+        -0.5
+      ],
+      "aft": 1.35,
+      "fore": 1.35
+    }
+  },
+  "headKnee": {
+    "about": "the knee of the head: the solid timber on the stem's fore face at the top of the bow, as on the Victoria replica (the author's photograph at Valencia, 13 December): from a thin edge at height 'from' its fore edge curves out (share of its height ^ power) to 'reach' metres ahead of the stem under a blunt nose; its top runs on in the line of the rail; as wide as the stem against it, 'tip' wide at the nose",
+    "from": 6.365,
+    "reach": 1.9,
+    "power": 2.2,
+    "nose": 0.35,
+    "tip": 0.24
+  }
+}

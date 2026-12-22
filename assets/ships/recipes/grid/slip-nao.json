@@ -1,0 +1,12 @@
+{
+	// pegs, line, and a plumb and square to lay her out by
+	ingredientPattern: "LRL,_P_",
+	ingredients: {
+		"L": { type: "block", code: "game:debarkedlog-*-ud" },
+		"R": { type: "item", code: "game:rope", quantity: 2 },
+		"P": { type: "item", code: "game:plumbandsquare" }
+	},
+	width: 3,
+	height: 2,
+	output: { type: "item", code: "ships:slip-nao" }
+}

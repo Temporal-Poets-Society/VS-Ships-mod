@@ -27,6 +27,8 @@ namespace Hansa
         /// slot, two ints a quad (-1 none). Drawn while (owner -1 or filled) and (facing -1 or empty).
         /// </summary>
         public Dictionary<string, int[]> SlotQuads;
+        /// <summary>Per group of a step of her fitting out (<see cref="OutfitDef.Group"/>): which of its quads are which timber's.</summary>
+        public Dictionary<string, OutfitQuads> OutfitQuads;
     }
 
     /// <summary>

@@ -99,5 +99,77 @@ namespace Hansa
             Check(s0 == 0 && ship.Scars.Count == 0, $"0.3.30 (note 234): a ball through her leaves no scars ({ship.Scars.Count}), only slots cracked or out");
             ship.ClearAllScars();
         }
+
+        /// <summary>
+        /// (SH-0057, security review 21 December 2026) A stair through a beam gives the beam's planks only once it stands. With
+        /// the well's top cell still laid, the beam is in its way and comes out, but the stair can't go after all: the beam
+        /// goes back and nobody gets planks (before: the planks were given first and kept, a stack on every click). With the
+        /// well open it stands, and the planks come after, one stack per material.
+        /// </summary>
+        void BeamPlanksOnlyWhenPlaced(EntityShip ship)
+        {
+            var sl = ship.SlotLayout;
+            var l = ship.Mounts;
+            var main = ship.Def?.Decks?.FirstOrDefault(d => d.Code == "main");
+            var below = main == null ? null : ship.Def.Decks.Where(d => d.Y < main.Y).OrderByDescending(d => d.Y).FirstOrDefault();
+            if (sl == null || sl.Beams.Count == 0 || below == null) { Check(false, $"SH-0057: {ship.Def?.Code} has beam lengths that come out under her main deck, and a deck below it"); return; }
+            var beamSegs = sl.Beams.Values.SelectMany(v => v).ToList();
+            bool refused = false, placedOk = false;
+            int tried = 0;
+            var stairs = new[] { ModularPieceDef.SteepStair, ModularPieceDef.LongStair }.Select(c => sapi.World.GetBlock(new AssetLocation(c))).Where(b => b != null && b.Id != 0).ToList();
+            foreach (double wide in new[] { 0.0, 1.0 })
+            foreach (var steep in stairs)
+            foreach (var foot in l.Floors.Where(m => m.Deck == below.Code && !ship.Pieces.Taken(m.Id)).ToList())
+            for (int dir = 0; dir < 4 && !(refused && placedOk); dir++)
+            {
+                var vb = new VanillaPieceBlock(sapi.World, new ItemStack(steep), true);
+                var probe = PiecePlanner.Plan(l, foot, vb, dir);
+                if (probe.Error != null || probe.Box == null || ship.Pieces.Blocking(probe) != null) continue;
+                var reach = new[] { probe.Box[0] - wide, probe.Box[1], probe.Box[2] - wide, probe.Box[3] + wide, Math.Max(probe.Box[4], main.Y + 0.5), probe.Box[5] + wide };
+                // the main deck's cells over it (its well, wide: and round it), and a beam length in it
+                var cells = Enumerable.Range(0, sl.Slots.Length).Where(n => sl.Slots[n]?.Box != null && !sl.Slots[n].IsBeam && sl.Slots[n].Deck == main.Code &&
+                    ship.Slots.Filled(n) && PiecePlanner.Overlap(sl.Slots[n].Box, reach, 0.005)).ToList();
+                if (cells.Count == 0 || !beamSegs.Any(n => ship.Slots.Filled(n) && PiecePlanner.Overlap(sl.Slots[n].Box, reach, 0.005))) continue;
+                if (cells.Any(c => ship.TakeProblem(c) != null)) continue;
+                int diff0 = ship.Slots.Differences;
+                var beamsIn = beamSegs.Where(n => ship.Slots.Filled(n)).ToList();
+                var given = new List<ItemStack>();
+                foreach (int c in cells) ship.TakeCell(c, null);
+                var plan = PiecePlanner.Plan(l, foot, vb, dir);
+                // (the case of the review: the first check lets it by with a beam in its way)
+                if (plan.Error == null && ship.PlaceProblem(plan, true) == null && ship.BeamsInTheWay(plan) != null)
+                {
+                    tried++;
+                    string err = ship.PlaceTakingBeams(plan, new ItemStack(steep), "selftest", g => given.AddRange(g), out var stair);
+                    var taken = beamsIn.Where(n => !ship.Slots.Filled(n)).ToList();
+                    if (err != null && !refused)
+                    {
+                        Check(taken.Count == 0 && given.Count == 0 && ship.Pieces.All.All(pc => pc.Mount != foot.Id),
+                            $"SH-0057: a {steep.Code.Path} from {foot.Id} (well {string.Join(",", cells.Select(c => sl.Slots[c].Id))}) is refused after its beam came out ({err}): the beam is back ({taken.Count} out) and nobody got planks ({given.Sum(g => g.StackSize)})");
+                        refused = true;
+                    }
+                    else if (err == null && !placedOk)
+                    {
+                        int want = taken.Sum(n => Math.Max(1, sl.Slots[n].Mat.Count));
+                        int mats = taken.Select(n => sl.Slots[n].Mat.Block ?? "game:planks-oak-ud").Distinct().Count();
+                        Check(taken.Count > 0 && given.Sum(g => g.StackSize) == want && given.Count == mats,
+                            $"SH-0057: a {steep.Code.Path} from {foot.Id} through the well stands, and then its {taken.Count} beam length(s) give {given.Sum(g => g.StackSize)} planks ({want} wanted) in {given.Count} stack(s), one per material ({mats})");
+                        placedOk = true;
+                    }
+                    if (stair != null) ship.RemovePiece(stair, null);
+                }
+                foreach (int n in beamsIn) if (!ship.Slots.Filled(n)) ship.LayCell(n, false);
+                foreach (int c in cells) if (!ship.Slots.Filled(c)) ship.LayCell(c, false);
+                if (ship.Slots.Differences != diff0) { Check(false, $"SH-0057: her deck as before after the tries at {foot.Id} ({ship.Slots.Differences} differences, {diff0} before)"); return; }
+            }
+            if (!refused) Check(false, $"SH-0057: a stair let by with a beam in its way but refused after the beam came out ({tried} stairs through beams tried)");
+            // (each beam length gives its own material's planks, all of them together one stack per material)
+            var planks = ship.BeamPlanks(beamSegs);
+            int wantAll = beamSegs.Sum(n => Math.Max(1, sl.Slots[n].Mat.Count));
+            int matsAll = beamSegs.Select(n => sl.Slots[n].Mat.Block ?? "game:planks-oak-ud").Distinct().Count();
+            Check(planks.Sum(g => g.StackSize) == wantAll && planks.Count == matsAll,
+                $"SH-0057: her {beamSegs.Count} beam lengths' planks: {planks.Sum(g => g.StackSize)} ({wantAll} wanted) in {planks.Count} stack(s), one per material ({matsAll}: {string.Join(", ", planks.Select(g => g.Collectible.Code))})");
+            if (!placedOk) Log($"SH-0057: no stair through a beam stands on {ship.Def.Code} as the search opens her deck ({tried} tried): the planks after a placement are not checked here");
+        }
     }
 }

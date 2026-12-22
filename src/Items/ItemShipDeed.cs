@@ -41,10 +41,13 @@ namespace Hansa
         public const string UnarmedAttribute = "unarmed";
         /// <summary>A boat you carry and put in the water yourself (Hansa's ship's boat).</summary>
         public bool IsBoat => Attributes?["boat"].AsBool(false) == true;
+        /// <summary>A ship that is built on a slip: in survival there is no other way to her, the charter is for creative (SH-0052).</summary>
+        public bool CreativeOnly => Attributes?["creativeOnly"].AsBool(false) == true;
 
         /// <summary>Why she can't be launched from here (a lang code), or null: not from aboard a ship, nor at one.</summary>
-        static string Refusal(EntityAgent byEntity, EntitySelection entitySel)
+        string Refusal(EntityAgent byEntity, EntitySelection entitySel)
         {
+            if (CreativeOnly && (byEntity as EntityPlayer)?.Player?.WorldData.CurrentGameMode != EnumGameMode.Creative) return "ships:deed-creative";
             if (byEntity.MountedOn is ShipSeat) return "ships:deed-aboard";
             if (entitySel?.Entity is EntityShip) return "ships:deed-at-ship";
             return null;
@@ -122,6 +125,7 @@ namespace Hansa
         {
             base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
             dsc.AppendLine(Lang.Get(IsBoat ? "ships:boat-help" : "ships:deed-help"));
+            if (CreativeOnly) dsc.AppendLine(Lang.Get("ships:deed-creative"));
             if (Unarmed(inSlot.Itemstack)) dsc.AppendLine(Lang.Get("ships:deed-unarmed"));
             if (inSlot.Itemstack?.Attributes.GetString("shipName") is string name) dsc.AppendLine(Lang.Get("ships:boat-named", name));
         }

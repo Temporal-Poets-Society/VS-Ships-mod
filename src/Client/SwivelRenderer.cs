@@ -44,12 +44,12 @@ namespace Hansa
         void DrawSwivels(IRenderAPI rapi, IStandardShaderProgram prog, EntityShip ship)
         {
             bool any = false;
-            foreach (var f in ship.Def.Fixtures) if (f.Swivel) { any = true; break; }
+            foreach (var f in ship.Def.Fixtures) if (f.Swivel && !OwnShape(ship.Def, f)) { any = true; break; }
             if (!any) return;
             LoadSwivel();
             foreach (var f in ship.Def.Fixtures)
             {
-                if (!f.Swivel || ship.GunAbsent(f)) continue;
+                if (!f.Swivel || OwnShape(ship.Def, f) || ship.GunAbsent(f)) continue;
                 SwivelGun.PartMatrices(f, ship.GunLayNow(f), swivelS, swivelY, swivelB);
                 DrawSwivelPart(rapi, prog, swivelSocket, swivelS);
                 DrawSwivelPart(rapi, prog, swivelYoke, swivelY);
@@ -57,6 +57,9 @@ namespace Hansa
             }
             prog.ModelMatrix = model.Values;
         }
+
+        /// <summary>A design whose mesh has the gun as moving parts of its own draws it so.</summary>
+        static bool OwnShape(ShipDefinition def, FixtureDef f) => def.GunOfPart.TryGetValue(f.Code + "-barrel", out string gun) && gun == f.Code;
 
         void DrawSwivelPart(IRenderAPI rapi, IStandardShaderProgram prog, MultiTextureMeshRef mesh, float[] at)
         {

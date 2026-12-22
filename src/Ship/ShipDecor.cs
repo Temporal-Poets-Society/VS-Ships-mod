@@ -45,7 +45,7 @@ namespace Hansa
         public MountLayout Mounts => Def?.Mounts;
 
         /// <summary>(0.3.18) Her ladders: the design's and her ladder-stairs' (pieces), as the deck mover climbs them.</summary>
-        public LadderDef[] Ladders => pieceLadders ?? Def?.Ladders ?? Array.Empty<LadderDef>();
+        public LadderDef[] Ladders => pieceLadders ?? OwnLadders;
         LadderDef[] pieceLadders;
 
         /// <summary>(0.1.0-dev.6, note 36) Her short ship's stairs' flights, where the deck mover takes a ship's stair's step (null: none).</summary>
@@ -215,7 +215,7 @@ namespace Hansa
             }
             RebuildSeatArray();
             // (0.3.18) her ladder-stairs climbed as her ladders are
-            var ladders = new List<LadderDef>(Def?.Ladders ?? Array.Empty<LadderDef>());
+            var ladders = new List<LadderDef>(OwnLadders);
             foreach (var p in Pieces.All)
                 if (p.Role == PieceRole.Ladder && PiecePlanner.StairLadder(Mounts?.Get(p.Mount), p.Dir, p.Rise, "piece-" + p.Id) is LadderDef sl) ladders.Add(sl);
             // ((0.3.27, note 219) her brows run out to a quay: walked as ladders of their own kind)
@@ -292,18 +292,17 @@ namespace Hansa
         }
 
         /// <summary>A storage dialog's packet for a piece's storage: true if it was one.</summary>
-        bool PieceInventoryPacket(IServerPlayer player, int fi, int inner, byte[] data)
+        bool PieceInventoryPacket(IServerPlayer player, int fi, int inner, SerializedData data)
         {
             if (fi < PiecePacketBase - 1) return false;
             var p = Pieces.Get(fi - PiecePacketBase + 1);
             // (0.3.18) a hearth put aboard: its dialog is the hearth's (vanilla's firepit inventory)
             if (p != null && p.Role == PieceRole.Hearth && HearthFixture != null && HearthFixture == PlacedHearth && HearthInv != null)
             {
-                if (inner < 1000 && HearthInv.HasOpened(player)) HearthInv.InvNetworkUtil.HandleClientPacket(player, inner, data);
+                InventoryPacket(HearthInv, player, inner, data);
                 return true;
             }
-            if (p != null && Storages.TryGetValue(p.StorageCode, out var inv) && inner < 1000 && inv.HasOpened(player))
-                inv.InvNetworkUtil.HandleClientPacket(player, inner, data);
+            if (p != null && Storages.TryGetValue(p.StorageCode, out var inv)) InventoryPacket(inv, player, inner, data);
             return true;
         }
 
@@ -402,7 +401,7 @@ namespace Hansa
         bool InReach(IServerPlayer player, double lx, double ly, double lz, double box = 0.9)
         {
             var ep = player.Entity;
-            if (ep == null) return false;
+            if (ep == null || ep.Pos.Dimension != Pos.Dimension) return false;
             LocalToWorld(lx, ly, lz, out double wx, out double wy, out double wz);
             double range = (player.WorldData?.PickingRange ?? 4.5f) + 1.5 + box;
             return ep.Pos.SquareDistanceTo(wx, wy - ep.LocalEyePos.Y, wz) <= range * range ||
@@ -449,24 +448,39 @@ namespace Hansa
 
         /// <summary>
         /// (0.3.27, the user's stairs and beams) Put a piece as planned; a stair through a well: the beam segments in its way
-        /// come out first (their planks to the player: survival, all or nothing; no player: just out), and go back in if it
-        /// can't be put after all. Returns an error lang code or null.
+        /// come out first, and go back in if it can't be put after all. (SH-0057, security review 21 December 2026) Their
+        /// planks go to the player (survival) only once the piece stands: before, they were given first and kept when the
+        /// piece was then refused, planks on every click. Returns an error lang code or null.
         /// </summary>
-        public string PlaceTakingBeams(PiecePlan plan, ItemStack stack, IServerPlayer player, out ShipPiece placed)
+        public string PlaceTakingBeams(PiecePlan plan, ItemStack stack, IServerPlayer player, out ShipPiece placed) =>
+            PlaceTakingBeams(plan, stack, player?.PlayerName, player == null || Creative(player) ? null : planks => GiveOrDrop(player, planks), out placed);
+
+        /// <summary>The same, with the beams' planks handed to give once the piece stands (null: nobody gets them; the self-test's recorder).</summary>
+        public string PlaceTakingBeams(PiecePlan plan, ItemStack stack, string byName, Action<List<ItemStack>> give, out ShipPiece placed)
         {
-            var beams = PlaceProblem(plan, true) == null ? BeamsInTheWay(plan) : null;
-            if (beams != null)
-            {
-                string berr = TakeBeamsFor(beams, player);
-                if (berr != null) { placed = null; return berr; }
-            }
+            var beams = PlaceProblem(plan, true) == null ? BeamsInTheWay(plan)?.ToList() : null;
+            if (beams?.Count > 0) SetBeams(beams, SlotState.Empty);
             string err = PlacePiece(plan, stack, true, out placed);
-            if (err != null && beams != null)
+            if (!(beams?.Count > 0)) return err;
+            if (err != null)
             {
-                foreach (int n in beams) Slots.Set(n, SlotState.Filled);
-                SlotsChanged();
+                SetBeams(beams, SlotState.Filled);
+                return err;
             }
-            return err;
+            if (give != null) give(BeamPlanks(beams));
+            foreach (int n in beams)
+                World.Logger.Audit("{0}: the beam segment {1} of {2} #{3} taken out for a stair.", byName ?? "-", SlotLayout.Slots[n].Id, GetName(), EntityId);
+            return null;
+        }
+
+        /// <summary>Into the player's inventory, what doesn't fit at their feet.</summary>
+        void GiveOrDrop(IServerPlayer player, List<ItemStack> stacks)
+        {
+            foreach (var s in stacks)
+            {
+                player.InventoryManager.TryGiveItemstack(s, true);
+                if (s.StackSize > 0) World.SpawnItemEntity(s, player.Entity.Pos.XYZ.Add(0, 0.5, 0));
+            }
         }
 
         /// <summary>Put a piece as planned (no player's hand: the commands, a new ship's lanterns, an older ship's things). Returns an error lang code or null.</summary>
@@ -944,7 +958,7 @@ namespace Hansa
             changed |= RemoveLadderRailings();
             // (0.3.16, notes 154-158) the design's modular pieces (cabin fronts, windows, doors, railings, stairs, panels):
             // on a new ship all; on an older one each not laid on her yet, where its places are free
-            changed |= PlaceModularPieces() > 0;
+            if (Outfit == null) changed |= PlaceModularPieces() > 0;
 
             // her lanterns on what are hooks now
             foreach (var f in Def.Fixtures)

@@ -252,7 +252,7 @@ namespace Hansa
                     // ((0.3.20) her deck cells taken up stay out of her wreck)
                     // ((0.3.26) and her hull panels out: both families' differences)
                     Slots = MergeDeltas(ship.Slots?.Delta(), ship.HullPanels?.Delta()),
-                    GunsGone = ship.GunsGone(),
+                    GunsGone = ship.GunsGone(), OutfitDone = ship.Outfit?.Done ?? -1, Anchor = ship.Outfit?.HasStep("anchors") != false,
                     Containers = loot.Where(l => l.Fixture != null).Select(l => l.Fixture).ToArray(),
                     ContainerPlaces = loot.Where(l => l.Fixture != null && l.Place != null).ToDictionary(l => l.Fixture, l => l.Place),
                     ExtraChests = ChestsFor(loot),

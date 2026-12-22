@@ -1,0 +1,129 @@
+{
+  "about": "How a ship is built in survival, and what her parts cost: tools/shipwright/timber/bom.py reads every timber of her model by these rules, yard.py puts up what she stands on and is built from. Nothing here names a ship. Sources and reasons: shipyard/BUILDING.md.",
+  "forms": {
+    "about": "One item to a block of length, as the game charges its own support beams: a side of three strakes to the block is three boards a block.",
+    "log": {"item": "game:debarkedlog-{wood}-ud", "kinds": ["keel", "stem", "post", "rudder", "wing transom", "transom", "fashion piece", "stern timber", "keelson", "step", "mast", "spar", "bitt", "capstan", "ground way", "keel block"]},
+    "beam": {"item": "game:supportbeam-{wood}", "kinds": ["floor", "half floor", "futtock", "top", "beam", "knee", "clamp", "partner", "head", "channel", "postario", "port frame", "hawse piece", "stock", "cathead", "wale", "waterway", "yard", "boomkin", "gun bed", "shore", "pole", "cradle"]},
+    "board": {"item": "game:plank-{wood}", "kinds": ["*"]},
+    "aLog": {"log": 1, "beam": 3, "board": 12},
+    "conifer": ["mast", "spar", "yard", "boomkin"]
+  },
+  "iron": {
+    "about": "An ingot as it lies on the anvil, 42 voxels of a sixteenth of a metre; the game smiths 4 nails and strips from one.",
+    "ingot": 0.010254, "nailsAnIngot": 4,
+    "nail": {"volume": 2.45e-5, "each": 2,
+             "planks": ["plank", "garboard", "wale", "transom plank", "deck plank", "waterway", "ceiling", "nest floor", "nest stave"],
+             "joints": ["fay", "rabbet"],
+             "on": ["floor", "half floor", "futtock", "top", "beam", "stem", "post", "fashion piece", "transom", "wing transom", "stern timber", "postario", "partner", "port frame", "nest frame", "nest rim", "keel", "keelson", "step", "head"]}
+  },
+  "rope": {"about": "a coil is 10 m of 3 cm rope, thicker or thinner by its volume", "coil": 0.007069},
+  "other": {"brick": ["game:burnedbrick-fire", 0.01], "leather": ["game:leather-normal-plain", 0.002]},
+  "a block of": {
+    "about": "what a block (a square metre) of a surface takes",
+    "sail": {"game:linen-normal-down": 1.0},
+    "caulk": {"ships:tarredoakum": 1.0},
+    "tar": {"tar": 0.1},
+    "grease": {"game:fat": 0.5}
+  },
+  "surfaces": {
+    "sides": {"kinds": ["plank", "garboard", "wale", "transom plank"]},
+    "decks": {"kinds": ["deck plank"], "groups": ["main deck", "quarterdeck deck", "forecastle deck"]}
+  },
+  "loose": {"about": "not hers: what burns or lies in the hearth, which the crew brings", "kinds": ["charred", "ember", "earth"]},
+  "yard": {
+    "about": "Metres. Keel blocks, shores and staging by the size of the hull; ribbands half a palm by four fingers, at the turn of the floors, half way up the first futtocks, at their heads and at the second futtocks' heads.",
+    "under": 1.0, "block": 2.0, "bay": 3.0, "gap": 0.5, "lift": 2.0, "plank": 0.3, "stage": 3, "way": 1.7, "run": 12.0, "poppets": 6
+  },
+  "steps": [
+    {"phase": "The slip", "code": "slip", "name": "Keel blocks on level ground at the water's edge", "up": ["keel blocks"], "takes": []},
+
+    {"phase": "The backbone", "code": "keel", "name": "Keel laid on the blocks, its pieces scarfed", "takes": ["keel", "keel *"]},
+    {"phase": "The backbone", "code": "stem", "name": "Stem raised, scarfed and shored", "up": ["stem shores"], "takes": ["stem"]},
+    {"phase": "The backbone", "code": "stern", "name": "Sternpost and transom made up on the ground, raised and shored", "up": ["stern shores"], "takes": ["sternpost", "inner post", "sternpost knee", "fashion piece *", "transom ? *", "transom ?", "stern crotch", "yugo*"], "not": ["transom plank *"]},
+
+    {"phase": "The frames", "code": "middle", "name": "The middle frames made up, floor and first futtocks, and raised", "stage": 3, "with": {"game:plumbandsquare": 2}, "takes": ["frame * floor*", "frame * futtock 1 *"]},
+    {"phase": "The frames", "code": "floors", "name": "The other floors, rising to bow and stern", "takes": ["frame * floor*"]},
+    {"phase": "The frames", "code": "keelson", "name": "Keelson over the floors, mast step, foot wales", "takes": ["keelson", "foot wale *", "mast step buttress *"]},
+    {"phase": "The frames", "code": "ribbands", "name": "Ribbands bent round her, shored from the ground", "up": ["low ribbands", "shores"], "takes": []},
+    {"phase": "The frames", "code": "first", "name": "The other first futtocks, set to the ribbands", "under": {"futtock": 6.0}, "takes": ["frame * futtock 1 *"]},
+
+    {"phase": "The bottom", "code": "hold", "name": "Bilge clamps and the hold's beams", "takes": ["bilge clamp *", "hold beam *", "hold carling *"]},
+    {"phase": "The bottom", "code": "staging", "name": "The first two lifts of scaffold", "up": ["staging 1", "staging 2"], "takes": []},
+    {"phase": "The bottom", "code": "bottom", "name": "The bottom planked, garboard to the first futtocks' heads", "under": {"*": 3.0}, "down": ["low ribbands"], "takes": ["strake *", "transom plank *"]},
+    {"phase": "The bottom", "code": "lining", "name": "Limber boards and the mast step's lining", "takes": ["mast step board *", "limber board *"]},
+
+    {"phase": "The lower deck", "code": "lower clamps", "name": "The lower deck's clamps and beams", "takes": ["lower clamp *", "lower beam *"]},
+    {"phase": "The lower deck", "code": "lower partners", "name": "Its mast partners, hatch and carlings", "takes": ["lower * partner *", "lower carling *", "lower hatch carling *", "lower hatch * header"]},
+    {"phase": "The lower deck", "code": "second", "name": "The second futtocks, every fourth first, and a ribband at their heads", "up": ["upper ribbands"], "takes": ["frame * futtock 2 *"]},
+    {"phase": "The lower deck", "code": "lower knees", "name": "The lower deck's knees", "takes": ["lower knee *", "transom * knee *"]},
+
+    {"phase": "The sides", "code": "main clamps", "name": "The main deck's clamps and beams", "takes": ["main clamp *", "main beam *", "main step beam *", "breast hook*"]},
+    {"phase": "The sides", "code": "main partners", "name": "Its partners, hatch and carlings", "takes": ["main * partner *", "main mast partner *", "main * carling *", "main * header"]},
+    {"phase": "The sides", "code": "side", "name": "The sides planked to the main wale", "under": {"*": 6.95}, "down": ["upper ribbands"], "kinds": ["plank", "transom plank"], "takes": ["strake *", "transom plank *"]},
+    {"phase": "The sides", "code": "third", "name": "The third futtocks", "takes": ["frame * futtock 3 *"]},
+    {"phase": "The sides", "code": "main knees", "name": "The main deck's knees", "takes": ["main knee *"]},
+    {"phase": "The sides", "code": "wales", "name": "The wales", "kinds": ["wale"], "takes": ["strake *"]},
+
+    {"phase": "The castles", "code": "high staging", "name": "The upper lifts of scaffold", "up": ["staging 3", "staging 4", "staging 5"], "takes": []},
+    {"phase": "The castles", "code": "tops", "name": "Top timbers and the stern's upper timbers", "takes": ["frame * top timber *", "frame * futtock 1 *", "stern timber *", "side counter timber *", "counter timber *", "upper transom*", "helm lintel*", "helm port lintel*"]},
+    {"phase": "The castles", "code": "castle beams", "name": "Forecastle and quarterdeck: clamps, beams and partners", "takes": ["forecastle beam *", "forecastle step beam *", "forecastle clamp *", "forecastle * partner *", "quarterdeck beam *", "quarterdeck step beam *", "quarterdeck clamp *", "quarterdeck * partner *"]},
+    {"phase": "The castles", "code": "ports", "name": "Frames of the gun ports and gates", "takes": ["gun port *", "gate sill *", "gate post *"], "kinds": ["port frame"]},
+    {"phase": "The castles", "code": "upper", "name": "The upper sides, castles and transom planked", "takes": ["strake *", "transom plank *"]},
+    {"phase": "The castles", "code": "castle knees", "name": "The castles' knees", "takes": ["forecastle knee *", "quarterdeck knee *"]},
+    {"phase": "The castles", "code": "channels", "name": "Outside timbers and the channels for the shrouds", "kinds": ["postario", "channel", "knee"], "takes": ["* postario *", "* channel *"]},
+
+    {"phase": "The decks", "code": "hold floor", "name": "The hold's floor", "takes": ["hold deck *", "hold step board *"]},
+    {"phase": "The decks", "code": "lower deck", "name": "The lower deck: waterways, coamings, planks", "groups": ["lower deck"], "takes": ["*"]},
+    {"phase": "The decks", "code": "main deck", "name": "The main deck: waterways, coamings, planks", "groups": ["main deck", "ports"], "takes": ["main *", "gate threshold *"]},
+    {"phase": "The decks", "code": "castle decks", "name": "The quarterdeck and the forecastle", "groups": ["quarterdeck deck", "forecastle deck"], "kinds": ["deck plank", "waterway", "coaming"], "takes": ["*"]},
+
+    {"phase": "The joiner's work", "code": "beakhead", "name": "Head knee and beakhead, hawse pieces", "groups": ["beakhead", "backbone", "cables"], "kinds": ["head", "deck plank", "stem", "hawse piece", "coaming"], "takes": ["*"]},
+    {"phase": "The joiner's work", "code": "bulkheads", "name": "Bulkheads and stairs", "groups": ["bulkheads", "stairs"], "takes": ["*"]},
+    {"phase": "The joiner's work", "code": "rails", "name": "Caps and rails", "groups": ["rails", "quarterdeck deck"], "takes": ["*"]},
+    {"phase": "The joiner's work", "code": "lids", "name": "Hatch covers, port lids, gates", "groups": ["hatch covers", "ports"], "takes": ["*"]},
+
+    {"phase": "Her gear", "code": "rudder", "name": "Rudder hung on its irons", "takes": ["rudder", "rudder post", "gudgeon *", "pintle *"]},
+    {"phase": "Her gear", "code": "helm", "name": "Tiller and whipstaff", "groups": ["rudder"], "takes": ["*"]},
+    {"phase": "Her gear", "code": "pump", "name": "Pump, its well, dale and scuppers", "groups": ["pump"], "takes": ["*"]},
+    {"phase": "Her gear", "code": "capstan", "name": "Capstan, riding bitts and knights", "groups": ["capstan", "rig", "cables", "running"], "kinds": ["capstan", "bitt", "step"], "takes": ["capstan*", "bitt*", "riding bitt*", "main knight*", "fore knight*"]},
+
+    {"phase": "Caulking and tar", "code": "caulk sides", "name": "Tarred oakum driven into every seam of her sides and bottom", "caulk": ["sides"], "takes": []},
+    {"phase": "Caulking and tar", "code": "caulk decks", "name": "The weather decks caulked, their seams tarred", "caulk": ["decks"], "tar": ["decks"], "takes": []},
+    {"phase": "Caulking and tar", "code": "first tar", "name": "Her planks scorched with a torch, the first coat of tar", "tar": ["sides"], "takes": []},
+    {"phase": "Caulking and tar", "code": "second tar", "name": "Her seams driven again, the second coat", "tar": ["sides"], "takes": []},
+
+    {"phase": "The launch", "code": "strike", "name": "The scaffold struck", "down": ["staging 1", "staging 2", "staging 3", "staging 4", "staging 5"], "takes": []},
+    {"phase": "The launch", "code": "ways", "name": "Ground ways laid under her into the water, and greased", "up": ["ground ways"], "grease": "ground way", "takes": []},
+    {"phase": "The launch", "code": "cradle", "name": "The cradle built up on the ways to her bottom", "up": ["cradle"], "takes": []},
+    {"phase": "The launch", "code": "free", "name": "Keel blocks and shores knocked out: she rests on the cradle", "down": ["keel blocks", "stem shores", "stern shores", "shores"], "takes": []},
+    {"phase": "The launch", "code": "launch", "name": "She slides into the water; the cradle floats off", "down": ["cradle", "ground ways"], "takes": []},
+
+    {"phase": "Afloat: ground tackle", "where": "afloat", "code": "cables", "name": "Cables and messenger", "groups": ["cables"], "takes": ["*"]},
+    {"phase": "Afloat: ground tackle", "where": "afloat", "code": "anchors", "name": "Anchors", "groups": ["anchors"], "takes": ["*"]},
+
+    {"phase": "Afloat: masts", "where": "afloat", "code": "main mast", "name": "The main mast stepped and wedged", "takes": ["main mast", "main mast wedge *"]},
+    {"phase": "Afloat: masts", "where": "afloat", "code": "fore mast", "name": "The fore mast, the mizzen and the bowsprit", "takes": ["fore mast", "fore mast step", "mizzen mast", "mizzen mast step", "bowsprit", "gammoning", "boomkin*"]},
+    {"phase": "Afloat: masts", "where": "afloat", "code": "shrouds", "name": "Chains, lower shrouds and stays", "groups": ["rigging", "channels"], "not": ["*topmast*", "*futtock rope*", "*ratline*", "*backstay*"], "takes": ["*"]},
+    {"phase": "Afloat: masts", "where": "afloat", "code": "main top", "name": "The main top, cap and topmast", "groups": ["rig", "main top"], "takes": ["main *"], "not": ["* yard"]},
+    {"phase": "Afloat: masts", "where": "afloat", "code": "fore top", "name": "The fore top, cap and topmast", "groups": ["rig", "fore top"], "takes": ["fore *"], "not": ["* yard"]},
+    {"phase": "Afloat: masts", "where": "afloat", "code": "topmast shrouds", "name": "Futtock ropes, topmast shrouds, backstays and ratlines", "groups": ["rigging"], "takes": ["*"]},
+
+    {"phase": "Afloat: yards", "where": "afloat", "code": "fore yard", "name": "Fore yard and its ropes", "groups": ["rig", "running"], "takes": ["fore *"], "not": ["fore topsail *", "* bolt-rope", "* robands", "* latchings"]},
+    {"phase": "Afloat: yards", "where": "afloat", "code": "mizzen yard", "name": "Mizzen yard and its ropes", "groups": ["rig", "running"], "takes": ["mizzen *"], "not": ["* bolt-rope", "* robands", "* latchings"]},
+    {"phase": "Afloat: yards", "where": "afloat", "code": "main yard", "name": "Main yard and its ropes", "groups": ["rig", "running"], "takes": ["main *", "eyebolt*"], "not": ["main topsail *", "* bolt-rope", "* robands", "* latchings"]},
+    {"phase": "Afloat: yards", "where": "afloat", "code": "sprit yard", "name": "Spritsail yard and its ropes", "groups": ["rig", "running"], "takes": ["spritsail *"], "not": ["* bolt-rope", "* robands", "* latchings"]},
+    {"phase": "Afloat: yards", "where": "afloat", "code": "topsail yards", "name": "Topsail yards and their ropes", "groups": ["rig", "running"], "takes": ["*"], "not": ["* bolt-rope", "* robands", "* latchings"]},
+
+    {"phase": "Afloat: sails, each by itself", "where": "afloat", "code": "fore sail", "name": "Fore sail and its bonnet", "groups": ["sails", "running"], "takes": ["fore sail", "fore bonnet", "fore bolt-rope", "fore robands", "fore latchings"]},
+    {"phase": "Afloat: sails, each by itself", "where": "afloat", "code": "mizzen sail", "name": "Mizzen", "groups": ["sails", "running"], "takes": ["mizzen *"]},
+    {"phase": "Afloat: sails, each by itself", "where": "afloat", "code": "main sail", "name": "Main sail and its bonnet", "groups": ["sails", "running"], "takes": ["main sail", "main bonnet", "main bolt-rope", "main robands", "main latchings"]},
+    {"phase": "Afloat: sails, each by itself", "where": "afloat", "code": "spritsail", "name": "Spritsail", "groups": ["sails", "running"], "takes": ["spritsail *"]},
+    {"phase": "Afloat: sails, each by itself", "where": "afloat", "code": "fore topsail", "name": "Fore topsail", "groups": ["sails", "running"], "takes": ["fore *"]},
+    {"phase": "Afloat: sails, each by itself", "where": "afloat", "code": "main topsail", "name": "Main topsail", "groups": ["sails", "running"], "takes": ["main *"]},
+
+    {"phase": "Afloat: hearth", "where": "afloat", "code": "hearth", "name": "The hearth", "groups": ["hearth"], "takes": ["*"]},
+
+    {"phase": "Placed aboard, not built", "where": "placed", "code": "guns", "name": "Heavy guns, each a gun block set on its place", "groups": ["guns"], "takes": ["*"]},
+    {"phase": "Added later, not part of her", "where": "later", "code": "versos", "name": "Versos on the rails", "groups": ["versos"], "takes": ["*"]}
+  ]
+}

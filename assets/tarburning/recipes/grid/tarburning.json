@@ -1,0 +1,23 @@
+// tar wood: pine was barked before it was split for tar, and a barked log keeps vanilla's firewood recipe as it is
+[
+	{
+		ingredientPattern: "A,L",
+		ingredients: {
+			"A": { type: "item", tags: ["tool-axe"], isTool: true },
+			"L": { type: "block", code: "game:debarkedlog-pine-ud" }
+		},
+		width: 1, height: 2,
+		output: { type: "item", code: "tarburning:tarwood", quantity: 4 }
+	},
+	// pipes: two whole logs of one wood, end to end, with the axe between. Not one log and the axe: above a log it makes
+	// firewood, with a hammer a debarked log, and the pipe would be one square away from them
+	{
+		ingredientPattern: "LAL",
+		ingredients: {
+			"A": { type: "item", tags: ["tool-axe"], isTool: true },
+			"L": { type: "block", code: "game:log-placed-*-ud", name: "wood" }
+		},
+		width: 3, height: 1,
+		output: { type: "block", code: "tarburning:tarpipe-{wood}", quantity: 2 }
+	}
+]

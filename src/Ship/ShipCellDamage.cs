@@ -21,7 +21,9 @@ namespace Hansa
         public ShotHooks DamageHooks()
         {
             if (DamageParts == null) return null;
-            return PieceDamage.Hooks(DamageParts, Grid, Pieces, Mounts, Slots != null ? n => !Slots.Filled(n) : null, Slots != null ? CellHeld : null);
+            var hooks = PieceDamage.Hooks(DamageParts, Grid, Pieces, Mounts, Slots != null ? n => !Slots.Filled(n) : null, Slots != null ? CellHeld : null);
+            if (Outfit != null) hooks.Absent = n => Lacks(DamageParts.Parts[n]);
+            return hooks;
         }
 
         /// <summary>Is a (filled) deck cell held by what's on it: a gun laid over it, a piece or a fixture of hers on it, under it or through it.</summary>

@@ -4,14 +4,14 @@ using Vintagestory.API.MathTools;
 namespace Hansa
 {
     /// <summary>
-    /// (review H1-2 to H4-6) The server's checks of a deck position a client sends (MagelanMod.DeckMovePossible), as plain
+    /// The server's checks of a deck position a client sends (MagelanMod.DeckMovePossible), as plain
     /// geometry in her collision grid so the offline tests walk her stairs through them. Positions are ship-local feet: the
     /// walker's own collision height (<see cref="DeckMover.Y"/>), not the height its camera glides at.
     /// </summary>
     public static class DeckMoveCheck
     {
         /// <summary>
-        /// (review H3-2, H4-1) Is a body standing here in her collision? Its box a little smaller all round (0.02 at the sides,
+        /// Is a body standing here in her collision? Its box a little smaller all round (0.02 at the sides,
         /// 0.05 at feet and head) for a packet's float rounding of a walker pressed against a wall or standing on a tread.
         /// </summary>
         public static bool BodyIn(VoxelGrid g, double x, double y, double z)
@@ -21,7 +21,7 @@ namespace Hansa
         }
 
         /// <summary>
-        /// (review H2-1, H2-7, H4-3) Nothing of hers between two deck places, waist high: straight, or round one corner (a long
+        /// Nothing of hers between two deck places, waist high: straight, or round one corner (a long
         /// step at a low frame rate). escape: the server's own change to her (a piece put, a door shut) has them in her: a short
         /// way out to a free place is let go (a client can't make that happen: every place it's let move to is free).
         /// </summary>
@@ -43,7 +43,7 @@ namespace Hansa
         }
 
         /// <summary>
-        /// (review H3-10, H4-6) May they rise dy with this much level run? Their up budget, or on her short ship's stairs (steep:
+        /// May they rise dy with this much level run? Their up budget, or on her short ship's stairs (steep:
         /// a deck's 3 blocks over 1 of run) three times the run and a step: the rise there goes with the run along it, not
         /// straight up off it.
         /// </summary>
@@ -61,17 +61,15 @@ namespace Hansa
         }
 
         /// <summary>
-        /// (review H3-1) On a ladder's way: within 0.6 level of the line from its foot to its top, or of where one steps off at
+        /// On a ladder's way: within 0.6 level of the line from its foot to its top, or of where one steps off at
         /// its foot (or its top: exitTop), and 0.6 up or down.
         /// </summary>
         public static bool OnLadderWay(LadderDef l, double x, double y, double z, bool exitTop)
         {
             if (exitTop && l.ExitTop != null && NearPoint(l.ExitTop[0], l.ExitTop[1], l.ExitTop[2], x, y, z) ||
                 l.ExitBottom != null && NearPoint(l.ExitBottom[0], l.ExitBottom[1], l.ExitBottom[2], x, y, z)) return true;
-            double ax = l.Top[0] - l.Bottom[0], ay = l.Top[1] - l.Bottom[1], az = l.Top[2] - l.Bottom[2];
-            double len2 = ax * ax + ay * ay + az * az;
-            double t = len2 < 1e-9 ? 0 : Math.Clamp(((x - l.Bottom[0]) * ax + (y - l.Bottom[1]) * ay + (z - l.Bottom[2]) * az) / len2, 0, 1);
-            return NearPoint(l.Bottom[0] + ax * t, l.Bottom[1] + ay * t, l.Bottom[2] + az * t, x, y, z);
+            var on = Boarding.NearestOn(l, x, y, z);
+            return NearPoint(on.X, on.Y, on.Z, x, y, z);
         }
 
         static bool NearPoint(double px, double py, double pz, double x, double y, double z) =>

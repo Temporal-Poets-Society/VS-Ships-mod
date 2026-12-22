@@ -6,7 +6,7 @@
     <RollForward>LatestMajor</RollForward>
     <UseAppHost>false</UseAppHost>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
-    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory-1.23.0-pre.4</VintageStoryPath>
     <SeaRoot Condition="'$(SeaRoot)' == ''">C:\VS mods\Sea</SeaRoot>
     <HansaAssembly Condition="'$(HansaAssembly)' == ''">$(MSBuildProjectDirectory)\..\..\bin\Debug\mod\Ships.dll</HansaAssembly>
     <SeaAssembly Condition="'$(SeaAssembly)' == ''">$(SeaRoot)\bin\Debug\mod\Sea.dll</SeaAssembly>

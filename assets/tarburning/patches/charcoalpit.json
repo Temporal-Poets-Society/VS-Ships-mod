@@ -1,0 +1,16 @@
+// the game's charcoal pit block, with our block entity behind it: vanilla's own, but that it knows tar wood (BlockEntityTarPit), and
+// is then named for it (TarPitName)
+[
+	{
+		op: "replace",
+		file: "game:blocktypes/charcoalpit.json",
+		path: "/entityClass",
+		value: "TarPit"
+	},
+	{
+		op: "add",
+		file: "game:blocktypes/charcoalpit.json",
+		path: "/behaviors/-",
+		value: { name: "TarPitName" }
+	}
+]

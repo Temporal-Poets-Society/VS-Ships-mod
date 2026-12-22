@@ -12,7 +12,7 @@
     <NoWarn>$(NoWarn);CA1416</NoWarn>
     <EnableDefaultItems>false</EnableDefaultItems>
     <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
-    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory-1.23.0-pre.4</VintageStoryPath>
     <SeaRoot Condition="'$(SeaRoot)' == ''">$(MSBuildProjectDirectory)\..\..\..\Sea</SeaRoot>
     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
     <NetCoreRuntimeDir>$([System.IO.Directory]::GetDirectories('$(NetCoreRoot)shared\Microsoft.NETCore.App', '10.*')[0])</NetCoreRuntimeDir>
@@ -31,6 +31,10 @@
     <Compile Include="..\..\src\Ship\PumpActivity.cs" Link="Ship\PumpActivity.cs" />
     <Compile Include="..\..\src\Client\PumpAudio.cs" Link="Client\PumpAudio.cs" />
     <Compile Include="TetherTests.cs" />
+    <Compile Include="HullWayOutTests.cs" />
+    <Compile Include="..\..\src\Ship\HullWayOut.cs" Link="Ship\HullWayOut.cs" />
+    <Compile Include="SecurityTests.cs" />
+    <Compile Include="..\..\src\Network\PacketChecks.cs" Link="Network\PacketChecks.cs" />
     <Compile Include="..\..\src\Ship\TetherGeometry.cs" Link="Ship\TetherGeometry.cs" />
     <Compile Include="..\..\src\Ship\CreatureDeckMotion.cs" Link="Ship\CreatureDeckMotion.cs" />
     <Compile Include="..\..\src\Ship\HullWindows.cs" Link="Ship\HullWindows.cs" />
@@ -46,6 +50,8 @@
     <Compile Include="ModularTests.cs" />
     <Compile Include="StairTests.cs" />
     <Compile Include="DeckItemTests.cs" />
+    <Compile Include="DeckSpeedTests.cs" />
+    <Compile Include="VoxelGridTests.cs" />
     <Compile Include="DamageTests.cs" />
     <Compile Include="FloodReport.cs" />
     <Compile Include="StormFloodTests.cs" />
@@ -100,7 +106,11 @@
     <Compile Include="..\..\src\Ship\Wreck.cs" Link="Ship\Wreck.cs" />
     <Compile Include="..\..\src\Ship\WreckCells.cs" Link="Ship\WreckCells.cs" />
     <Compile Include="..\..\src\Ship\ShipDefinition.cs" Link="Ship\ShipDefinition.cs" />
+    <Compile Include="..\..\src\Ship\VoxelGrid.cs" Link="Ship\VoxelGrid.cs" />
     <Compile Include="..\..\src\Ship\DeckMover.cs" Link="Ship\DeckMover.cs" />
+    <Compile Include="..\..\src\Ship\DeckMover.Climb.cs" Link="Ship\DeckMover.Climb.cs" />
+    <Compile Include="..\..\src\Ship\DeckBody.cs" Link="Ship\DeckBody.cs" />
+    <Compile Include="..\..\src\Ship\ShipFrame.cs" Link="Ship\ShipFrame.cs" />
     <Compile Include="..\..\src\Ship\LaunchGuard.cs" Link="Ship\LaunchGuard.cs" />
     <Compile Include="..\..\src\Ship\ShipFittings.cs" Link="Ship\ShipFittings.cs" />
     <Compile Include="..\..\src\Ship\ShipParts.cs" Link="Ship\ShipParts.cs" />
@@ -118,10 +128,20 @@
     <Compile Include="..\..\sea-bridge\SeaClips.cs" Link="SeaBridge\SeaClips.cs" />
     <Compile Include="SeaBridgeTests.cs" />
     <Compile Include="WaveTrainTests.cs" />
+    <!-- /ships duel: the driver's own sums -->
+    <Compile Include="DuelTests.cs" />
+    <Compile Include="NaoTests.cs" />
+    <Compile Include="..\..\src\Duel\DuelAim.cs" Link="Duel\DuelAim.cs" />
+    <Compile Include="..\..\src\Duel\DuelHelm.cs" Link="Duel\DuelHelm.cs" />
+    <Compile Include="..\..\src\Duel\DuelTactics.cs" Link="Duel\DuelTactics.cs" />
+    <Compile Include="..\..\src\Duel\DuelTally.cs" Link="Duel\DuelTally.cs" />
     <Compile Include="SeaCoastTests.cs" />
     <Compile Include="DryTopProbe.cs" />
     <Compile Include="..\..\src\Ship\Sailing.cs" Link="Ship\Sailing.cs" />
     <Compile Include="..\..\src\Ship\PartMotion.cs" Link="Ship\PartMotion.cs" />
+    <Compile Include="..\..\src\Ship\SailSteps.cs" Link="Ship\SailSteps.cs" />
+    <Compile Include="..\..\src\Shipbuilding\OutfitDef.cs" Link="Shipbuilding\OutfitDef.cs" />
+    <Compile Include="..\..\src\Ship\RolledSail.cs" Link="Ship\RolledSail.cs" />
     <Compile Include="..\..\src\Ship\SwivelGun.cs" Link="Ship\SwivelGun.cs" />
     <Compile Include="..\..\src\Ship\Cannons.cs" Link="Ship\Cannons.cs" />
     <Compile Include="..\..\src\Ship\GunLaying.cs" Link="Ship\GunLaying.cs" />
@@ -161,6 +181,10 @@
     <Compile Include="..\..\src\Ship\GunPlaces.cs" Link="Ship\GunPlaces.cs" />
     <Compile Include="GunPlaceTests.cs" />
     <Compile Include="CharterTests.cs" />
+    <!-- (SH-0050) the tar pit's amounts -->
+    <Compile Include="TarTests.cs" />
+    <Compile Include="..\..\src\Tar\TarBurn.cs" Link="Tar\TarBurn.cs" />
+    <Compile Include="..\..\src\Tar\TarConfig.cs" Link="Tar\TarConfig.cs" />
     <Compile Include="CurrentPushTests.cs" />
     <Compile Include="CaravelPolarTests.cs" />
     <Compile Include="LiddedPortTests.cs" />

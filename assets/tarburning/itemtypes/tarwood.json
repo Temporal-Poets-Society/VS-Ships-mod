@@ -1,0 +1,41 @@
+// pine split for the tar pit: vanilla's firewood in every way (its class, its stack on the ground), but that a charcoal pit
+// with it in becomes a tar pit (src/Tar). Its charcoal ("efficiency") comes from ModConfig/tarburning.json
+{
+	code: "tarwood",
+	class: "ItemFirewood",
+	maxstacksize: 32,
+	behaviors: [{
+		name: "GroundStorable",
+		properties: {
+			layout: "Stacking",
+			placeRemoveSound: "block/planks",
+			stackingModel: "game:block/wood/firewoodpile",
+			modelItemsToStackSizeRatio: 0.5,
+			upSolid: true,
+			stackingCapacity: 32,
+			transferQuantity: 2,
+			bulkTransferQuantity: 8,
+			collisionBox: { x1: 0, y1: 0, z1: 0, x2: 1, y2: 0.25, z2: 1 },
+			cbScaleYByLayer: 0.125,
+			burnHoursPerItem: 0.5
+		}
+	}],
+	attributes: {
+		tarWood: true,
+		firepitConstructable: true,
+		placeSound: "block/planks"
+	},
+	shape: { base: "game:item/firewood" },
+	textures: {
+		"side": { base: "game:block/wood/debarked/pine" },
+		"bark": { base: "game:block/wood/planks/pine1" },
+		"south": { base: "game:block/wood/firewood/south", blendedOverlays: [ { base: "game:block/wood/debarked/pine", blendMode: "Overlay" } ] },
+		"north": { base: "game:block/wood/firewood/north", blendedOverlays: [ { base: "game:block/wood/debarked/pine", blendMode: "Overlay" } ] }
+	},
+	creativeinventory: { "general": ["*"], "items": ["*"] },
+	combustibleProps: { burnTemperature: 700, burnDuration: 24 },
+	materialDensity: 700,
+	guiTransform: { translation: { x: 3, y: 0, z: 0 }, rotation: { x: -22.5, y: -44.6875, z: 90 }, origin: { x: 0.43, y: 0.43, z: 0.5 }, scale: 1.45 },
+	groundTransform: { translation: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, origin: { x: 0.5, y: 0.37, z: 0.5 }, scale: 4 },
+	tpHandTransform: { translation: { x: -1.1, y: -1, z: -0.8 }, scale: 0.5 }
+}

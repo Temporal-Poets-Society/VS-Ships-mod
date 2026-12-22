@@ -320,7 +320,7 @@ namespace Hansa
             if(gun.Swivel && gun.Sel!=null) { yield return (gun.Sel,true);yield break; }
             if((gun.Box??gun.Sel) is double[] carriage) yield return (carriage,false);
             var t=TrunnionOf(gun);OutOf(gun,out double ox,out double oz);
-            double r=Math.Max(0.09,gun.Bore*1.15),tail=gun.Swivel?SwivelGun.TailReach:0.72;
+            double r=Math.Max(0.09,gun.Bore*1.15),tail=gun.Swivel?SwivelGun.TailReachOf(gun):0.72;
             var muzzle=gun.Muzzle??new[] {t.X+ox,t.Y,t.Z+oz};
             yield return (new[] { Math.Min(t.X-ox*tail,muzzle[0])-r,t.Y-r,Math.Min(t.Z-oz*tail,muzzle[2])-r,
                 Math.Max(t.X-ox*tail,muzzle[0])+r,t.Y+r,Math.Max(t.Z-oz*tail,muzzle[2])+r },true);

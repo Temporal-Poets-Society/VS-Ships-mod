@@ -40,7 +40,8 @@ namespace Hansa
                 AccessTools.FieldRefAccess<AiTaskStayCloseToEntity,Entity>("targetEntity")(task)=ep;
                 CreatureCalls.StartAfter(task);
                 Check(AccessTools.FieldRefAccess<AiTaskStayCloseToEntity,bool>("stuck")(task),"flute: with its owner aboard, its walk by the world's paths counts as stuck (so vanilla teleports it)");
-                var at=(Vec3d)AccessTools.Method(typeof(AiTaskStayCloseToEntity),"findDecentTeleportPos").Invoke(task,null);
+                var args=new object[]{ep,null};
+                var at=(bool)AccessTools.Method(typeof(AiTaskStayCloseToEntity),"FindDecentTeleportPos").Invoke(task,args)?((FastVec3d)args[1]).ToVec3d():null;
                 var local=at==null?null:ship.WorldToLocal(at.X,at.Y,at.Z);
                 var mine=ship.WorldToLocal(ep.Pos.X,ep.Pos.Y,ep.Pos.Z);
                 double away=local==null?double.NaN:Math.Sqrt((local.X-mine.X)*(local.X-mine.X)+(local.Z-mine.Z)*(local.Z-mine.Z));

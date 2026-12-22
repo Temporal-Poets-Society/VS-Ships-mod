@@ -107,7 +107,7 @@ namespace Hansa
 
         public override void SetRenderOffsetY(int offset) { }
 
-        public override float[] GetRenderTransformMatrix(float[] currentModelViewMatrix, Vec3d playerPos)
+        public override float[] GetRenderTransformMatrix(float[] currentModelViewMatrix, Vec3d playerPos, IWorldAccessor world)
         {
             var ship = Ship;
             var frac = ship?.GridFrac;

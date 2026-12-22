@@ -15,7 +15,7 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <EnableDefaultItems>false</EnableDefaultItems>
     <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(VINTAGE_STORY)</VintageStoryPath>
-    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory</VintageStoryPath>
+    <VintageStoryPath Condition="'$(VintageStoryPath)' == ''">$(APPDATA)\Vintagestory-1.23.0-pre.4</VintageStoryPath>
     <SeaRoot Condition="'$(SeaRoot)' == ''">..\Sea</SeaRoot>
   </PropertyGroup>
 
@@ -74,12 +74,14 @@
        (tests read them, and work on the carrack resumes later) but are left out of the Release build. -->
   <PropertyGroup>
     <CarrackAssets>assets\ships\config\ships\carrack*.json;assets\ships\config\ships\hansa-carrack.json;assets\ships\config\shipmeshes\carrack*.json;assets\ships\config\shipmeshes\hansa-carrack.json;assets\ships\shapes\entity\ship\carrack*\**;assets\ships\shapes\entity\ship\hansa-carrack\**;assets\ships\entities\ship\carrack*.json;assets\ships\entities\ship\hansa-carrack.json</CarrackAssets>
+    <!-- the nao is in work: left out too, unless the build is told -p:WithNao=true (a test package) -->
+    <NaoAssets Condition="'$(WithNao)' != 'true'">assets\ships\config\ships\nao.json;assets\ships\config\shipmeshes\nao.json;assets\ships\entities\ship\nao.json;assets\ships\itemtypes\shipdeed-nao.json;assets\ships\config\shipbuilding\nao.*;assets\ships\itemtypes\slip-nao.json;assets\ships\recipes\grid\slip-nao.json</NaoAssets>
   </PropertyGroup>
   <ItemGroup Condition="'$(Configuration)' != 'Release'">
     <None Include="assets\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup Condition="'$(Configuration)' == 'Release'">
-    <None Include="assets\**\*" Exclude="$(CarrackAssets)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="assets\**\*" Exclude="$(CarrackAssets);$(NaoAssets)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- a Release build starts from an empty output folder, so files left out are not packed from an earlier build -->
   <Target Name="CleanModOutput" BeforeTargets="BeforeBuild" Condition="'$(Configuration)' == 'Release'">

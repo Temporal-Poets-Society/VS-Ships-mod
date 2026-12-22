@@ -112,7 +112,7 @@ namespace HansaTests
                 Check(touch == 0 && inside == 0, $"{f.Code}: laid anywhere in its arc, barrel and tail clear over her rail cap ({touch} of {tried} lays touch it{(where != null ? ": " + where : "")}); its ball starts out of her ({inside} in her)");
                 var contacts=new List<string>();
                 foreach(float lee in new[]{-1f,1f}) {
-                    var poses=new Dictionary<string,float[]>();PlacementMesh.RigPoses(def,poses,lee,0,0);
+                    var poses=new Dictionary<string,float[]>();PlacementMesh.RigPoses(def,poses,lee,0,0, SailSteps.Of(def));
                     for(float t=-100;t<=100;t+=10) for(float e=-25;e<=40;e+=5) {
                         var lay=GunLaying.Clamp(f,new GunLay(t,e));
                         SwivelGun.PartMatrices(f,lay,s,y,b);

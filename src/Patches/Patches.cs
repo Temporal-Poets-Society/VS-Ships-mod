@@ -176,6 +176,15 @@ namespace Hansa
             });
             Try("wait for ship before mounting", () => harmony.Patch(AccessTools.Method(typeof(EntityAgent), "updateMountedState"),
                 prefix: new HarmonyMethod(typeof(Patches), nameof(UpdateMountedStatePrefix))));
+            // (SH-0056) a teleport takes them off her deck, not her along
+            Try("teleports off the deck", () =>
+            {
+                harmony.Patch(AccessTools.Method(typeof(EntityAgent), nameof(EntityAgent.TeleportToDouble)),
+                    prefix: new HarmonyMethod(typeof(TeleportOffDeck), nameof(TeleportOffDeck.Before)));
+                harmony.Patch(AccessTools.Method(typeof(EntityPlayer), nameof(EntityPlayer.TeleportToDouble)),
+                    prefix: new HarmonyMethod(typeof(TeleportOffDeck), nameof(TeleportOffDeck.Before)));
+                TeleportOffDeckPatched = true;
+            });
             Try("creatures on deck", () =>
             {
                 harmony.Patch(AccessTools.Method(typeof(EntityBehaviorControlledPhysics),"OnPhysicsTick"),
@@ -185,12 +194,12 @@ namespace Hansa
             });
             // ((1 November 2026) her heave isn't a creature climbing: it stepped back and forth on her deck in a storm)
             Try("creatures' step on a heaving deck", () => harmony.Patch(AccessTools.Method(typeof(EntityShapeRenderer),"updateStepPitch"),
-                prefix:new HarmonyMethod(typeof(DeckCreatures),nameof(DeckCreatures.StepPitchBefore))));
+                prefix:new HarmonyMethod(typeof(DeckClient),nameof(DeckClient.StepPitchBefore))));
             // ((1 November 2026) the flute calls an elk aboard to its owner's side)
             Try("the flute aboard", () =>
             {
                 harmony.Patch(AccessTools.Method(typeof(AiTaskComeToOwner),nameof(AiTaskComeToOwner.StartExecute)),postfix:new HarmonyMethod(typeof(CreatureCalls),nameof(CreatureCalls.StartAfter)));
-                harmony.Patch(AccessTools.Method(typeof(AiTaskStayCloseToEntity),"findDecentTeleportPos"),prefix:new HarmonyMethod(typeof(CreatureCalls),nameof(CreatureCalls.TeleportPos)));
+                harmony.Patch(AccessTools.Method(typeof(AiTaskStayCloseToEntity),"FindDecentTeleportPos"),prefix:new HarmonyMethod(typeof(CreatureCalls),nameof(CreatureCalls.TeleportPos)));
             });
             Try("leads on ship posts", () =>
             {
@@ -230,6 +239,8 @@ namespace Hansa
         }
 
         static bool clientPatched;
+        /// <summary>Both teleport patches took (for the self-test).</summary>
+        public static bool TeleportOffDeckPatched;
         /// <summary>The server's reach check knows ships (for the self-test).</summary>
         public static bool ReachPatched;
 
@@ -339,14 +350,14 @@ namespace Hansa
         public static bool DeckItemsPatched;
         static void CreaturePhysicsBefore(EntityBehaviorControlledPhysics __instance,out Vec3d __state) => __state=__instance.Entity?.Pos.XYZ;
         static void CreaturePhysicsAfter(EntityBehaviorControlledPhysics __instance,Vec3d __state) => DeckCreatures.AfterPhysics(__instance.Entity,__state);
-        static void CreatureRemoteAfter(EntityBehaviorControlledPhysics __instance) => DeckCreatures.ClientRemote(__instance.Entity);
+        static void CreatureRemoteAfter(EntityBehaviorControlledPhysics __instance) => DeckClient.Remote(__instance.Entity);
 
         /// <summary>Server: an item lying aboard is moved by DeckItems, not by vanilla's physics (which would drop it through her).</summary>
         static bool DeckItemPhysicsPrefix(EntityBehaviorPassivePhysics __instance) =>
             !(__instance.Entity?.World?.Side == EnumAppSide.Server && DeckItems.HeldOnServer(__instance.Entity));
 
-        /// <summary>Client: an item the server says is aboard is drawn on her deck (DeckItems.ClientFrame), not run through vanilla's physics.</summary>
-        static bool DeckItemRemotePrefix(EntityBehaviorPassivePhysics __instance) => !DeckItems.ClientRemote(__instance.Entity);
+        /// <summary>Client: an item the server says is aboard is drawn on her deck (DeckClient.Frame), not run through vanilla's physics.</summary>
+        static bool DeckItemRemotePrefix(EntityBehaviorPassivePhysics __instance) => !DeckClient.Remote(__instance.Entity);
 
         /// <summary>On clients the ship entity may arrive after a player's "mounted on" info; don't drop it, wait.</summary>
         static bool UpdateMountedStatePrefix(EntityAgent __instance)
@@ -396,13 +407,14 @@ namespace Hansa
             if (__instance is not IClientWorldAccessor || !ReferenceEquals(__0, __instance) || ShipClientSystem.Instance == null) return;
             var original = __5;
             __state = original ?? (e => true);
-            __5 = e => e is not EntityShip && (original == null || original(e));
+            __5 = e => e is not (EntityShip or EntityShipSite) && (original == null || original(e));
         }
 
         static void RayTracePostfix(Ray __1, ref BlockSelection __2, ref EntitySelection __3, EntityFilter __state)
         {
             if (__state == null || __1 == null) return;
             ShipClientSystem.Instance?.PickShips(__1, ref __2, ref __3, __state);
+            Shipyard.Client?.Pick(__1, ref __2, ref __3, __state);
             // (0.3.14) one of her working blocks there: the selection is that block, in her dimension (ShipBlocksClient)
             ShipBlocksClient.Pick(ShipBlocksSystem.ClientInstance?.ClientApi, __1, ref __2, ref __3);
         }

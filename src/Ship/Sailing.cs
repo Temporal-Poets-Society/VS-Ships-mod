@@ -23,6 +23,8 @@ namespace Hansa
         /// hardly more (the hull limits her). Less sail needs more wind for the same speed.
         /// </summary>
         public float FullWind = 0.3f;
+        /// <summary>What her top speed is times under these sails (<see cref="SailStepDef.Top"/>; 1: her design's own).</summary>
+        public float Top = 1;
         /// <summary>Taken aback: sternway (fraction of top speed) with the wind right ahead and all sail set.</summary>
         public float Aback = 0.08f;
         /// <summary>Farthest the yards brace round from square (degrees).</summary>
@@ -147,7 +149,7 @@ namespace Hansa
             if (sail <= 0 || strength <= 0) return 0;
             double fill = Math.Tanh(Math.Sqrt(sail) * strength / Math.Max(0.01, d.FullWind));
             if (angle < d.NoGo) return -d.Aback * (1 - angle / d.NoGo) * Math.Sqrt(sail) * fill;
-            return Polar(angle, d) * fill;
+            return Polar(angle, d) * fill * d.Top;
         }
 
         /// <summary>The speed she's making for (blocks/s) with this wind, heading, sail set and top speed.</summary>
@@ -232,8 +234,21 @@ namespace Hansa
         }
 
         /// <summary>
+        /// Does the crew back the head sails to push her bow round the way the helm is put? With sail set, head to wind,
+        /// and once out of it until she gathers headway. (It ended at the no-go angle itself before: the wind on her hull
+        /// still gave her sternway there, the helm answered the other way about, and hard over to bear away it held her
+        /// at that angle for good.)
+        /// </summary>
+        public static bool HeadSailsBacked(double windX, double windZ, double yaw, double sail, double speed, SailingDef d)
+        {
+            if (sail <= 0.05) return false;
+            double angle = WindAngle(windX, windZ, yaw, out _);
+            return angle < d.NoGo || speed < 0 && angle < 90;
+        }
+
+        /// <summary>
         /// How much she turns for the helm: full with way on, <see cref="SailingDef.SlowSteer"/> when she's barely
-        /// moving, reversed going astern. Head to wind with sails set (tacking) the crew backs the head sails to push
+        /// moving, reversed going astern. Tacking (<see cref="HeadSailsBacked"/>) the crew pushes
         /// her bow round the way the helm is put, at least <see cref="SailingDef.TackSteer"/>, even if she's been
         /// taken aback and is making sternway.
         /// </summary>

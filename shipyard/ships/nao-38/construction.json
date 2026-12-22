@@ -1,0 +1,452 @@
+{
+  "schema": "timber-0",
+  "code": "nao-38",
+  "name": "Great nao",
+  "about": "A timber-by-timber construction of an Iberian nao, the framework's test (SH-0042). Metres; x to the bow, y up from the keel's bottom, z to starboard. Every value's source is in SOURCES.md; 'chosen' there marks a value set for this build.",
+  "principal": {
+    "beamOutside": 7.96,
+    "puntal": 3.49,
+    "draught": 2.5,
+    "lengthOverall": 28.3,
+    "keelStraight": 15.2
+  },
+  "levels": {
+    "waterline": 2.5
+  },
+  "grid": {
+    "about": "the game's block grid, which wins over the sources where they clash (the author, 11 December 2026): 1 m cells, the underside on 0.125, the water surface at 7/8 of a block, flat decks with their tops on whole levels. The model is built in its own frame (y from the keel's bottom, x from the design's origin) and placed on the grid by 'offset'; 'levels' are grid heights.",
+    "cell": 1.0,
+    "offset": [
+      0.26,
+      0.125,
+      0.0
+    ],
+    "waterline": 2.875,
+    "levels": {
+      "underside": 0.125,
+      "hold": 1.0,
+      "main": 4.0,
+      "forecastle": 7.0,
+      "quarterdeck": 7.0,
+      "poop": 9.0
+    },
+    "framesInCell": [
+      0.25,
+      0.75
+    ],
+    "decks": {
+      "about": "where each flat deck runs, x on the grid; castle ends on cell borders",
+      "poop": [
+        null,
+        4.0
+      ],
+      "quarterdeck": [
+        null,
+        11.0
+      ],
+      "forecastle": [
+        20.0,
+        null
+      ],
+      "main": [
+        null,
+        null
+      ]
+    }
+  },
+  "backbone": {
+    "sided": 0.3,
+    "rabbetDepth": 0.04,
+    "keel": {
+      "top": 0.3,
+      "aft": 2.41,
+      "fore": 18.6,
+      "scarfs": [
+        {
+          "x": 10.0,
+          "length": 1.1,
+          "between": [
+            "keel aft",
+            "keel fore"
+          ]
+        },
+        {
+          "x": 18.6,
+          "length": 1.1,
+          "between": [
+            "keel fore",
+            "stem"
+          ]
+        }
+      ]
+    },
+    "post": {
+      "afterFaceAtWaterline": 1.6,
+      "rake": 0.325,
+      "mouldedHorizontal": 0.42,
+      "rabbetFromAfterFace": 0.16,
+      "inner": 0.25,
+      "aboutInner": "the inner post, 0.25 moulded, bolted to the sternpost's fore face from the keel to the wing transom (Red Bay 24M has one; it carries the transoms' heels and stiffens the post's head)"
+    },
+    "stem": {
+      "radius": 4.72,
+      "tangentDegrees": 80.0,
+      "head": 10.1,
+      "proud": 0.12,
+      "moulded": 0.55,
+      "outerAtKeel": 0.3
+    },
+    "deadwood": {
+      "minThick": 0.08,
+      "ramp": 0.04,
+      "stemJoin": [
+        19.15,
+        19.45
+      ],
+      "about": "the deadwoods end square (a 4 cm slope) in the space beyond the last floor that crosses the keel"
+    }
+  },
+  "transom": {
+    "foot": 2.6,
+    "plank": 0.07,
+    "halfWidth": [
+      [
+        2.6,
+        0.15
+      ],
+      [
+        3.3,
+        1.3
+      ],
+      [
+        3.9,
+        1.85
+      ],
+      [
+        6.0,
+        2.2
+      ],
+      [
+        10.1,
+        1.9
+      ]
+    ],
+    "plankWidth": 0.3,
+    "yugo": {
+      "bottom": 3.9,
+      "height": 0.32,
+      "sided": 0.3
+    },
+    "top": 9.675,
+    "framing": {
+      "depth": 0.3,
+      "beamHeight": 0.25,
+      "pitch": 0.33,
+      "fashionSided": 0.3,
+      "sternTimberSided": 0.2,
+      "sternTimberPitch": 0.6,
+      "hornAbove": 0.0,
+      "about": "after the Nao Victoria replica (Fundacion Nao Victoria build photos): heavy lower transoms stacked close between broad fashion pieces; the side counter timbers end at the rail (the author, 13 December; the replica carries them up as horns)"
+    },
+    "helmPort": {
+      "width": 0.9,
+      "height": 0.5,
+      "lintel": 0.2,
+      "about": "the tiller's port through the transom above the wing transom (the rudder head abaft it)"
+    }
+  },
+  "mould": {
+    "master": 11.5,
+    "halfBeam": 3.91,
+    "maxBeamHeight": 2.6,
+    "halfPlan": 1.3,
+    "planRise": 0.08,
+    "bilgeTangent": 0.62,
+    "tumble": {
+      "toRail": 0.3,
+      "railHeight": 4.6,
+      "slopeAbove": 0.16
+    },
+    "top": 10.4,
+    "points": 260
+  },
+  "designed": {
+    "spacing": 0.5,
+    "aft": 7,
+    "fore": 6,
+    "rule": "mezza-luna",
+    "rise": {
+      "aft": 1.1,
+      "fore": 0.7
+    },
+    "deadwoodShare": 1.0,
+    "narrowPlan": {
+      "aft": 0.55,
+      "fore": 0.65
+    },
+    "narrowBeam": {
+      "aft": 0.2,
+      "fore": 0.3
+    }
+  },
+  "ends": {
+    "about": "beyond the tail frames: end moulds (the ribbands' fairing, chosen), the rising line to the posts, and the waterlines' angles where they meet the post and the stem, limited so no waterline overshoots",
+    "endMoulds": [
+      {
+        "x": 3.4,
+        "of": "aft",
+        "plan": 0.15,
+        "rise": 2.3,
+        "halfBeam": 2.6,
+        "maxBeamHeight": 3.3
+      },
+      {
+        "x": 5.2,
+        "of": "aft",
+        "plan": 0.3,
+        "rise": 1.75,
+        "halfBeam": 3.2,
+        "maxBeamHeight": 3.1
+      },
+      {
+        "x": 6.6,
+        "of": "aft",
+        "plan": 0.5,
+        "rise": 1.45,
+        "halfBeam": 3.5,
+        "maxBeamHeight": 2.85
+      },
+      {
+        "x": 16.0,
+        "of": "fore",
+        "plan": 0.6,
+        "rise": 1.05,
+        "halfBeam": 3.57,
+        "maxBeamHeight": 2.75
+      },
+      {
+        "x": 17.6,
+        "of": "fore",
+        "plan": 0.45,
+        "rise": 1.4,
+        "halfBeam": 3.45,
+        "maxBeamHeight": 2.9
+      },
+      {
+        "x": 19.6,
+        "of": "fore",
+        "plan": 0.3,
+        "rise": 1.9,
+        "halfBeam": 3.1,
+        "maxBeamHeight": 3.1
+      }
+    ],
+    "junctionAft": 1.5,
+    "junctionFore": 1.5,
+    "postAngle": [
+      25.0,
+      70.0
+    ],
+    "stemAngle": [
+      40.0,
+      75.0
+    ],
+    "levels": {
+      "fine": 0.004,
+      "fineTo": 0.5,
+      "mid": 0.01,
+      "midTo": 3.5,
+      "coarse": 0.03
+    },
+    "dx": 0.02
+  },
+  "sheer": {
+    "ref": {
+      "about": "the line the strakes are laid to: the waist rail's line carried fore and aft",
+      "mid": 14.0,
+      "y": 4.975,
+      "riseAft": 1.5,
+      "riseFore": 1.2,
+      "aftX": 0.5,
+      "foreX": 24.0
+    },
+    "segments": [
+      {
+        "to": 3.74,
+        "top": 9.675,
+        "ease": "line",
+        "from": 9.875
+      },
+      {
+        "to": 4.04,
+        "top": 7.8,
+        "ease": "ellipse-out"
+      },
+      {
+        "to": 10.74,
+        "top": 7.8,
+        "ease": "level"
+      },
+      {
+        "to": 11.24,
+        "top": 4.975,
+        "ease": "ellipse-out"
+      },
+      {
+        "to": 19.74,
+        "top": 4.975,
+        "ease": "level"
+      },
+      {
+        "to": 20.14,
+        "top": 8.0,
+        "ease": "ellipse-in"
+      },
+      {
+        "to": 24.2,
+        "top": 9.9,
+        "ease": "line"
+      }
+    ]
+  },
+  "scantlings": {
+    "plank": 0.07,
+    "frame": {
+      "sidedFloor": 0.2,
+      "sidedFutt": 0.18,
+      "moulded": 0.2,
+      "throat": 0.34,
+      "throatV": 0.12,
+      "about": "one frame in every half block, single and doubled only where its timbers overlap, all inside that half block (the author, 16 December 2026, after Red Bay 24M: 0.19-0.21 sided, Parks Canada 2007 III pp. 53, 67)"
+    },
+    "ceiling": 0.1,
+    "keelson": {
+      "sided": 0.3,
+      "moulded": 0.28
+    },
+    "wale": {
+      "thick": 0.1
+    },
+    "beam": {
+      "sided": 0.24,
+      "moulded": 0.22
+    },
+    "deckPlank": 0.07,
+    "knee": {
+      "sided": 0.16
+    }
+  },
+  "framing": {
+    "spacing": 0.5,
+    "minLength": 1.2,
+    "from": -0.5,
+    "to": 22.3,
+    "overlap": {
+      "floor": 1.5,
+      "length": 3.0,
+      "lap": 0.9,
+      "topLeast": 1.5
+    },
+    "crotchSlope": 1.6,
+    "deadwoodLeast": 0.15
+  },
+  "planking": {
+    "width": 0.3,
+    "nib": 0.1,
+    "crossTurn": 12,
+    "castleWidth": 0.3,
+    "aboutLining": "strakes about 0.30 m wide lined off from the wale's line (sheer.ref) down to the keel, each laid against the one before as the straightest-running board (edgeSet: the sideways bend, 1/m, a board takes easily; 0.02 is a 50 m radius, 14 cm in a 7.5 m plank), tapering as the girth shrinks; where they end on the stem, the post and the transom follows from the hull (lining.py). A strake narrower than 0.10 m ends square and its neighbour takes its place; a board spans a hollow that turns more than 12 degrees across it; above the wale's line each castle's strakes lie evenly between it and the sheer's rails, cut along the ramp where the sheer comes down",
+    "strakes": 21,
+    "subRows": 4,
+    "butts": {
+      "plankLength": 7.5,
+      "minLength": 2.5,
+      "stagger": 1.5,
+      "shift": 3
+    },
+    "wales": {
+      "hull": [
+        0,
+        3,
+        6
+      ],
+      "aft": [],
+      "fore": [],
+      "about": "the strakes that are wales, scantlings.wale.thick thicker than the rest, counted down from the one under the wale's line, whose upper edge is level with the main deck's floor (the author, 15 December: two boards lower, not above that floor, and one fewer). None on the castles (the author, 14 December: the wales belong on the hull); 'aft' and 'fore' count up from the one above the bulwark's, 'castleThick' their thickness if lighter"
+    },
+    "bed": 0.003,
+    "fair": 4,
+    "aboutFair": "metres: the seams' lowest v faired along the ship (hull._fair_vb), so the strakes sweep up to the stem and the post in one curve, with no kink where the bottom leaves the keel",
+    "aboutTimber": "timber build (planks.py): strakes between the seams k/strakes; subRows rows per strake so the planks follow the hull's turn; planks butts.plankLength long, butted on the station nearest, neighbours butts.shift frames apart; the planks' inside bedded `bed` on the frames (faces cut into triangles differently would cross).",
+    "edgeSet": 0.02
+  },
+  "inner": {
+    "about": "stage 5. Keelson on the floors (Red Bay 24M: 0.41 x 0.32, one timber, Parks Canada 2007 III pp. 152-155; here as wide as the keel). Clamps 0.12 x 0.25 under each flat deck's beams; beams 0.25 sided (one whole cell's middle space between two frames, grid) x 0.22 moulded; hanging knees 0.16 sided, arms 1.0 and 0.9, 0.22 thick (the Victoria's curvatones photo, chosen).",
+    "keelsonMoulded": 0.32,
+    "clampThick": 0.12,
+    "clampHeight": 0.25,
+    "kneeThick": 0.22,
+    "kneeArm": 1.0,
+    "kneeDrop": 0.4,
+    "kneeThroat": 0.35,
+    "stepSided": 0.12,
+    "breakBeams": [
+      "poop"
+    ],
+    "wedge": 0.004,
+    "partnerSide": 0.22,
+    "aboutPartners": "where a mast passes a deck (rig.json): its beam is cut and two partners as deep as a beam lie between the beams before and abaft it, 'partnerSide' of wood outside the opening, the mast's own size and 'wedge' all round; 'breakBeams': the decks with one more beam under their fore edge (the poop's carries its partners' fore ends); 'borderBeams': a beam on a border between two cells (the nao's forecastle, for the bowsprit's partners, where the bow is too narrow for one in the next cell's middle)",
+    "beamSided": 0.25
+  },
+  "rudder": {
+    "post": 0.14,
+    "gap": 0.05,
+    "bottom": 0.08,
+    "wide": 0.9,
+    "narrow": 0.55,
+    "turnsIn": [
+      3.9,
+      5.6
+    ],
+    "bevel": 0.0625,
+    "swing": 30,
+    "irons": 6,
+    "iron": 0.1,
+    "tiller": {
+      "length": 4.6,
+      "deep": 0.2,
+      "thin": 0.12,
+      "over": 0.06,
+      "tenon": 0.1
+    },
+    "about": "stage 10. 'post': the rudder post over the transom's planks, so far proud of them (Red Bay 24M: the post stands 8 cm proud above the tuck; more on the Santa Maria's); the rudder abaft it, 'gap' between, 'wide' from the heel to 'turnsIn' and easing to 'narrow' at the head, its fore edge bevelled so that it turns; 'irons' gudgeons and pintles 'iron' high. The tiller lies on the rudder's head, 'over' the wing transom, and goes in by the helm port",
+    "thick": [
+      0.16,
+      0.2
+    ]
+  },
+  "channels": [
+    {
+      "name": "main",
+      "deck": "quarterdeck",
+      "x": [
+        -8.2,
+        -2.2
+      ],
+      "width": 0.5,
+      "thick": 0.1,
+      "bracketSided": 0.12,
+      "bracketReach": 0.85,
+      "bracketDrop": 0.75,
+      "bracketThick": 0.14,
+      "about": "the main shrouds' platform from the quarterdeck's break aft over five of its beams, as on the Victoria (Malaga 2021, photo 037: about 4.4 m long, its brackets below it), 'overStrake' above the upper seam of the castle's strake 'strake' (0 the one above the bulwark's) and running with it",
+      "strake": 4,
+      "overStrake": 0.1
+    }
+  ],
+  "decks": {
+    "about": "stage 8: boards fore and aft over the beams, 'board' wide, 'clear' from the frames' inside",
+    "board": 0.25,
+    "clear": 0.035
+  }
+}

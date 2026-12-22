@@ -25,7 +25,7 @@ namespace Hansa
         public HansaMod Mod;
 
         // ---- sailing state (server-authoritative, synced in WatchedAttributes "ships")
-        public int SailSet;           // 0 furled, 1 half, 2 full ((0.3.25) the sweeps astern, -1 till 0.3.24, are Crawl now)
+        public int SailSet;           // 0 furled, then her sail steps (SailSteps), or 1 half, 2 full ((0.3.25) the sweeps astern, -1 till 0.3.24, are Crawl now)
         /// <summary>
         /// (0.3.25) Under the sweeps (<see cref="Hansa.Crawl"/>): the sails furled, she creeps ahead or astern at a walk while
         /// W or S is held at the wheel and A/D turn her directly; synced.
@@ -53,13 +53,20 @@ namespace Hansa
         public float PointCloser;
         SailingDef sails, sailsOf;
         float sailsCloser;
-        /// <summary>How she sails: her design's <see cref="ShipDefinition.Sailing"/> tuned by <see cref="PointCloser"/>.</summary>
+        (int Key, SailSteps Steps, SailingDef Def) under;
+        /// <summary>Her sail's steps, and how far each of her sails is set.</summary>
+        public SailSteps Steps => Outfit?.Sails ?? SailSteps.Of(Def);
+        /// <summary>How she would sail with this much set (a SailFraction).</summary>
+        public SailingDef SailingUnder(float fraction) => Sailing.Tuned(Steps.Under(fraction), PointCloser);
+        /// <summary>How she sails under what she has set: her design's <see cref="ShipDefinition.Sailing"/> or her sail step's, tuned by <see cref="PointCloser"/>.</summary>
         public SailingDef SailingNow
         {
             get
             {
-                var d = Def?.Sailing;
-                if (d == null) return null;
+                if (Def?.Sailing == null) return null;
+                int key = Steps.Any ? (int)Math.Round(SailFraction * 240) : 0;
+                if (under.Def == null || under.Key != key || under.Steps != Steps) under = (key, Steps, Steps.Under(key / 240f));
+                var d = under.Def;
                 if (sails == null || sailsOf != d || sailsCloser != PointCloser)
                 {
                     sails = Sailing.Tuned(d, PointCloser);
@@ -129,6 +136,7 @@ namespace Hansa
         /// <summary>(0.1.0-dev.10) Server: loaded from the save (her chunk), till her first tick looks for anyone aboard.</summary>
         bool loadedFromSave;
         readonly HashSet<long> hitsAhead = new(), hitsHere = new();
+        readonly OpenWater openWater = new();
         /// <summary>Ice one block thick in her way at the pose PoseToward last tried (BreakIce on): broken as she moves there.</summary>
         readonly List<BlockPos> iceAhead = new();
         float stillSweepAccum;
@@ -264,7 +272,8 @@ namespace Hansa
             RebuildSeatArray();
 
             LoadState();
-            decorStarts=WatchedAttributes.GetTreeAttribute("hansaPieces")==null && WatchedAttributes.GetTreeAttribute("hansaFit")==null;
+            InitOutfit();
+            decorStarts=Outfit==null && WatchedAttributes.GetTreeAttribute("hansaPieces")==null && WatchedAttributes.GetTreeAttribute("hansaFit")==null;
             // (0.3.20, step B) her deck cells, before her collision is first built
             InitSlots();
             // (0.3.21, step C) her gun places: which have their gun
@@ -283,6 +292,7 @@ namespace Hansa
             LoadLaidUp();
             LoadGunLays();
             InitDamage();
+            InitLaunch();
             // ((0.3.30, note 234) an older save's shot scars: cracked slots now)
             if (api.Side == EnumAppSide.Server) ScarsToCracks();
             // her firehearth: vanilla's firepit inventory and fire (ShipHearth); her clay oven likewise (ShipOven)
@@ -406,7 +416,7 @@ namespace Hansa
             if (source == null || Def == null) return default;
             Def.Waterplane(out double halfLength, out double halfBeam, out double centreX);
             centreX = WaveHull.FlotationCentre;
-            double steady = ShipMotion.SailSteadiness(SailsDrawing, WindHere(x, z).Strength);
+            double steady = ShipMotion.SailSteadiness(SailsPressing, WindHere(x, z).Strength);
             // (the water in her slows her roll: MotionNow; the heave and pitch are the design's, alike everywhere)
             return ShipMotion.Ride(source, waves, x, z, yaw, Speed, halfLength, halfBeam, centreX, MotionNow, steady, out surf, out surfHere, fitSurf);
         }
@@ -483,7 +493,7 @@ namespace Hansa
             if (Def == null || Grid == null) return false;
             bool got = ShipParts.Ray(Def, Grid, Pos.X, Pos.InternalY, Pos.Z, Pos.Yaw, Pitch, Roll, origin, dir, range,
                 f => !ShipMounts.IsLegacyHook(f) && (f.Type != "attach" || f.Shown || Attached.ContainsKey(f.Code) || CoveredBy(f) != null || ShipFittings.Accepts(f, held)),
-                f => OpenFittings.Contains(f.Code), f => Attached.TryGetValue(f.Code, out var st) ? st : null, out hit, GunAbsent, GunPick);
+                f => OpenFittings.Contains(f.Code), f => Attached.TryGetValue(f.Code, out var st) ? st : null, out hit, Absent, GunPick);
             // a piece put aboard in front of it (ShipDecor)
             got = PieceRay(origin, dir, range, got, ref hit);
             // a sail in front of that (ShipFlooding: to look at it and mend it)
@@ -590,6 +600,7 @@ namespace Hansa
                     }
                 }
             }
+            sb.Append(OutfitText());
             sb.Append(base.GetInfoText());
             return sb.ToString().TrimEnd();
         }
@@ -1098,9 +1109,7 @@ namespace Hansa
                     break;
                 }
                 case "anchor":
-                    Anchored = !Anchored;
-                    Notify(player, Anchored ? "ships:anchor-dropped" : "ships:anchor-weighed");
-                    SaveState(true);
+                    if (TurnAnchor(player)) Notify(player, Anchored ? "ships:anchor-dropped" : "ships:anchor-weighed");
                     break;
                 case "pinrail":
                 {
@@ -1115,7 +1124,7 @@ namespace Hansa
 
         /// <summary>
         /// (0.3.13, note 131) Sail set or taken in from a pin rail, a step at a time as with W and S at the helm: furled →
-        /// half → full, and back (from the sweeps, more sail is half sail). The fixture packet has already checked that
+        /// half → full (or through her sail steps), and back (from the sweeps, more sail is half sail). The fixture packet has already checked that
         /// it's her crew. Null, or why not (laid up, her mast lowered, no more to set or take in).
         /// </summary>
         /// <summary>
@@ -1124,7 +1133,7 @@ namespace Hansa
         /// </summary>
         public bool SetCrawl(bool on)
         {
-            if (on && (Def == null || Def.RowSpeed > 0 || LaidUp || GoneDown || SailSet > 0)) return false;
+            if (on && (Def == null || Def.RowSpeed > 0 || LaidUp || GoneDown || SailSet > 0 || OnHawser)) return false;
             if (on == Crawl) return true;
             Crawl = on;
             if (on) Anchored = false;
@@ -1137,7 +1146,7 @@ namespace Hansa
         {
             if (LaidUp) return "ships:laidup-closed";
             if (!MastUp) return "ships:pinrail-mast-down";
-            int to = PinRailStep(SailSet, more);
+            int to = PinRailStep(SailSet, more, Steps.Full);
             if (to == SailSet) return more ? "ships:pinrail-full" : "ships:pinrail-furled";
             SailSet = to;
             SaveState(true);
@@ -1146,9 +1155,9 @@ namespace Hansa
             return null;
         }
 
-        /// <summary>The sail a pin rail's step leaves her with: one more (0 to 2; from the sweeps, half), or one less (down to furled).</summary>
-        public static int PinRailStep(int sailSet, bool more) =>
-            more ? Math.Min(2, Math.Max(0, sailSet) + 1) : sailSet <= 0 ? sailSet : sailSet - 1;
+        /// <summary>The sail a pin rail's step leaves her with: one more (up to all; from the sweeps, the first), or one less (down to furled).</summary>
+        public static int PinRailStep(int sailSet, bool more, int full = 2) =>
+            more ? Math.Min(full, Math.Max(0, sailSet) + 1) : sailSet <= 0 ? sailSet : sailSet - 1;
 
         void TrySleep(IServerPlayer player, FixtureDef f)
         {
@@ -1393,8 +1402,12 @@ namespace Hansa
         {
             name = new string((name ?? "").Where(c => !char.IsControl(c)).ToArray()).Trim();
             if (name.Length > MaxNameLength) return "ships:name-too-long";
-            ShipName = name.Length == 0 ? null : name;
-            if (style != null) NameStyle = style.Clean();
+            var newName = name.Length == 0 ? null : name;
+            var newStyle = style?.Clean();
+            // ((SH-0059) the same name again changes nothing, and rebuilds nothing)
+            if (newName == ShipName && (newStyle == null || newStyle.Same(NameStyle))) return null;
+            ShipName = newName;
+            if (newStyle != null) NameStyle = newStyle;
             FittingsChanged();
             return null;
         }
@@ -1514,6 +1527,7 @@ namespace Hansa
             if (!openingsOnly) DecorVersion++;
             if (Def == null || Grid == null) return;
             ShipFittings.ApplySolids(Def, Grid, f => OpenFittings.Contains(f.Code), f => Attached.TryGetValue(f.Code, out var st) ? st : null, GunAbsent);
+            Outfit?.Def.Empty(Grid, Outfit.Done);
             // (0.3.20, step B) her deck cells as they are: one taken up is an opening
             ApplySlots(Grid);
             // the pieces put aboard (ShipDecor): the partitions and shut doors last, after PlaceGrid is taken
@@ -1585,7 +1599,7 @@ namespace Hansa
                 foreach (string s in (t.GetString("open") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)) OpenFittings.Add(s);
                 CladPlates = t.GetInt("clad");
                 CladMetal = Array.IndexOf(ShipFittings.CladdingMetals, t.GetString("cladMetal")) >= 0 ? t.GetString("cladMetal") : "copper";
-                ShipName = t.GetString("name");
+                ShipName = PacketChecks.Clean(t.GetString("name"), MaxNameLength);
                 Figurehead = t.GetString("figurehead");
                 if (t.GetTreeAttribute("attach") is ITreeAttribute at)
                 {
@@ -1635,10 +1649,10 @@ namespace Hansa
             player.SendMessage(GlobalConstants.InfoLogChatGroup, Lang.GetL(player.LanguageCode, langCode), EnumChatType.Notification);
         }
 
-        public override void OnReceivedClientPacket(IServerPlayer player, int packetid, byte[] data)
+        public override void OnReceivedClientPacket(IServerPlayer player, int packetid, SerializedData data, ref CachedAccessPerms perms)
         {
             // (review H1-26: a ship whose design is gone has no fixtures to answer for)
-            if (Def == null) { base.OnReceivedClientPacket(player, packetid, data); return; }
+            if (Def == null) { base.OnReceivedClientPacket(player, packetid, data, ref perms); return; }
             // storage dialogs: packet id = (fixture index + 1) << 11 | inventory packet
             int fi = (packetid >> 11) - 1;
             int inner = packetid & 2047;
@@ -1646,16 +1660,16 @@ namespace Hansa
             if (PieceInventoryPacket(player, fi, inner, data)) return;
             if (fi >= 0 && fi < Def.Fixtures.Length && Storages.TryGetValue(Def.Fixtures[fi].Code, out var inv))
             {
-                if (inner < 1000 && inv.HasOpened(player)) inv.InvNetworkUtil.HandleClientPacket(player, inner, data);
+                InventoryPacket(inv, player, inner, data);
                 return;
             }
             // the hearth's dialog (vanilla's firepit inventory)
             if (fi >= 0 && fi < Def.Fixtures.Length && Def.Fixtures[fi] == HearthFixture && HearthInv != null)
             {
-                if (inner < 1000 && HearthInv.HasOpened(player)) HearthInv.InvNetworkUtil.HandleClientPacket(player, inner, data);
+                InventoryPacket(HearthInv, player, inner, data);
                 return;
             }
-            base.OnReceivedClientPacket(player, packetid, data);
+            base.OnReceivedClientPacket(player, packetid, data, ref perms);
         }
 
         // ------------------------------------------------------------------ persistence
@@ -1794,7 +1808,7 @@ namespace Hansa
             w.Int("sailSet", SailSet);
             w.Bool("crawl", Crawl);
             w.Int("crawlDrive", CrawlDrive);
-            w.Float("sail", SailFraction, 0.01f);
+            w.Float("sail", SailFraction, Steps.Any ? 0.01f / Def.Sails.Length : 0.01f);
             w.Float("leeway", Leeway, 0.01f);
             w.Str("whySlow", WhySlow);
             w.Float("rudder", Rudder, 0.01f);
@@ -1986,6 +2000,9 @@ namespace Hansa
                 return;
             }
 
+            // on the ways of her launch (ShipLaunching)
+            if (Launching != null) { LaunchTick(dt); return; }
+
             // laid up while none of her crew is online (ShipCrew): anchored, furled, no water, damage or wear
             LaidUpTick(dt);
             // the watch over anyone asleep aboard (ShipWatch)
@@ -2003,7 +2020,8 @@ namespace Hansa
                 StopUnmanned(loaded);
 
             // helm input
-            var c = Helm?.Passenger != null ? Helm.Controls : null;
+            // ((SH-0058) not from someone at her helm who may not use her fittings: put off it within a second, KeepAccess)
+            var c = Helm?.Passenger != null && !(Helm.Passenger is EntityPlayer helmsman && !MayUse(helmsman.PlayerUID)) ? Helm.Controls : null;
             float rudderIn = 0;
             // ((0.3.25) the sweeps: Ctrl (the sprint key) at the wheel puts her under them with her sails furled, or takes
             // her off them; under them W/S held creep her ahead/astern and A/D turn her; S with the sails furled mans them too,
@@ -2015,7 +2033,7 @@ namespace Hansa
             {
                 bool ctrl = c.Sprint || c.CtrlKey;
                 if (ctrl && !prevCtrl && mayCrawl && !SetCrawl(!Crawl) && Helm.Passenger is EntityPlayer hp && hp.Player is IServerPlayer hsp)
-                    Notify(hsp, "ships:sweeps-furl-first");
+                    Notify(hsp, OnHawser ? "ships:hawser-holds" : "ships:sweeps-furl-first");
                 if (Crawl)
                 {
                     crawlAhead = (c.Forward ? 1 : 0) - (c.Backward ? 1 : 0);
@@ -2023,14 +2041,14 @@ namespace Hansa
                 }
                 else
                 {
-                    if (c.Forward && !prevFwd) { SailSet = Math.Min(2, SailSet + 1); SaveState(true); }
+                    if (c.Forward && !prevFwd) { SailSet = Math.Min(Steps.Full, SailSet + 1); SaveState(true); }
                     if (c.Backward && !prevBack)
                     {
                         if (SailSet > 0) { SailSet--; SaveState(true); }
                         else if (mayCrawl) { SetCrawl(true); crawlAhead = -1; }
                     }
                 }
-                if (c.Jump && !prevJump) { Anchored = !Anchored; SaveState(true); }
+                if (c.Jump && !prevJump) TurnAnchor((Helm.Passenger as EntityPlayer)?.Player as IServerPlayer);
                 rudderIn = HelmMath.RudderInput(c.Left, c.Right);
                 prevFwd = c.Forward; prevBack = c.Backward; prevJump = c.Jump; prevCtrl = ctrl;
             }
@@ -2067,8 +2085,7 @@ namespace Hansa
             float rudderRate = Def.RudderSpeed / 45f;
             Rudder += GameMath.Clamp(rudderIn - Rudder, -rudderRate * dt, rudderRate * dt);
 
-            float sailGoal = SailSet >= 2 ? 1f : SailSet == 1 ? 0.55f : 0f;
-            SailFraction += GameMath.Clamp(sailGoal - SailFraction, -0.35f * dt, 0.25f * dt);
+            SailFraction = Steps.Work(SailFraction, SailSet, dt);
             ServerLateens(dt);
             TrimRig(dt);
 
@@ -2083,7 +2100,7 @@ namespace Hansa
                 SaveState(true);
             }
             // under sail the wind decides how fast she can go (the helmsman sets sail and steers, the crew trims)
-            bool inIrons = false;
+            bool tacking = false;
             float sailTarget = maxSpeed * (float)SailsDrawing;
             double leeway = 0;
             if (SailByWind)
@@ -2091,7 +2108,7 @@ namespace Hansa
                 var w = WindHere(Pos.X, Pos.Z);
                 // (torn sails, a sprung mast or parted rigging drive her less: SailDrive)
                 sailTarget = (float)Sailing.TargetSpeed(w.X, w.Z, Pos.Yaw, SailsDrawing, maxSpeed, SailingNow);
-                inIrons = SailFraction > 0.05f && Sailing.WindAngle(w.X, w.Z, Pos.Yaw, out _) < SailingNow.NoGo;
+                tacking = Sailing.HeadSailsBacked(w.X, w.Z, Pos.Yaw, SailFraction, Speed, SailingNow);
                 // the wind on her hull and rig (0.3.10): she drifts downwind under bare poles, makes leeway beam-on
                 // (not on the bottom or at anchor: then she lies to it)
                 if (!Anchored && !OnBottom && !Crawl && Def.RowSpeed <= 0)
@@ -2112,7 +2129,7 @@ namespace Hansa
             if (Crawl) Speed = Hansa.Crawl.StepSpeed(Speed, target, Math.Max(cfg.CrawlSpeed, cfg.CrawlAsternSpeed), cfg.CrawlRampSeconds, decel, dt);
             else Speed += GameMath.Clamp(target - Speed, -decel * dt, Def.Acceleration * dt);
 
-            float steer = (float)Sailing.Steer(Speed, maxSpeed, inIrons, SailingNow);
+            float steer = (float)Sailing.Steer(Speed, maxSpeed, tacking, SailingNow);
             // pulling one side harder turns a boat even with no way on
             if (c == null && rowers > 0 && rowTurn != 0) steer = Math.Max(steer, 0.7f);
             // (a damaged rudder answers less, water in her makes her less handy)
@@ -2239,13 +2256,14 @@ namespace Hansa
             // her lean in the wind, following it as slowly as clients draw it
             {
                 var hw = WindHere(Pos.X, Pos.Z);
-                double heel = ShipMotion.Heel(hw.X, hw.Z, Pos.Yaw, Speed, SailsDrawing, Def.Motion, SailingNow);
+                double heel = ShipMotion.Heel(hw.X, hw.Z, Pos.Yaw, Speed, SailsPressing, Def.Motion, SailingNow);
                 ServerHeel += (heel - ServerHeel) * (1 - Math.Exp(-dt / Math.Max(0.1, Def.Motion.HeelResponse)));
             }
             ClearPlantsInHull(dt);
             // leaks, pumps, wear, foundering (ShipFlooding); water in her floats her deeper (Sinkage)
             if (!LaidUp) FloodTick(dt);
             else { PumpedRate = 0; WaterRate = 0; }
+            FloatLighter(dt);
             // her guns laid where their gun captains look (ShipGuns)
             GunsTick(dt);
             // her firehearth's fire: vanilla's firepit burn tick (ShipHearth); her oven's (ShipOven)
@@ -2376,13 +2394,16 @@ namespace Hansa
             blockedByShip = false;
             // (at the level she floats at now: water in her puts her deeper)
             double floatY = FloatY;
-            var pose = CheckPose(World, Def, nx, floatY, nz, newYaw, Pos.Dimension, hitsAhead, contactsAhead, Mod?.Config?.BreakIce == true ? iceAhead : null);
+            var pose = openWater.Still(World.BlockAccessor, Def, nx, floatY, nz, newYaw, Pos.Dimension) ? PoseState.Clear :
+                CheckPose(World, Def, nx, floatY, nz, newYaw, Pos.Dimension, hitsAhead, contactsAhead, Mod?.Config?.BreakIce == true ? iceAhead : null);
+            if (pose != PoseState.Clear) openWater.Forget();
             if (pose != PoseState.Blocked)
             {
                 // ships and boats don't pass through each other (unless they're already tangled: then they may part)
                 if (HitsShip(nx, nz, newYaw, out shipContact, out shipContactAt) && !HitsShip(Pos.X, Pos.Z, Pos.Yaw))
                 {
                     blockedByShip = true;
+                    openWater.Forget();
                     return PoseState.Blocked;
                 }
                 return pose;
@@ -2691,12 +2712,14 @@ namespace Hansa
             // on the bottom the waves don't reach her; going down they let go of her
             var mo = Stage == SinkStage.Sunk ? default : RideNow(RenderPos.X, RenderPos.Z, RenderYaw, dt);
             if (Stage == SinkStage.Sinking) mo = mo.Scaled(Math.Max(0, 1 - sinkShown / 6));
+            double onWays = 0;
+            if (Launching != null) RideWays(ref mo, out onWays);
             fullHeave = mo.Heave;
             double heel = 0;
             if (Def != null)
             {
                 var w = WindHere(RenderPos.X, RenderPos.Z);
-                heel = ShipMotion.Heel(w.X, w.Z, RenderYaw, Speed, SailsDrawing, Def.Motion, SailingNow);
+                heel = ShipMotion.Heel(w.X, w.Z, RenderYaw, Speed, SailsPressing, Def.Motion, SailingNow);
                 // Rig trim comes from the server snapshot. Drawing and placement use that same pose.
             }
             // her lean follows the wind in her sails slowly (a heavy hull, sails steadying her, the crew easing the sheets
@@ -2705,11 +2728,11 @@ namespace Hansa
             double k = Mod.Client?.SeaMotion ?? 1;
             Heave = mo.Heave * k;
             // (her trim and list from the water in her, with the lean in the wind)
-            Pitch = mo.Pitch * k + trimShown * k;
+            Pitch = mo.Pitch * k + trimShown * k + onWays;
             Heel = heelNow * k;
             Roll = mo.Roll * k + Heel + listShown * k;
             // as she really lies, whatever this player's SeaMotion (her guns are laid in it, as on the server)
-            TruePitch = mo.Pitch + trimShown;
+            TruePitch = mo.Pitch + trimShown + onWays;
             TrueRoll = mo.Roll + heelNow + listShown;
         }
 

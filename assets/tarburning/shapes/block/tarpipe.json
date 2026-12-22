@@ -1,0 +1,406 @@
+{
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textures": {"barkv": "game:block/wood/bark/pine", "barkh": "game:block/wood/bark/pine-h", "end": "game:block/wood/treetrunk/pine", "inside": "game:block/wood/debarked/pine", "tar": "game:block/black"},
+	"elements": [
+		{
+			"name": "bark-north-h", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [0, 0, 0], "to": [16, 16, 5],
+					"faces": {
+						"north": {"texture": "#barkh", "uv": [0, 0, 16, 16]},
+						"south": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "bark-north-v", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [0, 0, 0], "to": [16, 16, 5],
+					"faces": {
+						"north": {"texture": "#barkv", "uv": [0, 0, 16, 16]},
+						"south": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "hole-north", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "ring0", "from": [0, 0, 0], "to": [16, 5, 5],
+					"faces": {
+						"north": {"texture": "#end", "uv": [0, 11, 16, 16]},
+						"up": {"texture": "#inside", "uv": [0, 0, 16, 5]}
+					}
+				},
+				{
+					"name": "ring1", "from": [0, 11, 0], "to": [16, 16, 5],
+					"faces": {
+						"north": {"texture": "#end", "uv": [0, 0, 16, 5]},
+						"down": {"texture": "#inside", "uv": [0, 11, 16, 16]}
+					}
+				},
+				{
+					"name": "ring2", "from": [0, 5, 0], "to": [5, 11, 5],
+					"faces": {
+						"north": {"texture": "#end", "uv": [11, 5, 16, 11]},
+						"east": {"texture": "#inside", "uv": [11, 5, 16, 11]}
+					}
+				},
+				{
+					"name": "ring3", "from": [11, 5, 0], "to": [16, 11, 5],
+					"faces": {
+						"north": {"texture": "#end", "uv": [0, 5, 5, 11]},
+						"west": {"texture": "#inside", "uv": [0, 5, 5, 11]}
+					}
+				},
+				{
+					"name": "tar", "from": [5, 5, 0], "to": [11, 6, 5],
+					"faces": {
+						"north": {"texture": "#tar", "uv": [5, 10, 11, 11]},
+						"up": {"texture": "#tar", "uv": [5, 0, 11, 5]}
+					}
+				}
+			]
+		},
+		{
+			"name": "bark-east-h", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [11, 0, 0], "to": [16, 16, 16],
+					"faces": {
+						"east": {"texture": "#barkh", "uv": [0, 0, 16, 16]},
+						"west": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "bark-east-v", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [11, 0, 0], "to": [16, 16, 16],
+					"faces": {
+						"east": {"texture": "#barkv", "uv": [0, 0, 16, 16]},
+						"west": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "hole-east", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "ring0", "from": [11, 0, 0], "to": [16, 16, 5],
+					"faces": {
+						"east": {"texture": "#end", "uv": [11, 0, 16, 16]},
+						"south": {"texture": "#inside", "uv": [11, 0, 16, 16]}
+					}
+				},
+				{
+					"name": "ring1", "from": [11, 0, 11], "to": [16, 16, 16],
+					"faces": {
+						"east": {"texture": "#end", "uv": [0, 0, 5, 16]},
+						"north": {"texture": "#inside", "uv": [0, 0, 5, 16]}
+					}
+				},
+				{
+					"name": "ring2", "from": [11, 0, 5], "to": [16, 5, 11],
+					"faces": {
+						"east": {"texture": "#end", "uv": [5, 11, 11, 16]},
+						"up": {"texture": "#inside", "uv": [11, 5, 16, 11]}
+					}
+				},
+				{
+					"name": "ring3", "from": [11, 11, 5], "to": [16, 16, 11],
+					"faces": {
+						"east": {"texture": "#end", "uv": [5, 0, 11, 5]},
+						"down": {"texture": "#inside", "uv": [11, 5, 16, 11]}
+					}
+				},
+				{
+					"name": "tar", "from": [11, 5, 5], "to": [16, 6, 11],
+					"faces": {
+						"east": {"texture": "#tar", "uv": [5, 10, 11, 11]},
+						"up": {"texture": "#tar", "uv": [11, 5, 16, 11]}
+					}
+				}
+			]
+		},
+		{
+			"name": "bark-south-h", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [0, 0, 11], "to": [16, 16, 16],
+					"faces": {
+						"south": {"texture": "#barkh", "uv": [0, 0, 16, 16]},
+						"north": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "bark-south-v", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [0, 0, 11], "to": [16, 16, 16],
+					"faces": {
+						"south": {"texture": "#barkv", "uv": [0, 0, 16, 16]},
+						"north": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "hole-south", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "ring0", "from": [0, 0, 11], "to": [16, 5, 16],
+					"faces": {
+						"south": {"texture": "#end", "uv": [0, 11, 16, 16]},
+						"up": {"texture": "#inside", "uv": [0, 11, 16, 16]}
+					}
+				},
+				{
+					"name": "ring1", "from": [0, 11, 11], "to": [16, 16, 16],
+					"faces": {
+						"south": {"texture": "#end", "uv": [0, 0, 16, 5]},
+						"down": {"texture": "#inside", "uv": [0, 0, 16, 5]}
+					}
+				},
+				{
+					"name": "ring2", "from": [0, 5, 11], "to": [5, 11, 16],
+					"faces": {
+						"south": {"texture": "#end", "uv": [0, 5, 5, 11]},
+						"east": {"texture": "#inside", "uv": [0, 5, 5, 11]}
+					}
+				},
+				{
+					"name": "ring3", "from": [11, 5, 11], "to": [16, 11, 16],
+					"faces": {
+						"south": {"texture": "#end", "uv": [11, 5, 16, 11]},
+						"west": {"texture": "#inside", "uv": [11, 5, 16, 11]}
+					}
+				},
+				{
+					"name": "tar", "from": [5, 5, 11], "to": [11, 6, 16],
+					"faces": {
+						"south": {"texture": "#tar", "uv": [5, 10, 11, 11]},
+						"up": {"texture": "#tar", "uv": [5, 11, 11, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "bark-west-h", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [0, 0, 0], "to": [5, 16, 16],
+					"faces": {
+						"west": {"texture": "#barkh", "uv": [0, 0, 16, 16]},
+						"east": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "bark-west-v", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [0, 0, 0], "to": [5, 16, 16],
+					"faces": {
+						"west": {"texture": "#barkv", "uv": [0, 0, 16, 16]},
+						"east": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "hole-west", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "ring0", "from": [0, 0, 0], "to": [5, 16, 5],
+					"faces": {
+						"west": {"texture": "#end", "uv": [0, 0, 5, 16]},
+						"south": {"texture": "#inside", "uv": [0, 0, 5, 16]}
+					}
+				},
+				{
+					"name": "ring1", "from": [0, 0, 11], "to": [5, 16, 16],
+					"faces": {
+						"west": {"texture": "#end", "uv": [11, 0, 16, 16]},
+						"north": {"texture": "#inside", "uv": [11, 0, 16, 16]}
+					}
+				},
+				{
+					"name": "ring2", "from": [0, 0, 5], "to": [5, 5, 11],
+					"faces": {
+						"west": {"texture": "#end", "uv": [5, 11, 11, 16]},
+						"up": {"texture": "#inside", "uv": [0, 5, 5, 11]}
+					}
+				},
+				{
+					"name": "ring3", "from": [0, 11, 5], "to": [5, 16, 11],
+					"faces": {
+						"west": {"texture": "#end", "uv": [5, 0, 11, 5]},
+						"down": {"texture": "#inside", "uv": [0, 5, 5, 11]}
+					}
+				},
+				{
+					"name": "tar", "from": [0, 5, 5], "to": [5, 6, 11],
+					"faces": {
+						"west": {"texture": "#tar", "uv": [5, 10, 11, 11]},
+						"up": {"texture": "#tar", "uv": [0, 5, 5, 11]}
+					}
+				}
+			]
+		},
+		{
+			"name": "bark-up-h", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [0, 11, 0], "to": [16, 16, 16],
+					"faces": {
+						"up": {"texture": "#barkh", "uv": [0, 0, 16, 16]},
+						"down": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "bark-up-v", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [0, 11, 0], "to": [16, 16, 16],
+					"faces": {
+						"up": {"texture": "#barkv", "uv": [0, 0, 16, 16]},
+						"down": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "hole-up", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "ring0", "from": [0, 11, 0], "to": [16, 16, 5],
+					"faces": {
+						"up": {"texture": "#end", "uv": [0, 0, 16, 5]},
+						"south": {"texture": "#inside", "uv": [0, 0, 16, 5]}
+					}
+				},
+				{
+					"name": "ring1", "from": [0, 11, 11], "to": [16, 16, 16],
+					"faces": {
+						"up": {"texture": "#end", "uv": [0, 11, 16, 16]},
+						"north": {"texture": "#inside", "uv": [0, 0, 16, 5]}
+					}
+				},
+				{
+					"name": "ring2", "from": [0, 11, 5], "to": [5, 16, 11],
+					"faces": {
+						"up": {"texture": "#end", "uv": [0, 5, 5, 11]},
+						"east": {"texture": "#inside", "uv": [5, 0, 11, 5]}
+					}
+				},
+				{
+					"name": "ring3", "from": [11, 11, 5], "to": [16, 16, 11],
+					"faces": {
+						"up": {"texture": "#end", "uv": [11, 5, 16, 11]},
+						"west": {"texture": "#inside", "uv": [5, 0, 11, 5]}
+					}
+				}
+			]
+		},
+		{
+			"name": "bark-down-h", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [0, 0, 0], "to": [16, 5, 16],
+					"faces": {
+						"down": {"texture": "#barkh", "uv": [0, 0, 16, 16]},
+						"up": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "bark-down-v", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "side", "from": [0, 0, 0], "to": [16, 5, 16],
+					"faces": {
+						"down": {"texture": "#barkv", "uv": [0, 0, 16, 16]},
+						"up": {"texture": "#inside", "uv": [0, 0, 16, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "hole-down", "from": [0, 0, 0], "to": [0, 0, 0],
+			"faces": {},
+			"children": [
+				{
+					"name": "ring0", "from": [0, 0, 0], "to": [16, 5, 5],
+					"faces": {
+						"down": {"texture": "#end", "uv": [0, 11, 16, 16]},
+						"south": {"texture": "#inside", "uv": [0, 11, 16, 16]}
+					}
+				},
+				{
+					"name": "ring1", "from": [0, 0, 11], "to": [16, 5, 16],
+					"faces": {
+						"down": {"texture": "#end", "uv": [0, 0, 16, 5]},
+						"north": {"texture": "#inside", "uv": [0, 11, 16, 16]}
+					}
+				},
+				{
+					"name": "ring2", "from": [0, 0, 5], "to": [5, 5, 11],
+					"faces": {
+						"down": {"texture": "#end", "uv": [0, 5, 5, 11]},
+						"east": {"texture": "#inside", "uv": [5, 11, 11, 16]}
+					}
+				},
+				{
+					"name": "ring3", "from": [11, 0, 5], "to": [16, 5, 11],
+					"faces": {
+						"down": {"texture": "#end", "uv": [11, 5, 16, 11]},
+						"west": {"texture": "#inside", "uv": [5, 11, 11, 16]}
+					}
+				}
+			]
+		},
+		{
+			"name": "tar", "from": [5, 5, 5], "to": [11, 6, 11],
+			"faces": {
+				"north": {"texture": "#tar", "uv": [5, 10, 11, 11]},
+				"east": {"texture": "#tar", "uv": [5, 10, 11, 11]},
+				"south": {"texture": "#tar", "uv": [5, 10, 11, 11]},
+				"west": {"texture": "#tar", "uv": [5, 10, 11, 11]},
+				"up": {"texture": "#tar", "uv": [5, 5, 11, 11]},
+				"down": {"texture": "#tar", "uv": [5, 5, 11, 11]}
+			}
+		}
+	]
+}

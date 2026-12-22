@@ -118,12 +118,12 @@ namespace Hansa
                     return Lang.Get("ships:hint-oven", name, state);
                 }
                 case "anchor":
-                    return Lang.Get("ships:hint-anchor", name, Lang.Get(ship.Anchored ? "ships:anchor-down" : "ships:anchor-up"));
+                    return Lang.Get("ships:hint-anchor", name, Lang.Get(ship.OnHawser ? "ships:hawser-on" : ship.Anchored ? "ships:anchor-down" : "ships:anchor-up"));
                 case "pinrail":
                 {
                     // (0.3.13, note 131) a second place to work her sails: what she has set, and the clicks
                     if (!ship.MastUp) return Lang.Get("ships:hint-pinrail-mast-down", name);
-                    string set = Lang.Get("ships:sails-" + (ship.Crawl ? "sweeps" : ship.SailSet switch { <= 0 => "furled", 1 => "half", _ => "full" }));
+                    string set = Lang.Get(ship.Crawl ? "ships:sails-sweeps" : ship.Steps.Name(ship.SailSet));
                     return Lang.Get("ships:hint-pinrail", name, set);
                 }
                 case "oars":
@@ -140,7 +140,7 @@ namespace Hansa
                     return Lang.Get("ships:hitch-rope");
                 case "gun":
                     // a gun: stand to it (unless someone is at it); ready or not, how it's laid
-                    return Lang.Get(ship.GunSeatOf(f)?.Passenger != null ? "ships:hint-gun-taken" : "ships:hint-gun", name,
+                    return Lang.Get(ship.GunSeatOf(f)?.Passenger != null ? "ships:hint-gun-taken" : f.Swivel ? "ships:hint-swivel" : "ships:hint-gun", name,
                         ship.GunText(f) + " · " + GunLaying.Text(ship.GunLayNow(f), f)) +
                         // (0.3.21, step C) a gun place's gun can be taken up in building mode
                         (ship.GunPlaceOf(f) != null && (ship.Api as Vintagestory.API.Client.ICoreClientAPI)?.World.Player?.Entity is EntityPlayer hep && VanillaPieceBlock.BuildingMode(hep)
@@ -168,6 +168,7 @@ namespace Hansa
             string code = f.Code;
             int dash = code.LastIndexOf('-');
             string key = dash > 0 && int.TryParse(code.Substring(dash + 1), out _) ? code.Substring(0, dash) : code;
+            if (f.Type == "gun" && Lang.HasTranslation($"ships:fixture-{f.Material}-{key}", false, false)) return Lang.Get($"ships:fixture-{f.Material}-{key}");
             if (Lang.HasTranslation("ships:fixture-" + key, false, false)) return Lang.Get("ships:fixture-" + key);
             // no name of its own (a door, an empty place for a lantern): what kind of thing it is
             return Lang.Get("ships:fixturekind-" + (f.Type == "attach" ? "attach-" + f.Kind : f.Type));
@@ -182,13 +183,13 @@ namespace Hansa
         static string HelmText(EntityShip ship, bool panel)
         {
             // ((0.3.25) under the sweeps: "Sails: furled, under the sweeps: pulling ahead / backing astern / holding her")
-            string sails = Lang.Get("ships:sails-" + (ship.Crawl ? "sweeps" : ship.SailSet switch { <= 0 => "furled", 1 => "half", _ => "full" }));
+            string sails = Lang.Get(ship.Crawl ? "ships:sails-sweeps" : ship.Steps.Name(ship.SailSet));
             if (ship.Crawl) sails += " " + Lang.Get("ships:sweeps-" + (ship.CrawlDrive > 0 ? "ahead" : ship.CrawlDrive < 0 ? "astern" : "holding"));
             double heading = HansaMod.HeadingDeg(ship.Pos.Yaw);
             string[] names = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
             string compass = names[(int)Math.Round(heading / 45) % 8];
             string rudder = ship.Rudder < -0.15f ? "◄ " : ship.Rudder > 0.15f ? " ►" : "";
-            string anchor = ship.Anchored ? " · " + Lang.Get("ships:anchor-down") : "";
+            string anchor = ship.Anchored ? " · " + Lang.Get(ship.OnHawser ? "ships:hawser-on" : "ships:anchor-down") : "";
             string aground = ship.Aground ? " · " + Lang.Get("ships:aground-short") : ship.Waiting ? " · " + Lang.Get("ships:waiting-short")
                 : "";
             // (why her set sails give her little way: taken aback, in irons, her rig hurt, the water in her)
@@ -234,7 +235,7 @@ namespace Hansa
         /// <summary>At a boat's tiller: her sail (or her mast lowered), heading; her way and the wind when the wind panel isn't up.</summary>
         static string BoatHelmText(EntityShip ship, bool panel)
         {
-            string sail = ship.MastUp ? Lang.Get("ships:sails-" + ship.SailSet switch { <= 0 => "furled", 1 => "half", _ => "full" }) : Lang.Get("ships:sail-mast-down");
+            string sail = ship.MastUp ? Lang.Get(ship.Steps.Name(ship.SailSet)) : Lang.Get("ships:sail-mast-down");
             double heading = HansaMod.HeadingDeg(ship.Pos.Yaw);
             string[] names = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
             string compass = names[(int)Math.Round(heading / 45) % 8];

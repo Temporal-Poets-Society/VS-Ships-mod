@@ -82,7 +82,8 @@ namespace Hansa
         /// </summary>
         void CharterOnce()
         {
-            var deed = sapi.World.Items.OfType<ItemShipDeed>().FirstOrDefault(i => !i.IsBoat);
+            var deed = sapi.World.Items.OfType<ItemShipDeed>().FirstOrDefault(i => !i.IsBoat && !i.CreativeOnly);
+            var built = sapi.World.Items.OfType<ItemShipDeed>().FirstOrDefault(i => i.CreativeOnly);
             var et = sapi.World.GetEntityType(new AssetLocation("game", "chicken-rooster")) ?? sapi.World.EntityTypes.FirstOrDefault(t => t.Class == "EntityAgent");
             EntityAgent agent = null;
             try { agent = et == null ? null : sapi.World.ClassRegistry.CreateEntity(et) as EntityAgent; } catch (Exception) { }
@@ -91,6 +92,12 @@ namespace Hansa
             ItemShipDeed.LaunchForTest = (e, s) => { launches++; return null; };
             try
             {
+                if (built != null)
+                {
+                    var handling = EnumHandHandling.NotHandled;
+                    built.OnHeldUseStart(new DummySlot(new ItemStack(built)), agent, null, null, EnumHandInteract.HeldItemInteract, true, ref handling);
+                    Check(handling == EnumHandHandling.NotHandled && launches == 0, $"{built.Code}: out of creative her charter launches nothing, she is built on a slip (SH-0052)");
+                }
                 var slot = new DummySlot(new ItemStack(deed));
                 int Use(long beganAgo, bool first)
                 {

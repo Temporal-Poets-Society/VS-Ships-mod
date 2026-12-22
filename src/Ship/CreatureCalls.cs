@@ -29,18 +29,19 @@ namespace Hansa
             if(ShipUnder(target(__instance))!=null) stuck(__instance)=true;
         }
 
-        /// <summary>Prefix of AiTaskStayCloseToEntity.findDecentTeleportPos: with its owner aboard, a place on her deck beside them.</summary>
-        public static bool TeleportPos(AiTaskStayCloseToEntity __instance,ref Vec3d __result)
+        /// <summary>Prefix of AiTaskStayCloseToEntity.FindDecentTeleportPos: with its owner aboard, a place on her deck beside them.</summary>
+        public static bool TeleportPos(AiTaskStayCloseToEntity __instance,Entity targetEntity,ref FastVec3d pos,ref bool __result)
         {
-            var owner=target(__instance);var ship=ShipUnder(owner);
+            var owner=targetEntity;var ship=ShipUnder(owner);
             if(ship==null) return true;
             var e=agent(__instance);
             var at=e==null?null:Beside(ship,e,owner);
-            __result=null;
+            __result=false;
             if(at==null) return false;
             ship.LocalToWorld(at.X,at.Y,at.Z,out double x,out double y,out double z);
             DeckCreatures.Expect(e,ship,at);
-            __result=new Vec3d(x,y,z);
+            pos=new FastVec3d(x,y,z);
+            __result=true;
             return false;
         }
 

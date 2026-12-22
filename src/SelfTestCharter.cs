@@ -36,7 +36,7 @@ namespace Hansa
             // (SH-0045) a grid slot holds one stack, so no ingredient may ask for more than its item stacks to
             var tooMany=new List<string>();
             int slots=0;
-            foreach(var r in sapi.World.GridRecipes.Where(r=>r.Output?.Code?.Domain=="ships"))
+            foreach(var r in sapi.World.GridRecipes.Where(r=>r.Output?.Code?.Domain is "ships" or "tarburning"))
                 foreach(var ing in r.ResolvedIngredients.Where(i=>i?.Code!=null))
                 {
                     slots++;
@@ -53,7 +53,7 @@ namespace Hansa
             var shaped=sapi.World.GridRecipes.Where(r=>r.Enabled && !r.Shapeless && r.ResolvedIngredients!=null).ToList();
             var clashes=new SortedSet<string>();
             int layouts=0;
-            foreach(var r in shaped.Where(r=>r.Output?.Code?.Domain=="ships" || r.Name?.Domain=="ships"))
+            foreach(var r in shaped.Where(r=>r.Output?.Code?.Domain is "ships" or "tarburning" || r.Name?.Domain=="ships"))
             {
                 var takes=r.ResolvedIngredients.Select(i=>i==null ? null : sapi.World.Collectibles.Where(c=>c?.Code!=null && !c.IsMissing)
                     .Select(c=>new ItemStack(c,c.MaxStackSize)).Where(s=>i.SatisfiesAsIngredient(s,true)).ToList()).ToList();
@@ -87,7 +87,7 @@ namespace Hansa
             Add("shipdeed-caravel",1);
             var want=new Dictionary<string,int> {
                 ["plank"]=3584,["supportbeam"]=256,["debarkedlog"]=50,["linen"]=244,["rope"]=176,
-                ["metalnailsandstrips"]=256,["ingot-iron"]=12,["resin"]=64,["flaxfibers"]=64
+                ["metalnailsandstrips"]=256,["ingot-iron"]=12,["tarredoakum"]=64
             };
             string got=string.Join(", ",raw.OrderBy(kv=>kv.Key).Select(kv=>kv.Key+" "+kv.Value));
             Check(raw.Count==want.Count && want.All(kv=>raw.GetValueOrDefault(kv.Key)==kv.Value),

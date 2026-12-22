@@ -417,15 +417,16 @@ namespace HansaTests
             var l = def.Mounts;
             var g = def.Grid;
             int n = (int)Math.Round(1 / g.V);
+            int i0 = l.Floors.Min(m => m.I) - 1, i1 = l.Floors.Max(m => m.I) + 1, k0 = l.Floors.Min(m => m.K) - 1, k1 = l.Floors.Max(m => m.K) + 1;
             foreach (var deck in def.Decks.Where(d => d.Code != "top"))
             {
-                Console.WriteLine($"  -- {deck.Code} (y {deck.Y}), x from -15");
+                Console.WriteLine($"  -- {deck.Code} (y {deck.Y}), x from {i0}");
                 int j0 = g.CellY(deck.Y + 1e-6);
-                for (int k = -4; k <= 3; k++)
+                for (int k = k0; k <= k1; k++)
                 {
                     var sb = new System.Text.StringBuilder($"  k {k,3} ");
                     var why = new List<string>();
-                    for (int i = -15; i <= 12; i++)
+                    for (int i = i0; i <= i1; i++)
                     {
                         double x0 = i, z0 = def.BlockGrid.Frac(2) + k;
                         if (l.FloorAt(deck.Code, i, k) != null) { sb.Append('#'); continue; }

@@ -18,16 +18,9 @@ namespace Hansa
         public float MaxPitch = 12, MaxRoll = 25;
         /// <summary>Heel (degrees) under full sail in a beam wind of strength 1 (a storm); it grows with the wind squared.</summary>
         public float HeelPerWind = 18;
-        /// <summary>
-        /// The most she heels (degrees, approached smoothly): past it the crew spills wind and shortens sail. 20 till
-        /// 0.3.5; the user found her rolling too much under sail, and 12 is about where a ship of hers would reef.
-        /// </summary>
+        /// <summary>The most she heels (degrees, approached smoothly): past it the crew spills wind and shortens sail.</summary>
         public float MaxHeel = 12;
-        /// <summary>
-        /// Seconds her lean takes to follow the wind in her sails (a time constant): a heavy hull with her sails steadying
-        /// her answers a gust slowly, and the crew eases the sheets in it. 0.67 till 0.3.5, when every gust (they come and
-        /// go over 7–15 s) rocked her by several degrees.
-        /// </summary>
+        /// <summary>Seconds her lean takes to follow the wind in her sails: long enough that the gusts (7–15 s) don't rock her.</summary>
         public float HeelResponse = 4;
         /// <summary>The waterplane as the waves feel it, as a fraction of the waterline footprint (a pointed hull has less).</summary>
         public float WaterplaneFraction = 0.9f;
@@ -46,8 +39,9 @@ namespace Hansa
     }
 
     /// <summary>
-    /// A ship riding the sea's waves (<see cref="WaveTrains"/>, from Sea or the open sea contracts), as a pure function of the waves at its place, the wave clock and its own position,
-    /// heading and speed, so the server and every client work out the same motion without sending it.
+    /// A ship riding the sea's waves (<see cref="WaveTrains"/>, from Sea or the open sea contracts), as a pure function of
+    /// the waves at its place, the wave clock and its own position, heading and speed, so the server and every client work
+    /// out the same motion without sending it.
     ///
     /// Each wave train is a sine running over the waterplane. For each one:
     ///  - the push up (heave) is the surface averaged over the waterplane, and the tip (pitch, roll) its best-fit
@@ -100,9 +94,8 @@ namespace Hansa
         /// <summary>
         /// The waves at a ship from her source, as <c>EntityShip.WaveMotion</c> rides them:
         /// sampled into <paramref name="waves"/> at (x, z), then <see cref="Waves"/> under the source's shelter there.
-        /// Two additions, each worked out only where it applies (off the coast, with trains, the answer is exactly
-        /// <see cref="Waves"/>'s):
-        ///  - (Sea 0.6.0) over coastal water, the beach's surf (<see cref="WaveTrains.Surf"/>) as a plane fitted over the
+        /// Two additions, each worked out only where it applies:
+        ///  - over coastal water, the beach's surf (<see cref="WaveTrains.Surf"/>) as a plane fitted over the
         ///    waterplane, in <paramref name="surf"/>: the caller eases it (<see cref="EaseSurf"/>) and adds it (<see cref="AddSurf"/>);
         ///  - a contract surface that gives no trains but a <c>pose</c> (section 9 of the open sea contracts): she lies as
         ///    the pose says (<see cref="FromPose"/>).
@@ -114,9 +107,8 @@ namespace Hansa
             Ride(source, waves, x, z, yaw, speed, halfLength, halfBeam, centreX, m, steady, out surf, out _, true);
 
         /// <summary>
-        /// The same; (SH-0034) the surf plane fitted only when <paramref name="fitSurf"/> (it's 18 of the source's inverse
-        /// surface solves, 0.12-0.23 ms: the ship asks for it at a fixed rate and eases between). <paramref name="surfHere"/>:
-        /// whether there's surf under her at all.
+        /// The same, the surf plane fitted only when <paramref name="fitSurf"/> (it costs 0.1-0.2 ms: the ship asks for it
+        /// at a fixed rate and eases between). <paramref name="surfHere"/>: whether there's surf under her at all.
         /// </summary>
         public static ShipAttitude Ride(IWaveTrainSource source, WaveTrains waves, double x, double z, double yaw, double speed,
             double halfLength, double halfBeam, double centreX, MotionDef m, double steady, out ShipAttitude surf, out bool surfHere, bool fitSurf)
@@ -163,7 +155,7 @@ namespace Hansa
         static readonly double[] SurfAt = { -Math.Sqrt(0.6), 0, Math.Sqrt(0.6) }, SurfWeight = { 5 / 9.0, 8 / 9.0, 5 / 9.0 };
 
         /// <summary>
-        /// (Sea 0.6.0) The beach's surf under her: the plane best fitted to <paramref name="excess"/> (the drawn surface less
+        /// The beach's surf under her: the plane best fitted to <paramref name="excess"/> (the drawn surface less
         /// the open sea's waves, <see cref="WaveTrains.Surf"/>) at 3 × 3 points over the waterplane, as heave (its mean),
         /// pitch (its slope toward the bow) and roll (its slope toward starboard, which lifts starboard). The water's own
         /// shape, without the hull's inertia (<see cref="EaseSurf"/> smooths it); soft-capped like the waves. Default when

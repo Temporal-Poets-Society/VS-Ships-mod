@@ -1,0 +1,10 @@
+// a litre of tar for every four of the fibres put in, written for one so that any number will do; tar over is left in the barrel
+{
+	code: "tarredoakum",
+	sealHours: 6,
+	ingredients: [
+		{ type: "item", code: "game:tarportion", litres: 0.25, consumeLitres: 0.25 },
+		{ type: "item", code: "game:flaxfibers", quantity: 1 }
+	],
+	output: { type: "item", code: "ships:tarredoakum", stackSize: 1 }
+}

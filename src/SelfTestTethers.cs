@@ -48,6 +48,8 @@ namespace Hansa
                 // RegisterCloth restores references through GetEntityById. Publish the stand-in only for
                 // this synchronous check; it never enters a game tick, spawn pipeline or player save.
                 if(!sapi.World.LoadedEntities.TryAdd(ep.EntityId,ep)) throw new Exception("tether stand-in entity id is already in use");
+                // (1.23: its ownership check asks the server for the player by uid)
+                ((ServerMain)sapi.World).PlayersByUid[player.PlayerUID]=player;
                 var inventory=player.InventoryManager;
                 var hotbar=new TetherTestHotbar(player.PlayerUID,sapi);
                 ((HearthTestInventories)inventory).Inventories[hotbar.InventoryID]=hotbar;hotbar.Open(player);
@@ -69,11 +71,10 @@ namespace Hansa
                 // Drive the native physics as the normal creature tick does (no client activates AI here).
                 elk.State=EnumEntityState.Active;
                 var physics=elk.GetBehavior<EntityBehaviorControlledPhysics>();
-                DeckCreatures.TestTrace[elk.EntityId]="no controlled-physics tick";
                 for(int i=0;i<60;i++) physics?.OnPhysicsTick(.02f);
                 var elkLocal=ship.WorldToLocal(elk.Pos.X,elk.Pos.Y,elk.Pos.Z);
                 Check(physics!=null && DeckCreatures.IsAboard(elk,ship) && elk.OnGround,
-                    $"155 rope flow: native elk physics boards the deck before leading (local {elkLocal}, post {string.Join(",",at)}, floor {mount.Y}, ground {elk.OnGround}; {DeckCreatures.TestTrace[elk.EntityId]})");
+                    $"155 rope flow: native elk physics boards the deck before leading (local {elkLocal}, post {string.Join(",",at)}, floor {mount.Y}, ground {elk.OnGround})");
                 seat.SetLocal(elkLocal.X-.1,elkLocal.Y,elkLocal.Z,DeckSeat.FlagOnGround);Stand();
                 slot.Itemstack=new ItemStack(sapi.World.GetItem(new AssetLocation("game:rope")));
                 var item=(ItemRope)slot.Itemstack.Collectible;
@@ -155,7 +156,7 @@ namespace Hansa
                 if(lead!=null) {elk?.GetBehavior<EntityBehaviorRopeTieable>()?.Detach(lead);cloth.UnregisterCloth(lead.ClothId);}
                 if(post!=null && ship.Pieces.Get(post.Id)!=null) ship.RemovePiece(post,null);
                 if(ep!=null && sapi.World.GetEntityById(ep.EntityId)==ep) sapi.World.LoadedEntities.TryRemove(ep.EntityId,out _);
-                if(elk!=null) DeckCreatures.TestTrace.TryRemove(elk.EntityId,out _);
+                if(ep?.PlayerUID!=null) ((ServerMain)sapi.World).PlayersByUid.Remove(ep.PlayerUID);
                 elk?.Die(EnumDespawnReason.Removed);ship.Pos.SetFrom(original);
             }
         }

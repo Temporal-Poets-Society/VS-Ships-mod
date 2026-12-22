@@ -1,0 +1,160 @@
+{
+ "schema": "rig-0",
+ "about": "the masts, bowsprit and yards (rig.py, spars.py). Heights are above the waterline and lengths whole, both in beams (outside, outline.json); every value's source is in SOURCES.md. 'cell': the whole cell on the centreline a mast stands in (its middle at deck 'pivot'); 'ofMain': its diameter as a share of the main mast's; 'mastTaper': its head's share of its own; a mast has a 'topmast' or none; 'rake': degrees forward; 'step.level': the height of its heel on the grid.",
+ "lashing": 0.002,
+ "masthead": 0.02,
+ "tenon": 0.12,
+ "mastTaper": 0.72,
+ "masts": {
+  "main": {
+   "cell": 2,
+   "diameter": 0.0732,
+   "rake": 0,
+   "pivot": "main",
+   "head": 2.15,
+   "step": {
+    "on": "keelson",
+    "level": 1.45,
+    "frames": 4,
+    "beyond": 0.2
+   },
+   "topmast": {
+    "long": 1.5,
+    "ofHead": 0.8,
+    "taper": 0.6,
+    "caps": [
+     0.07,
+     1.15
+    ],
+    "cap": 0.28
+   }
+  },
+  "fore": {
+   "cell": 12,
+   "ofMain": 0.8,
+   "rake": 3.5,
+   "pivot": "main",
+   "head": 1.82,
+   "step": {
+    "on": "floors",
+    "level": 2.25,
+    "frames": 2,
+    "beyond": 0.2
+   }
+  },
+  "mizzen": {
+   "cell": -9,
+   "ofMain": 0.64,
+   "rake": -4,
+   "pivot": "quarterdeck",
+   "head": 1.77,
+   "step": {
+    "on": "quarterdeck",
+    "thick": 0.2,
+    "length": 0.58,
+    "beyond": 0.15
+   }
+  }
+ },
+ "tops": {
+  "main": {
+   "floor": 21,
+   "around": 1.0,
+   "sole": 0.875
+  },
+  "fore": {
+   "floor": 18,
+   "around": 0.875,
+   "sole": 0.792
+  },
+  "high": 1.25,
+  "board": 0.0625,
+  "boardWidth": 0.25,
+  "frame": [
+   0.125,
+   0.125
+  ],
+  "trestle": [
+   0.125,
+   0.25
+  ],
+  "cheek": 0.125,
+  "shoulder": 0.4,
+  "climb": 0.6,
+  "clear": 0.02,
+  "stave": [
+   0.125,
+   0.0625
+  ],
+  "hoop": 0.0625,
+  "rim": [
+   0.1875,
+   0.125
+  ],
+  "about": "tops.py. 'floor': its level on the grid; 'around', 'sole': the way round the rim and the floor, in beams; 'high': the rim's top over the floor; 'climb': the opening's length abaft the mast; 'stave': breadth, thickness; 'apart': from stave to stave at the rim, about. Sizes in whole chisel steps of 1/16 (the author, 19 December)",
+  "apart": 0.25
+ },
+ "bowsprit": {
+  "through": "forecastle",
+  "ofMain": 0.64,
+  "cell": 14,
+  "steeve": 45,
+  "tip": 1.42,
+  "taper": 0.6,
+  "clear": 0.005,
+  "rest": 0.512,
+  "bitts": {
+   "cell": 13,
+   "on": "main",
+   "post": 0.2,
+   "cross": 0.34,
+   "deep": 0.4
+  },
+  "gammoning": {
+   "ahead": 0.55,
+   "below": 0.6,
+   "turns": 6,
+   "rope": 0.045
+  }
+ },
+ "yards": {
+  "thick": 0.0233,
+  "arms": 0.67,
+  "sailShare": 0.92
+ },
+ "sails": {
+  "main": {
+   "on": "main mast",
+   "length": 2.25,
+   "height": 1.847,
+   "foot": 0.49
+  },
+  "main topsail": {
+   "on": "main topmast",
+   "length": 0.9,
+   "height": 2.76,
+   "foot": 2.22,
+   "footWidth": 1.344
+  },
+  "fore": {
+   "on": "fore mast",
+   "length": 1.2,
+   "height": 1.526,
+   "foot": 0.817
+  },
+  "spritsail": {
+   "on": "bowsprit",
+   "length": 0.8,
+   "height": 1.206,
+   "foot": 0.817
+  },
+  "mizzen": {
+   "on": "mizzen mast",
+   "cut": "lateen",
+   "length": 1.6,
+   "steeve": 59,
+   "over": "poop",
+   "clear": 2.0
+  }
+ }
+}

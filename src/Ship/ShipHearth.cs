@@ -78,7 +78,7 @@ namespace Hansa
         {
             hearthReady = true;
             // (0.3.18, note 165) the design's hearth, or one put aboard (ShipPieceFire)
-            SetHearth(Def.Fixtures.FirstOrDefault(f => f.Type == "hearth") ?? PlacedHearth);
+            SetHearth(DesignHearth ?? PlacedHearth);
         }
 
         /// <summary>Her hearth is set up (InitHearth ran): a hearth put aboard or taken up after that is set up or gone at once.</summary>

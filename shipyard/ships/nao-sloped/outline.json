@@ -1,0 +1,314 @@
+{
+ "schema": "outline-0",
+ "about": "The long nao with sloped tops (SH-0042, shipyard/TYPES.md). Red Bay 24M, the Basque nao of 1565, as Parks Canada drew her (2007, III, oversize p. 331 and 332): profile, deck plans and cross-sections B, C and D fitted by parameters, 8.8 m beam instead of 7.56, and 5 m of straight hull added at the main mast for play. Lengths in metres at scale 1, but what stands under `grid`, `steps` and `lean.grid` in blocks: the side's top, the stern's corners, floors and steps stand on whole blocks along her and half blocks up, each within about half a block of the drawing.",
+ "scale": 1.1518,
+ "keel": {
+  "length": 18.666435,
+  "depth": 0.4,
+  "sided": 0.34,
+  "masterFromMiddle": -0.217052,
+  "about": "the keel's depth and width: Red Bay 24M's keel with its carved garboards is 0.38-0.56 wide and 0.38-0.44 deep (Parks Canada 2007 III p. 31); 0.34 x 0.40 is the hull form's and the posts'; the keel under it is `backbone.keel.carved` in construction.json"
+ },
+ "section": {
+  "about": "fitted to Red Bay 24M's sections B, C and D at our beam; tumble is the most the side leans in, metres a metre of height",
+  "halfBeam": 3.82,
+  "beamHeight": 4.225,
+  "deckHeight": 5.9687,
+  "floorShare": 0.3192,
+  "tumble": 0.45
+ },
+ "stem": {
+  "about": "an arc from the keel's fore end to upperAngle (rake from the horizontal), then its rake rising evenly (headEase 1) to headAngle at the head",
+  "radius": 5.62,
+  "upperAngle": 85.0,
+  "headAngle": 89.5,
+  "headEase": 1.0,
+  "rakeMax": 88,
+  "rabbetBack": 0.16,
+  "hoodHalf": 0.14
+ },
+ "post": {
+  "angle": 68.587031,
+  "halfWidth": 0.15
+ },
+ "transom": {
+  "about": "a narrow V lower transom on the post's line up to the wing transom, a counter in one curve, hard edge, then one flat transom leaning aft, as on the first nao (the author, 16 December); lean.grid: foot, head and top on the grid",
+  "foot": 1.8,
+  "halfWidth": [
+   [
+    1.8,
+    0.1
+   ],
+   [
+    2.27,
+    0.4
+   ],
+   [
+    2.77,
+    0.87
+   ],
+   [
+    3.44,
+    1.44
+   ],
+   [
+    4.1,
+    1.84
+   ],
+   [
+    4.77,
+    2.03
+   ],
+   [
+    5.5,
+    2.0
+   ],
+   [
+    6.8,
+    1.83
+   ],
+   [
+    8.4,
+    1.5
+   ],
+   [
+    10.2,
+    1.13
+   ]
+  ],
+  "lean": {
+   "grid": [
+    [
+     -13,
+     6.5
+    ],
+    [
+     -14,
+     8
+    ],
+    [
+     -15,
+     11.5
+    ]
+   ],
+   "power": 3.0,
+   "planks": 8
+  },
+  "fade": {
+   "over": 3.0,
+   "sigma": 0.8
+  }
+ },
+ "fullness": {
+  "about": "each waterline one quartic curve from the master section to the stem and to the post or transom, with no jump in curvature (form.MidbodyEnds.curve): [a, b, d, c] at the keel's top and at height 'at' and above",
+  "bow": {
+   "keel": [
+    0.0,
+    0.0,
+    0.0,
+    0.2789
+   ],
+   "at": 5.0331,
+   "above": [
+    0.0,
+    0.5976,
+    0.3709,
+    0.8794
+   ]
+  },
+  "run": {
+   "keel": [
+    0.1178,
+    0.1178,
+    0.4921,
+    -0.3
+   ],
+   "at": 2.4762,
+   "above": [
+    0.0,
+    0.0,
+    0.0849,
+    0.7249
+   ]
+  },
+  "tumble": {
+   "from": 3.0,
+   "to": 12.0,
+   "share": 0.25
+  },
+  "middle": {
+   "about": "how far forward of the master section (x 0) she keeps her full section, [height above the keel's underside, x]: at and above the turn of the bilge to the forecastle's break (the author, 14 December: a flat belly from the master to frame 21.25, then one frame further, 7.75 on the grid), less at the keel, where the forefoot begins",
+   "fore": [
+    [
+     0.4,
+     4.3409
+    ],
+    [
+     3.6,
+     4.3413
+    ]
+   ]
+  }
+ },
+ "grid": {
+  "underside": 0.125,
+  "snap": 0.5,
+  "waterlineAbove": 3.6898,
+  "deckStep": 2.5,
+  "rise": {
+   "step": 0.5,
+   "aft": [],
+   "fore": []
+  },
+  "top": [
+   [
+    -15,
+    11.5
+   ],
+   [
+    -9,
+    10.5
+   ],
+   [
+    -8,
+    9.5
+   ],
+   [
+    -2,
+    9.5
+   ],
+   [
+    -1,
+    8.5
+   ],
+   [
+    10,
+    8.5
+   ],
+   [
+    11,
+    9.5
+   ],
+   [
+    12,
+    9.5
+   ],
+   [
+    16,
+    10.5
+   ],
+   [
+    17,
+    8
+   ]
+  ],
+  "strakes": {
+   "quarterdeck": [
+    -15,
+    11.5,
+    -2,
+    9.5
+   ],
+   "main": [
+    -1,
+    8.5,
+    10,
+    8.5
+   ],
+   "forecastle": [
+    11,
+    9.5,
+    16,
+    10.5
+   ]
+  }
+ },
+ "decks": {
+  "lower": {
+   "under": "main"
+  },
+  "main": {
+   "rail": 1.5,
+   "steps": {
+    "aft": [
+     -10,
+     -11
+    ]
+   }
+  },
+  "quarterdeck": {
+   "over": "main",
+   "to": 0.3656,
+   "rail": 2.0,
+   "steps": {
+    "aft": [
+     -9,
+     -9,
+     -12
+    ]
+   }
+  },
+  "forecastle": {
+   "over": "main",
+   "from": 0.7897,
+   "rail": 0.5,
+   "end": 16,
+   "steps": {
+    "fore": [
+     14
+    ]
+   }
+  }
+ },
+ "rails": {
+  "top": {
+   "about": "on the side's top line (grid.top) a covering board 'cap' thick; on the castles a rail 'height' over it that runs with it, on posts 'post' square one to a block",
+   "cap": 0.0625,
+   "height": 0.95,
+   "post": 0.1875,
+   "rail": [
+    0.25,
+    0.125
+   ],
+   "mid": 0.125
+  }
+ },
+ "sheer": {
+  "about": "'frameLine': the line the frames' heads are measured from; 'wale': the line the planking is laid from, the upper edge of the highest wale, on the main deck's floor and level through the waist. Lengths at scale 1, the wale's 'level' in cells off the castles' breaks",
+  "bow": {
+   "rise": 0
+  },
+  "frameLine": {
+   "level": [
+    -3.0,
+    7.0
+   ],
+   "aft": 1.35,
+   "fore": 1.35
+  },
+  "wale": {
+   "deck": "main",
+   "level": [
+    -1.0,
+    -0.5
+   ],
+   "aft": 1.35,
+   "fore": 1.35
+  }
+ },
+ "headKnee": {
+  "about": "the knee of the head under the beakhead's main timber, its top in that timber's slope",
+  "from": 5.2,
+  "reach": 1.6,
+  "power": 2.2,
+  "nose": 0.35,
+  "tip": 0.24,
+  "slope": 0.15
+ },
+ "hold": {
+  "floor": 0.9,
+  "inside": 0.4,
+  "least": 3.0,
+  "ends": 1.0
+ }
+}

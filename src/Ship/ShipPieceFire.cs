@@ -87,7 +87,7 @@ namespace Hansa
                 var hf = PlacedHearth ?? Def.Fixtures.FirstOrDefault(f => f.Type == "hearth");
                 PlacedOven.Chimney = hf?.Chimney != null && HearthFlued && Math.Abs(hf.Pos[0] - PlacedOven.Pos[0]) <= 1.6 && Math.Abs(hf.Pos[2] - PlacedOven.Pos[2]) <= 1.6 ? hf.Chimney : null;
             }
-            if (hearthReady) SetHearth(Def.Fixtures.FirstOrDefault(f => f.Type == "hearth") ?? PlacedHearth);
+            if (hearthReady) SetHearth(DesignHearth ?? PlacedHearth);
             if (ovenReady) SetOven(Def.Fixtures.FirstOrDefault(f => f.Type == "oven") ?? PlacedOven);
         }
 

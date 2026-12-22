@@ -39,6 +39,8 @@ namespace Hansa
         public Dictionary<string, int> Slots;
         /// <summary>(0.3.21, step C) Her gun places without their gun (the gun fixtures' codes): no gun of theirs in her wreck. Null: all there.</summary>
         public string[] GunsGone;
+        /// <summary>How many steps of her fitting out were done (<see cref="OutfitDef"/>): what the others bring isn't in her wreck. -1: all.</summary>
+        public int OutfitDone = -1;
         /// <summary>Her anchor lies on the seabed beside her bow, as iron.</summary>
         public bool Anchor = true;
         /// <summary>Picks every random choice (her entity id's); the same seed and input make the same wreck.</summary>
@@ -236,6 +238,11 @@ namespace Hansa
                 def = w.Def;
                 // ((0.3.20) her deck cells as they were)
                 g = DeckCells.Applied(def, w.Slots);
+                if (w.OutfitDone >= 0)
+                {
+                    g = g.Clone();
+                    def.Outfit.Empty(g, w.OutfitDone);
+                }
                 map = def.PartMap;
                 seed = w.Seed;
                 plan.Input = w;
@@ -246,6 +253,9 @@ namespace Hansa
                 ShipFrame.ToLocal(w.Yaw, w.Trim, w.List, 0, 1, 0, out ey[0], out ey[1], out ey[2]);
                 ShipFrame.ToLocal(w.Yaw, w.Trim, w.List, 0, 0, 1, out ez[0], out ez[1], out ez[2]);
             }
+
+            /// <summary>What this step of her fitting out brings (-1: the slip) she never had.</summary>
+            bool Never(Func<OutfitDef, int> step) => w.OutfitDone >= 0 && step(def.Outfit) >= w.OutfitDone;
 
             void ToWorld(double lx, double ly, double lz, out double x, out double y, out double z)
             {
@@ -264,7 +274,7 @@ namespace Hansa
                 if (w.Decay) Specks();
                 foreach (long k in cells.Keys.ToList()) if (CellsIn(k) == 0) cells.Remove(k);
                 for (int i = 0; i < w.Containers.Length; i++) plan.Containers.Add(Container(w.Containers[i]));
-                if (w.Guns) foreach (var f in def.Fixtures) if (f.Type == "gun" && !f.Swivel && (w.GunsGone == null || Array.IndexOf(w.GunsGone, f.Code) < 0)) { var s = Gun(f); if (s != null) plan.Guns.Add(s); }
+                if (w.Guns) foreach (var f in def.Fixtures) if (f.Type == "gun" && !f.Swivel && (w.GunsGone == null || Array.IndexOf(w.GunsGone, f.Code) < 0) && !Never(o => o.OfFixture(f.Code))) { var s = Gun(f); if (s != null) plan.Guns.Add(s); }
                 for (int i = 0; i < w.ExtraChests; i++) { var s = ExtraChest(i); if (s != null) plan.Extra.Add(s); }
                 Sediment();
                 Finish();
@@ -579,6 +589,7 @@ namespace Hansa
                 for (int n = 0; n < def.Masts.Length; n++)
                 {
                     var m = def.Masts[n];
+                    if (Never(o => o.OfMast(m.Code))) continue;
                     double length = Math.Min(m.Y1 - stump[n], 24);
                     if (length < 2) continue;
                     int side = w.List > 1e-3 ? 1 : w.List < -1e-3 ? -1 : H(seed, 61, n) < 0.5 ? -1 : 1;

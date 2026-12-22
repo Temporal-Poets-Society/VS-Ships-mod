@@ -1,0 +1,23 @@
+{
+	// the pegs and line that lay out a nao's building slip (src/Shipbuilding, SH-0052)
+	code: "slip",
+	class: "ships.ItemSlip",
+	variantgroups: [
+		{ code: "ship", states: ["nao"] }
+	],
+	attributes: { ship: "nao" },
+	maxstacksize: 1,
+	shape: { base: "game:item/tool/plumbandsquare" },
+	creativeinventory: { "general": ["*"], "earthplus": ["*"] },
+	guiTransform: {
+		translation: { x: 0, y: 0, z: 0 },
+		rotation: { x: -26, y: -27, z: 90 },
+		origin: { x: 0.43, y: 0.38, z: 0.6 },
+		scale: 3
+	},
+	tpHandTransform: {
+		translation: { x: -0.9, y: -0.6, z: -0.55 },
+		rotation: { x: 1, y: 0, z: -40 },
+		scale: 0.76
+	}
+}

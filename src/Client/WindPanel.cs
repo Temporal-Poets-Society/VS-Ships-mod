@@ -176,13 +176,14 @@ namespace Hansa
         public static string HelmLines(EntityShip ship, Wind w, string join = "\n")
         {
             if (!ship.SailByWind || !ship.MastUp || w.Strength < 0.02 || ship.Def?.Sailing == null) return null;
-            float sail = ship.SailSet >= 2 ? 1f : ship.SailSet == 1 ? 0.55f : 0f;
+            float sail = ship.Steps.Goal(ship.SailSet);
             string point = HelmMath.PointOfSail(w.X, w.Z, ship.Pos.Yaw, Math.Max(sail, ship.SailFraction), ship.Speed, ship.SailingNow, out int tack);
             string text = Lang.Get("ships:windpanel-pos-" + point);
             if (point != "inirons" && point != "aback" && point != "running")
                 text = Lang.Get("ships:windpanel-tack", text, Lang.Get(tack > 0 ? "ships:side-starboard" : "ships:side-port"));
             if (point is "inirons" or "aback") return text + (sail > 0 ? join + Lang.Get("ships:windpanel-bearaway") : "");
-            double best = Sailing.TargetSpeed(w.X, w.Z, ship.Pos.Yaw, sail > 0 ? sail : 1, ship.MaxSpeedNow, ship.SailingNow);
+            // (under what she's setting, not what she has set so far)
+            double best = Sailing.TargetSpeed(w.X, w.Z, ship.Pos.Yaw, sail > 0 ? ship.Steps.Set(sail) : 1, ship.MaxSpeedNow, ship.SailingUnder(sail));
             return text + join + Lang.Get(sail > 0 ? "ships:windpanel-best" : "ships:windpanel-best-full", Speed(best));
         }
 
@@ -210,7 +211,7 @@ namespace Hansa
             if (d == null || !ship.DamageOn || !ship.SailsTear || ship.GoneDown || ship.Def?.Sailing == null) return 0;
             Sailing.Apparent(w.X, w.Z, ship.Pos.Yaw, ship.Speed, out double ax, out double az);
             bool aback = Sailing.Aback(w.X, w.Z, ship.Pos.Yaw, ship.SailingNow);
-            int level = SailWear.Warning(d, ship.SailFraction, Math.Sqrt(ax * ax + az * az), aback, ship.SailStrain);
+            int level = SailWear.Warning(d, ship.Steps.Canvas(ship.SailFraction), Math.Sqrt(ax * ax + az * az), aback, ship.SailStrain, ship.Steps.Least);
             if (level == 0) return 0;
             text = Lang.Get(level == 3 ? (ship.SailStrain >= 1 ? "ships:windpanel-warn-tearing" : "ships:windpanel-warn-close")
                 : level == 2 ? "ships:windpanel-warn-storm" : "ships:windpanel-warn-gale");

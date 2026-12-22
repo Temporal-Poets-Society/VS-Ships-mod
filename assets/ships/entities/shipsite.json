@@ -1,0 +1,11 @@
+{
+	// a ship being built on her slip (src/Shipbuilding); which ship is in its attributes
+	code: "shipsite",
+	class: "ships.EntityShipSite",
+	tags: ["inanimate", "structure"],
+	weight: 200000,
+	hitboxSize: { x: 1, y: 1 },
+	client: { renderer: "Dummy", behaviors: [] },
+	server: { behaviors: [] },
+	sounds: {}
+}

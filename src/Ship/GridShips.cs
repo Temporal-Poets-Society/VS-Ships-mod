@@ -431,7 +431,7 @@ namespace Hansa
             ox = Snap(ox, donor.OX); oy = Snap(oy, donor.OY); oz = Snap(oz, donor.OZ);
             int nx = (int)Math.Ceiling((all.Max(p => p.Item1) - ox) / v) + 2, ny = (int)Math.Ceiling((all.Max(p => p.Item2) - oy) / v) + 2,
                 nz = (int)Math.Ceiling((all.Max(p => p.Item3) - oz) / v) + 2;
-            var g = new VoxelGrid(ox, oy, oz, nx, ny, nz, v, new byte[(long)nx * ny * nz / 8 + 1]);
+            var g = new VoxelGrid(ox, oy, oz, nx, ny, nz, v);
             foreach (var (x, y, z) in all)
                 g.Fill(new[] { x + 0.01, y + 0.01, z + 0.01, x + v - 0.01, y + v - 0.01, z + v - 0.01 });
             return g;

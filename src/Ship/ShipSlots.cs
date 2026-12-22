@@ -199,7 +199,7 @@ namespace Hansa
                     if (OnCell(d, b)) return "ships:cell-under-piece";
             foreach (var f in Def.Fixtures.Concat(PlacedFixtures))
             {
-                if (GunAbsent(f)) continue;
+                if (Absent(f)) continue;
                 // (an attach place only with something on it: a chest, a boat)
                 var boxes = f.Type == "attach"
                     ? new[] { Attached.TryGetValue(f.Code ?? "", out var st) ? ShipFittings.AttachBox(f, st, Def) : null }

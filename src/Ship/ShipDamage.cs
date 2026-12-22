@@ -300,17 +300,18 @@ namespace Hansa
 
         /// <summary>
         /// What the helmsman is told of the sails' load (the wind panel, the helm's line): 0 nothing; 1 over-pressed, the
-        /// strain building ("Gale: shorten sail!"); 2 so much that even reefed (0.55) they'd be over-pressed ("Storm: furl
+        /// strain building ("Gale: shorten sail!"); 2 so much that even reefed (least: her smallest canvas, half sail or her
+        /// first sail step) they'd be over-pressed ("Storm: furl
         /// or she'll lose her sails"); 3 about to tear (the strain past 0.7) or tearing.
         /// </summary>
-        public static int Warning(DamageDef d, double set, double wind, bool aback, double strain)
+        public static int Warning(DamageDef d, double set, double wind, bool aback, double strain, double least = 0.55)
         {
             double gl = GaleLoad(d, set, wind), bl = aback ? AbackLoad(d, set, wind) : 0;
             double load = Math.Max(gl, bl);
             // (0.3.24: "about to tear" only where they would tear: from SailTearWind)
             if (strain >= 0.7 && Tears(d, gl, bl)) return 3;
             if (load <= 1) return 0;
-            double reefed = Math.Max(GaleLoad(d, Math.Min(set, 0.55), wind), aback ? AbackLoad(d, Math.Min(set, 0.55), wind) : 0);
+            double reefed = Math.Max(GaleLoad(d, Math.Min(set, least), wind), aback ? AbackLoad(d, Math.Min(set, least), wind) : 0);
             return reefed > 1 ? 2 : 1;
         }
     }
@@ -925,19 +926,21 @@ namespace Hansa
         /// known: the client's drawn mesh), or its yard; without it, its box. Its damage part, or -1; t where it meets it.
         /// </summary>
         public int SailAt(Vec3d o, Vec3d d, double range, double brace, double sheet, float frac, out double t, float leeShown = float.NaN,
-                          double lateenSheet = double.NaN, Func<int, Vec3d, Vec3d, double, double> meshHit = null)
+                          double lateenSheet = double.NaN, Func<int, Vec3d, Vec3d, double, double> meshHit = null, SailSteps steps = null)
         {
             t = double.MaxValue;
             int best = -1;
             var rigs = LateenRig.Of(Def);
+            steps ??= SailSteps.Of(Def);
             foreach (var p in Parts)
             {
-                if (p.Kind != DamageKind.Sail || p.Sail < 0 || p.Sail >= SailFrames.Length || SailFrames[p.Sail] is not SailFrame f) continue;
+                if (p.Kind != DamageKind.Sail || p.Sail < 0 || p.Sail >= SailFrames.Length || !steps.Has(p.Sail) || SailFrames[p.Sail] is not SailFrame f) continue;
                 double ts;
+                float set = PartMotion.DrawnSail(Def.Sails[p.Sail], steps.Sail(p.Sail, frac));
                 if (p.Sail < rigs.Length && rigs[p.Sail] is LateenRig rig)
                 {
                     // (in its own frame, as made: mirrored back and its yard's dip and turn undone)
-                    var pose = rig.Pose(leeShown, double.IsNaN(lateenSheet) ? sheet : lateenSheet, frac);
+                    var pose = rig.Pose(leeShown, double.IsNaN(lateenSheet) ? sheet : lateenSheet, set);
                     rig.RayToFrame(pose, o, d, out var fo, out var fd);
                     double tm = meshHit?.Invoke(p.Sail, o, d, range) ?? double.NaN;
                     if (double.IsNaN(tm)) ts = PartMotion.RaySail(Def, f, 0, pose.Frac, fo, fd, range);
@@ -947,7 +950,7 @@ namespace Hansa
                         ts = tm < 0 ? ty : ty < 0 ? tm : Math.Min(tm, ty);
                     }
                 }
-                else ts = PartMotion.RaySail(Def, f, f.ForeAndAft ? sheet : brace, frac, o, d, range);
+                else ts = PartMotion.RaySail(Def, f, f.ForeAndAft ? sheet : brace, set, o, d, range);
                 if (ts >= 0 && ts < t) { t = ts; best = p.Index; }
             }
             return best;
@@ -1191,6 +1194,8 @@ namespace Hansa
     {
         /// <summary>A part (index) that's out by its slot's state, whatever its hurt says; null: by its hurt only.</summary>
         public Func<int, bool> Out;
+        /// <summary>A part (index) she hasn't got yet: no blow finds it. Null: she has all.</summary>
+        public Func<int, bool> Absent;
         /// <summary>The most hurt a part may have (1: no limit); null: 1.</summary>
         public Func<int, float> Cap;
         /// <summary>The piece (id) a voxel of her grid is a solid of, if it's one that takes shots; -1 else. Null: none.</summary>
@@ -1270,7 +1275,7 @@ namespace Hansa
             bool opening = false;
             foreach (var p in layout.Parts)
             {
-                if (!DamageLayout.Has(kinds, p.Kind)) continue;
+                if (!DamageLayout.Has(kinds, p.Kind) || hooks?.Absent?.Invoke(p.Index) == true) continue;
                 // ((0.3.26) a hull panel that's out, (0.3.28) a deck cell that's out: nothing there to take it, the shot goes
                 // through the opening)
                 if ((p.Slot >= 0 || p.Cell >= 0) && IsOut(layout, st, hooks, p.Index)) { opening |= p.DistanceTo(point) < 1e-3; continue; }
@@ -1757,7 +1762,7 @@ namespace Hansa
 
     /// <summary>
     /// Repairs with vanilla items at the part you look at (held right-click for a few seconds): planks and nails and strips
-    /// for the planking, flax fibres and resin to caulk the seams, a sail or cloth for a sail, rope for the rigging, planks
+    /// for the planking, tarred oakum (and flax fibres) to caulk the seams, a sail or cloth for a sail, rope for the rigging, planks
     /// and rope to fish a sprung mast (a broken one needs a port), planks and nails for the rudder. What's held picks the
     /// repair when a part needs more than one.
     /// </summary>
@@ -1765,7 +1770,9 @@ namespace Hansa
     {
         /// <summary>(0.3.27) Boards to a planks block (vanilla's grid recipe: 2 × 2).</summary>
         public const int BoardsPerPlanks = 4;
-        public const string Plank = "game:plank-*", PlanksBlock = "game:planks-*", Nails = "game:metalnailsandstrips-*", Flax = "game:flaxfibers", Resin = "game:resin",
+        public const string Plank = "game:plank-*", PlanksBlock = "game:planks-*", Nails = "game:metalnailsandstrips-*", Flax = "game:flaxfibers",
+            // (SH-0050) flax fibres soaked in a barrel of tar, a litre each: what stands in for the tar a hand can't carry in litres
+            Oakum = "ships:tarredoakum",
             Rope = "game:rope",
             // a sail: vanilla's (the windmill's, game:sail) or a boat's large sail; cloth: any colour of cloth, or linen (the
             // decor block linen-<pattern>-<side>, what a sail is made of)
@@ -1778,7 +1785,7 @@ namespace Hansa
             PlanksBlock => "planksblock",
             Nails => "nails",
             Flax => "flax",
-            Resin => "resin",
+            Oakum => "oakum",
             Sail => "sail",
             Cloth => "cloth",
             _ => "rope"
@@ -1807,8 +1814,8 @@ namespace Hansa
                     else if (h >= d.Holed) jobs.Add(new RepairJob { Part = part, What = "planks", Kits = new[] { new RepairKit((Plank, 4), (Nails, 2)) }, HurtAfter = 0 });
                     else if (h >= d.Cracked) jobs.Add(new RepairJob { Part = part, What = "planks", Kits = new[] { new RepairKit((Plank, 2), (Nails, 1)) }, HurtAfter = 0 });
                     else if (h >= d.Scraped) jobs.Add(new RepairJob { Part = part, What = "planks", Kits = new[] { new RepairKit((Plank, 1)) }, HurtAfter = 0 });
-                    if (w >= d.Leaking) jobs.Add(new RepairJob { Part = part, What = "caulk", Kits = new[] { new RepairKit((Flax, 2), (Resin, 1)) }, WearAfter = 0 });
-                    else if (w >= d.Worn) jobs.Add(new RepairJob { Part = part, What = "caulk", Kits = new[] { new RepairKit((Flax, 1), (Resin, 1)) }, WearAfter = 0 });
+                    if (w >= d.Leaking) jobs.Add(new RepairJob { Part = part, What = "caulk", Kits = new[] { new RepairKit((Oakum, 1), (Flax, 1)) }, WearAfter = 0 });
+                    else if (w >= d.Worn) jobs.Add(new RepairJob { Part = part, What = "caulk", Kits = new[] { new RepairKit((Oakum, 1)) }, WearAfter = 0 });
                     break;
                 case DamageKind.Rudder:
                     if (h >= d.RudderWrecked) jobs.Add(new RepairJob { Part = part, What = "rudder", Kits = new[] { new RepairKit((Plank, 4), (Nails, 2)) }, HurtAfter = 0 });
@@ -1887,9 +1894,9 @@ namespace Hansa
             return t > range ? -1 : best;
         }
 
-        /// <summary>Is this item one that mends something of hers (planks, nails, flax, resin, rope, a sail, cloth)?</summary>
+        /// <summary>Is this item one that mends something of hers (planks, nails, flax, tarred oakum, rope, a sail, cloth)?</summary>
         public static bool IsRepairItem(string code) =>
-            code != null && new[] { Plank, PlanksBlock, Nails, Flax, Resin, Rope, Sail, Cloth }.Any(pt => RepairKit.Matches(pt, code));
+            code != null && new[] { Plank, PlanksBlock, Nails, Flax, Oakum, Rope, Sail, Cloth }.Any(pt => RepairKit.Matches(pt, code));
 
         /// <summary>(0.3.27) Laying a hull panel that's out: its planks blocks, or boards (<see cref="BoardsPerPlanks"/> a block).</summary>
         public static RepairKit[] LayKits(int blocks)
@@ -1964,7 +1971,8 @@ namespace Hansa
         public static double Cloth(DamageDef d, float hurt) =>
             hurt >= d.Shredded ? d.ShreddedArea : hurt >= d.Torn ? d.TornArea : 1 - 0.1 * Math.Clamp(hurt / Math.Max(1e-3, d.Torn), 0, 1);
 
-        public static double Drive(DamageLayout l, DamageState st)
+        /// <param name="set">How far each sail is set (by its index), to weigh it by; null: all of them alike.</param>
+        public static double Drive(DamageLayout l, DamageState st, Func<int, float> set = null)
         {
             {
                 var d = l.D;
@@ -1972,7 +1980,7 @@ namespace Hansa
                 foreach (var p in l.Parts)
                 {
                     if (p.Kind != DamageKind.Sail) continue;
-                    double area = Math.Max(1, p.Area), f = Cloth(d, st.Hurt[p.Index]);
+                    double area = Math.Max(1, p.Area) * (set?.Invoke(p.Sail) ?? 1), f = Cloth(d, st.Hurt[p.Index]);
                     foreach (var q in l.Parts)
                     {
                         if (q.Mast != p.Mast || p.Mast < 0) continue;

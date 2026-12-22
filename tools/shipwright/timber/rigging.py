@@ -1,0 +1,228 @@
+"""Stage 13: the standing rigging (`rigging` in rig.json): shrouds with their ratlines, stays, backstays and the topmasts' shrouds.
+
+After Red Bay 24M (Parks Canada 2007 IV): hearts, not deadeyes. A chain (`fittings.Channels`) comes up over the channel's edge to
+the strap of a lower heart; three turns of lanyard through the eyes tie it to the upper heart, which lies in a strop at the shroud's end,
+seized. A shroud goes up to its eye round the masthead, under the top; ratlines run across the shrouds outside them, hitched to
+each, `apart`. A stay leads from a mast's fore side to a strap round another spar (`to`: a `share` of its length, a height `over` a
+deck, or a height `y`), by a pair of greater hearts. Topmast shrouds stand on the top's rim, and under it futtock ropes hold the rim
+down to the shrouds. A mast's backstays go to the last chain of its channel. Ropes are straight and flat-sided.
+"""
+import numpy as np
+
+from . import gear as G
+from . import mesh as M
+from .fastenings import Hitch
+from .gear import SKIN, unit
+from .parts import Timber
+from .tops import Top
+
+
+
+class Rope:
+    """A straight line from a to b with the directions across it: `out` as near to `to` as may be, and `side`."""
+
+    def __init__(self, a, b, to):
+        self.a, self.b = np.asarray(a, float), np.asarray(b, float)
+        self.d, to = unit(self.b - self.a), np.asarray(to, float)
+        self.length = float(np.linalg.norm(self.b - self.a))
+        self.out = unit(to - (to @ self.d) * self.d)
+        self.side = np.cross(self.d, self.out)
+
+    def at(self, s):
+        return self.a + s * self.d
+
+    def level(self, y):
+        return self.at((y - self.a[1]) / self.d[1])
+
+    def piece(self, s0, s1, r, n=8, off=0.0):
+        """A rope `r` thick from its middle between two places on the line, `off` beside it."""
+        t = (np.arange(n) + 0.5) * 2 * np.pi / n
+        ring = r / np.cos(np.pi / n) * (np.cos(t)[:, None] * self.out + np.sin(t)[:, None] * self.side) + off * self.side
+        return M.loft([self.at(s) + ring for s in (s0, s1)])
+
+    def place(self, s, sg=1):
+        """The line as a gear.Place: along it (or back along it), then across, in the ship's side's plane."""
+        return G.Place(self.at(s), sg * self.d, self.side)
+
+
+class Rigging:
+    IRON = 0.05                                              # an iron strap's half thickness, in hearts
+    TAIL, STRAP = 0.45, 0.27                                 # a strop's throat beyond its heart, in hearts; an iron strap's, over the channel's edge
+
+    def __init__(self, rig, channels, offset):
+        self.R, self.P, self.Ch, self.o = rig, rig.P.get("rigging"), channels, np.asarray(offset, float)
+        self.ropes = {}                                      # every standing rope: (its line, its radius), for running.py
+
+    def build(self, ship):
+        if not self.P:
+            return
+        self.ship = ship
+        for name in self.R.masts:
+            if name in self.P["shrouds"]:
+                self._shrouds(name)
+            if f"{name} topmast" in self.R.spars and name in self.P["topmastShrouds"]["on"]:
+                self._topmast_shrouds(name)
+            if name in self.P.get("backstays", {}):
+                self._backstays(name)
+        for name, q in self.P["stays"].items():
+            self._stay(name, q)
+
+    def _add(self, name, m, grain, kind="rope", material="hemp"):
+        self.ship.add(Timber(name, kind, 13, G.right(M.Mesh(m.V - self.o, m.F)), grain=grain, group="rigging", material="oak" if kind == "heart" else material))
+
+    def _seizing(self, name, at, r, long):
+        """The turns that hold a strop's two parts together."""
+        o = G.around((2.12 * r + SKIN, r + SKIN), 0.35 * r)
+        self._add(name, M.band([at(np.column_stack([np.full(8, u), 0.97 * o])) for u in (0, long)], [at(np.column_stack([np.full(8, u), o * 1.0 + np.sign(o) * 0.3 * r])) for u in (0, long)]), at.u)
+
+    def _hearts(self, name, line, size, rope, after, joint, iron=True):
+        """On a line's foot: a strap, its lower heart, the lanyard, the upper heart in its strop; gives the place where the rope begins."""
+        P, (long, wide, thick), gap, t = self.P, size, self.P["lanyard"]["long"] * size[0], self.P["lanyard"]["rope"] * size[0] / 2
+        strap = self.IRON * long if iron else rope
+        tail = self.TAIL * long
+        base = long + (self.STRAP if iron else tail)
+        up0 = base + gap
+        low, up, lan = f"{name} lower heart", f"{name} upper heart", f"{name} lanyard"
+        for nm, at, r, note in ((low, line.place(base, -1), strap, "in its strap"), (up, line.place(up0), rope, "in its strop")):
+            band, (m, eye) = iron and nm == low, G.heart(at, long, wide, thick)
+            self._add(nm, m, line.d, "heart")
+            sn = f"{nm} {'strap' if band else 'strop'}"
+            self._add(sn, G.strop(at, long, wide, r, base - long if nm == low else tail, band), line.d, *(("iron", "iron") if band else ()))
+            self.ship.join(nm, sn, "lashed", gap=0.004, note=note)
+        self._seizing(f"{name} seizing", line.place(up0 + long * 1.12), rope, 0.28 * long)
+        self.ship.join(f"{name} seizing", f"{up} strop", "lashed", gap=0.006, note="marled round both its parts")
+        s0, s1, w = base - eye[0] - t - SKIN, up0 + eye[0] + t + SKIN, thick / 2 + t + SKIN
+        turns = []
+        for k in (-1, 0, 1):
+            at = line.place(0.0).move(v=k * 2.9 * t)
+            turns.append(G.grommet(at([(s0, 0, -w), (s0, 0, w), (s1, 0, w), (s1, 0, -w)]), t, 4))
+        self._add(lan, M.concat(turns), line.d)
+        for h in (low, up):
+            self.ship.join(lan, h, "lashed", gap=0.004, note="the lanyard's turns through the hearts' eyes")
+        self.ship.join(f"{low} {'strap' if iron else 'strop'}", after, "lashed", gap=joint, note="made fast to it")
+        self.ship.join(name, f"{up} strop", "lashed", gap=0.004, note="the rope itself, turned round the heart")
+        self.ropes[name] = line, rope
+        return up0 + long + tail + SKIN
+
+    def _line(self, foot, name, y, r, to):
+        """A rope from a foot up to its eye, a turn round a spar at height y: its line, and the eye's mesh."""
+        spar = self.R.spars[name]
+        c, rm = spar.at(y)
+        eye, start = Hitch(name, c, spar.dir, rm, turns=1).take(np.asarray(foot, float) - c, r)
+        head = start + 2.4 * r * unit(start - c)             # out over the eyes under it before it turns down
+        return Rope(foot, head, to), M.concat([eye, G.rope([start, head + 0.5 * r * unit(start - c)], r, 6)])
+
+    def _rope(self, name, line, start, r, eye, on):
+        """The rope from its heart up, spliced to its eye over the masthead."""
+        self._add(name, M.concat([line.piece(start, line.length, r, 6), eye]), line.d)
+        self.ship.join(name, on, "lashed", gap=0.004, note="its eye over the masthead")
+
+    def segments(self):
+        return [(q.a, q.b, r) for q, r in self.ropes.values()]
+
+    # ------------------------------------------------------------------------------------------ shrouds
+    def _chain(self, name, i, sg, heart):
+        """Where the iron strap of a heart of a size hangs in a channel's chain, on the grid."""
+        end, slope = self.Ch.chains[name][i]
+        return (end + self.o - [0, slope * (self.Ch.LINK + self.IRON * self.P["hearts"][heart][0]) + SKIN, 0]) * [1, 1, sg]
+
+    def _shrouds(self, name):
+        P = self.P
+        r, n = P["shrouds"][name] / 2, len(self.Ch.chains[name]) - (name in P.get("backstays", {}))
+        top, self.lines = Top(self.R, name).low - self.R.P["tops"]["shoulder"] - 0.19, {}
+        for side, sg in (("starboard", 1), ("port", -1)):
+            lines, names = [], []
+            for i in range(n):
+                y = top - 2.5 * r * (2 * i + (sg < 0))       # the eyes one on another, side and side about
+                line, eye = self._line(self._chain(name, i, sg, "shroud"), f"{name} mast", y, r, (0, 0, sg))
+                nm = f"{name} shroud {i + 1} {side}"
+                s = self._hearts(nm, line, P["hearts"]["shroud"], r, f"{name} chain {i + 1} {side}", 0.011)
+                self._rope(nm, line, s, r, eye, f"{name} mast")
+                lines.append(line)
+                names.append(nm)
+            self.lines[side] = lines, names
+            self._ratlines(name, side, lines, names, r, top, max(q.at(s)[1] for q in lines) + 0.25)
+
+    def _ratlines(self, name, side, lines, names, r, top, y):
+        """Outside the shrouds, with a hitch's lump at each."""
+        P, t, k = self.P, self.P["ratlines"]["rope"] / 2, 0
+        while y < top - P["ratlines"]["below"]:
+            k += 1
+            pts = [q.level(y) + (r + t + SKIN) * q.out for q in lines]
+            rings = []
+            at = lambda p, q, h: p + np.array([-t * q.out - t * q.d, (t + h) * (q.out - q.d), (t + h) * (q.out + q.d), -t * q.out + t * q.d])
+            for i, (p, q) in enumerate(zip(pts, lines)):
+                d = unit(pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)])
+                d = unit(d - (d @ q.out) * q.out)            # flat on the shroud
+                rings += [at(p - 0.045 * d, q, 0.0), at(p - 0.02 * d, q, 0.7 * t), at(p + 0.02 * d, q, 0.7 * t), at(p + 0.045 * d, q, 0.0)]
+            nm = f"{name} ratline {k} {side}"
+            self._add(nm, M.loft(rings), (1, 0, 0))
+            for s_ in names:
+                self.ship.join(nm, s_, "lashed", gap=0.004, note="hitched round the shroud")
+            y += P["ratlines"]["apart"]
+
+    def _topmast_shrouds(self, name):
+        P, T = self.P["topmastShrouds"], Top(self.R, name)
+        r, tops = P["rope"] / 2, self.R.P["tops"]
+        stave = tops["stave"][1]
+        yard = self.R.spars[f"{name} topsail yard"]
+        rim, y0 = T.inner(T.side) + stave / 2, T.floor + tops["high"]
+        out = T.inner(T.side) + stave + 0.5 * (tops["rim"][0] - stave) + r + SKIN
+        spots = {5: ((2, -0.5), (2, 0.1), (2, 0.7), (3, -0.5), (3, 0.2)), 4: ((2, -0.3), (2, 0.5), (3, -0.6), (3, 0.2)), 3: ((2, -0.5), (2, 0.4), (3, 0.0))}[P["on"][name]]
+        for side, sg in (("starboard", 1), ("port", -1)):
+            for i, (k, s) in enumerate(spots, 1):
+                x, z = T.at(k, rim, s)
+                y = yard.a[1] - yard.r.max() - 0.35 - 2.5 * r * (2 * i + (sg < 0))
+                foot = np.array([x, y0 + SKIN, sg * z])
+                line, eye = self._line(foot, f"{name} topmast", y, r, (0, 0, sg))
+                foot[1] += 2.12 * r * np.hypot(*line.d[[0, 2]])     # its strop's square end on the rim by one edge
+                line, eye = self._line(foot, f"{name} topmast", y, r, (0, 0, sg))
+                nm, on = f"{name} topmast shroud {i} {side}", f"{name} top rim {(k if sg > 0 else (8 - k) % 8) + 1}"
+                a = self._hearts(nm, line, self.P["hearts"]["topmast"], r, on, 0.004, False)
+                self._rope(nm, line, a, r, eye, f"{name} topmast")
+                # the futtock rope: from the rim down outside the basket and in under the floor to a shroud
+                foot, (below, held) = T.at(k, T.inner(T.seat) + stave + tops["hoop"] + 1.16 * r + SKIN, s), self.lines[side]
+                yl = T.low - tops["shoulder"] - 1.9 - 0.15 * (i % 2)
+                j = int(round((i - 1) * (len(below) - 1) / max(len(spots) - 1, 1)))
+                at = below[j].level(yl)
+                x1, z1 = T.at(k, out, s)
+                q = np.array([foot[0], T.seat - 0.03, sg * foot[1]])
+                fn = f"{name} futtock rope {i} {side}"
+                hitch, end = Hitch(held[j], at, below[j].d, self.P["shrouds"][name] / 2 / np.cos(np.pi / 6)).take(q - at, r)
+                self._add(fn, M.concat([G.rope([[x1, y0 - 0.01, sg * z1], [x1, y0 - tops["rim"][1] - 0.02, sg * z1], q, end], r, 6), hitch]), (0, 1, 0))
+                self.ship.join(fn, on, "lashed", gap=0.006, note="from the rim's hole")
+                self.ship.join(fn, held[j], "lashed", gap=0.006, note="hitched to the shroud under the top")
+
+    def _backstays(self, name):
+        r = self.P["backstays"][name] / 2
+        yard = self.R.spars[f"{name} topsail yard"]
+        y = yard.a[1] - yard.r.max() - 0.27                  # between its parrel and the topmast's shrouds
+        for side, sg in (("starboard", 1), ("port", -1)):
+            n = len(self.Ch.chains[name])
+            line, eye = self._line(self._chain(name, n - 1, sg, "topmast"), f"{name} topmast", y - (2.5 * r if sg < 0 else 0.0), r, (0, 0, sg))
+            nm = f"{name} backstay {side}"
+            s = self._hearts(nm, line, self.P["hearts"]["topmast"], r, f"{name} chain {n} {side}", 0.011)
+            self._rope(nm, line, s, r, eye, f"{name} topmast")
+
+    # ------------------------------------------------------------------------------------------ stays
+    def _stay(self, name, q):
+        on = f"{name} mast" if f"{name} mast" in self.R.spars else name
+        mast, to, P = self.R.spars[on], self.R.spars[q["to"]], self.P
+        r, size = q["rope"] / 2, P["hearts"][q.get("heart", "stay")]
+        w, t = (k * size[0] / P["hearts"]["stay"][0] for k in P["strap"])
+        y = Top(self.R, name).low - self.R.P["tops"]["shoulder"] - 0.065 if on != name else self.R.spars[f"{name.split()[0]} topsail yard"].a[1] + 0.75
+        c, _ = mast.at(y)
+        if "share" in q:
+            a = q["share"]
+        else:
+            a = ((q["y"] if "y" in q else self.R.O.floor(*q["deck"]) + q["over"]) - to.a[1]) / (to.b[1] - to.a[1])
+        foot, rs = to.a + a * (to.b - to.a), to.radius(a)
+        d = unit(c - foot)
+        n = unit(d - (d @ to.dir) * to.dir)                  # square to the spar, towards the mast
+        loop = lambda k, s: np.array([foot + s * to.dir + k * (np.cos(v) * n + np.sin(v) * np.array([0, 0, 1.0])) for v in np.arange(16) * 2 * np.pi / 16])
+        nm = f"{name} stay"
+        self._add(f"{nm} collar", M.band([loop(rs + SKIN, s) for s in (-w / 2, w / 2)], [loop(rs + SKIN + t, s) for s in (-w / 2, w / 2)]), n)
+        self.ship.join(f"{nm} collar", q["to"], "lashed", gap=0.004, note="round the spar")
+        line, eye = self._line(foot + n * (rs + 2 * SKIN + t + 2.12 * r * abs(d @ to.dir)), on, y, r, (0, 0, 1))
+        s = self._hearts(nm, line, size, r, f"{nm} collar", 0.004, False)
+        self._rope(nm, line, s, r, eye, on)

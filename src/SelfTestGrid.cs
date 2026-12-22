@@ -104,7 +104,7 @@ namespace Hansa
                 var sea = sapi.ModLoader.GetModSystem<HansaMod>()?.SeaLink;
                 sea?.SetWindOverride(0, 0.6);
                 ship.Anchored = false;
-                ship.SailSet = 2;
+                ship.SailSet = ship.Steps.Full;
                 var start = ship.Pos.XYZ;
                 int t = 0;
                 double top = 0;

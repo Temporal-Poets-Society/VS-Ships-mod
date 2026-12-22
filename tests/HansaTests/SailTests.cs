@@ -202,7 +202,7 @@ namespace HansaTests
                 $"shredded: {Kits(shred)} (8 cloth alone too, 7 won't do)");
             // what the hint names exists: a lang line for each item, and the items in the game
             var lang = JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(Path.Combine(assets, "lang", "en.json")));
-            var patterns = new[] { ShipRepairs.Sail, ShipRepairs.Cloth, ShipRepairs.Plank, ShipRepairs.Nails, ShipRepairs.Flax, ShipRepairs.Resin, ShipRepairs.Rope };
+            var patterns = new[] { ShipRepairs.Sail, ShipRepairs.Cloth, ShipRepairs.Plank, ShipRepairs.Nails, ShipRepairs.Flax, ShipRepairs.Oakum, ShipRepairs.Rope };
             Check(patterns.All(pt => lang.ContainsKey("item-" + ShipRepairs.ItemKey(pt))) && lang.ContainsKey("repair-or") && !lang.ContainsKey("item-linen") &&
                   lang["repair-hint-sail"].Contains("{0}"), "the hint and the 'you need' message name every way to mend it (a line for each item, joined by 'or')");
             string vanilla = Path.Combine(Environment.GetEnvironmentVariable("VINTAGE_STORY") ??
@@ -212,6 +212,11 @@ namespace HansaTests
                 var codes = new HashSet<string>();
                 foreach (var file in Directory.EnumerateFiles(Path.Combine(vanilla, "itemtypes"), "*.json", SearchOption.AllDirectories)
                              .Concat(Directory.EnumerateFiles(Path.Combine(vanilla, "blocktypes"), "*.json", SearchOption.AllDirectories)))
+                {
+                    var mc = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(file), "^\\s*code:\\s*\"([^\"]+)\"", System.Text.RegularExpressions.RegexOptions.Multiline);
+                    if (mc.Success) codes.Add(mc.Groups[1].Value);
+                }
+                foreach (var file in Directory.EnumerateFiles(Path.Combine(assets, "itemtypes"), "*.json", SearchOption.AllDirectories))   // (SH-0050) her tarred oakum
                 {
                     var mc = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(file), "^\\s*code:\\s*\"([^\"]+)\"", System.Text.RegularExpressions.RegexOptions.Multiline);
                     if (mc.Success) codes.Add(mc.Groups[1].Value);

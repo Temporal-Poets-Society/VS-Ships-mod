@@ -307,7 +307,7 @@ namespace Hansa
             if (file.Groups != null)
                 foreach (var kv in file.Groups)
                 {
-                    if (kv.Value == null || kv.Key.StartsWith("sail:")) continue;
+                    if (kv.Value == null || RolledSail.Canvas(kv.Key)) continue;
                     plan.QuadZones.TryGetValue(kv.Key, out var zs);
                     plan.refs = SlotRefs(file, kv.Key);
                     plan.hullRefs = kv.Key.StartsWith("slot:hull");
@@ -633,6 +633,9 @@ namespace Hansa
         public static bool Known(string c) => c != null && Array.IndexOf(Colours, c) >= 0;
 
         /// <summary>This style with anything unknown back to the defaults.</summary>
+        /// <summary>(SH-0059) The same style as another (an unchanged name and style change nothing).</summary>
+        public bool Same(NameStyle o) => o != null && o.Text == Text && o.Back == Back && o.Size == Size && o.Italic == Italic;
+
         public NameStyle Clean() => new()
         {
             Text = Known(Text) ? Text : ShipPaint.Gold, Back = Known(Back) ? Back : null,

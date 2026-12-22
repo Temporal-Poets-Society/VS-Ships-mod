@@ -67,6 +67,9 @@ namespace Hansa
             var def = mod.GetShip(cfg.Ship);
             if (cfg.Only == "wave-sway") { WaveSwayRun(mod, def); return; }
             if (cfg.Only == "sea-contracts") { SeaContractsRun(mod); return; }
+            if (cfg.Only == "slip") { SlipRun(); return; }
+            if (cfg.Only == "tar") { Finish(); return; }
+            if (cfg.Only == "tar-restart") { TarRestart(); return; }
             Check(def != null, $"{cfg.Ship} definition loaded");
             Check(sapi.World.GetEntityType(new AssetLocation("ships", cfg.Ship)) != null, $"{cfg.Ship} entity type registered");
             Check(sapi.World.GetItem(new AssetLocation("ships", "shipdeed-" + cfg.Ship)) != null, "charter item registered");
@@ -137,8 +140,14 @@ namespace Hansa
                     HearthWorks(mod, def, spawn, level, Finish);
                     return;
                 }
+                if (cfg.Only == "security")
+                {
+                    SecurityWorks(mod, def, spawn, EntityShip.FindWaterSurface(sapi.World, new BlockPos(spawn.X, y0 + 5, spawn.Z, 0), 2, 6), Finish);
+                    return;
+                }
                 if (cfg.Only == "flooding") { StormFlooding(mod, def, spawn, y0); return; }
                 if (cfg.Only == "ice-scene") { IceScene(mod, def, spawn, y0, x0, x1, z0, z1); return; }
+                if (cfg.Only == "deck-cost") { DeckCost(mod, spawn, y0, Finish); return; }
                 if (cfg.Only == "grid") { GridLaunch(mod, spawn, y0, Finish); return; }
                 if(cfg.Only=="notes135" || cfg.Only=="notes151" || cfg.Only=="notes153" || cfg.Only=="notes157")
                 {
@@ -166,6 +175,10 @@ namespace Hansa
                 Sail(mod, def, spawn, y0);
             }, 100);
         }
+
+        /// <summary>The room a design's hearth stands in: the carracks' forecastle, the caravel's steerage; null for the nao's, in her open waist.</summary>
+        static string HearthRoom(ShipDefinition def) =>
+            def.Code.StartsWith("carrack") ? "forecastle" : def.Code.StartsWith("nao") ? null : "steerage";
 
         /// <summary>
         /// (0.3.14) What this version's notes need of the designs, before the pool: the second design carrack-a there (its
@@ -274,12 +287,20 @@ namespace Hansa
                 })),
                     "note 149: no border place is outside her side");
                 // the crosshair on the beam just over a top-row place cut under it finds that place
-                var cut = l.Borders.FirstOrDefault(b => b.Room == "lowerdeck" && b.Row == 2 && b.Clip != null && b.Clip.Max(c => c[3]) < b.Y + 0.5);
+                // (seen from the air: a nao's beams stand in the middle of a cell, where either of its sides is as good)
+                Vec3d From(MountPoint b)
+                {
+                    var (bl, along) = MountLayout.BorderLine(b);
+                    double at = bl + (b.In < 2 ? 0.75 : -0.75), over = b.Clip.Max(c => c[3]) + 0.15;
+                    return along ? new Vec3d(b.X, over, at) : new Vec3d(at, over, b.Z);
+                }
+                var cut = l.Borders.FirstOrDefault(b => b.Room == "lowerdeck" && b.Row == 2 && b.Clip != null && b.Clip.Max(c => c[3]) < b.Y + 0.5 &&
+                    From(b) is var f && !def.Grid.SolidAt(f.X, f.Y, f.Z));
                 if (cut != null)
                 {
-                    var (line, ax) = MountLayout.BorderLine(cut);
-                    double inS = cut.In < 2 ? 1 : -1, y = cut.Clip.Max(c => c[3]) + 0.15, mid = ax ? cut.X : cut.Z;
-                    var o = ax ? new Vec3d(mid, y, line + inS * 0.75) : new Vec3d(line + inS * 0.75, y, mid);
+                    var (_, ax) = MountLayout.BorderLine(cut);
+                    double inS = cut.In < 2 ? 1 : -1;
+                    var o = From(cut);
                     var dd = ax ? new Vec3d(0, 0, -inS) : new Vec3d(-inS, 0, 0);
                     double wall = def.Grid.Raycast(o, dd, 3);
                     var near = l.NearTimber(o.X + dd.X * wall, o.Y + dd.Y * wall, o.Z + dd.Z * wall, x => x.Kind == MountKind.Border);
@@ -316,8 +337,8 @@ namespace Hansa
         {
             var ba = sapi.World.BlockAccessor;
             var bp = new BlockPos(0);
-            // (a ship drawing more than the pool's 4.875 of water, the grid carrack's 4.875: a block deeper for her)
-            int bottom = (sapi.ModLoader.GetModSystem<HansaMod>().GetShip(cfg.Ship)?.Draft ?? 0) > 4.6 ? y0 - 1 : y0;
+            // (the pool's water is 4.875 deep: deeper for a ship drawing so much that she'd touch as she heaves)
+            int bottom = y0 - Math.Max(0, (int)Math.Ceiling((sapi.ModLoader.GetModSystem<HansaMod>().GetShip(cfg.Ship)?.Draft ?? 0) + 2 - 4.875));
             if (cfg.Only == "flooding") bottom = y0 - 6; // storm troughs must not turn this into a grounding test
             for (int x = x0; x <= x1; x++)
                 for (int z = z0; z <= z1; z++)
@@ -403,7 +424,7 @@ namespace Hansa
                 return;
             }
             sea.SetWindOverride(0, 1.2);
-            double lo = double.MaxValue, hi = double.MinValue, worstApplied = 0, worstAgain = 0, t0 = sea.WaveTime;
+            double lo = double.MaxValue, hi = double.MinValue, worstApplied = 0, worstAgain = 0, deepest = 0, t0 = sea.WaveTime;
             double fLo = double.MaxValue, fHi = double.MinValue;
             var ridden = new List<(WaveTrains W, double X, double Z, float Yaw, double Speed, double Heave, double Hl, double Hb, double Cx)>();
             int n = 0;
@@ -411,7 +432,8 @@ namespace Hansa
             id = sapi.Event.RegisterGameTickListener(dt =>
             {
                 n++;
-                double heave = ship.Pos.Y - ship.BaseY;
+                double heave = ship.Pos.Y - ship.BaseY + ship.Sinkage;    // (seas shipped in the storm put her a little deeper)
+                deepest = Math.Max(deepest, ship.Sinkage);
                 lo = Math.Min(lo, heave);
                 hi = Math.Max(hi, heave);
                 worstApplied = Math.Max(worstApplied, Math.Abs(heave - ship.Heave));
@@ -444,7 +466,7 @@ namespace Hansa
                 Log($"storm at anchor: sea {s.Height:0.0} blocks × {factor:0.00} here (inland 0, sheltered 0.2, open sea 1), {ship.Waves.Count} wave trains, wave clock {t0:0.0} → {sea.WaveTime:0.0} s");
                 Check(sea.WaveTime - t0 > 6, $"the wave clock runs with the server ({sea.WaveTime - t0:0.0} s)");
                 Check(hi - lo > 0.1 * s.Height * factor, $"she heaves with the waves: {lo:0.00} .. {hi:0.00} blocks");
-                Check(worstApplied < 1e-9, "her height is the still-water level plus the heave");
+                Check(worstApplied < 1e-9, $"her height is the still-water level, less what water in her puts her down ({deepest:g2} at most), plus the heave ({worstApplied:e1} off)");
                 Check(outside < 1e-9, $"the heave is the ship's answer to the shared waves (at the shelter read here, worst {worstAgain:e1}; " +
                     $"outside the band of shelters {fLo:0.0000} .. {fHi:0.0000} seen here {outside:e1}{(ship.Waves.Surf != null ? "; a beach's surf under her" : "")})");
                 Check(Math.Abs(ship.BaseY - surface) < 0.05, $"the still-water level stays at the surface ({ship.BaseY - surface:0.000})");
@@ -535,7 +557,7 @@ namespace Hansa
             Check(mod.Config.SailByWind && Math.Abs(beamAngle - 90) < 1 && beamSide < 0 && beamTarget > 3,
                 $"sailing by the wind: a strong breeze on the port beam, her sails good for {beamTarget:0.0} b/s ({Sailing.Point(beamAngle, def.Sailing)})");
             ship.Anchored = false;
-            ship.SailSet = 2;
+            ship.SailSet = ship.Steps.Full;
             var start = ship.Pos.XYZ;
             double startBase = ship.BaseY;
             // (22 October 2026, the user: "Items cannot be dropped and picked on ship - they fall through") as she gets
@@ -616,7 +638,7 @@ namespace Hansa
                     ship.Rudder = 0;
                     ship.Pos.Yaw = (float)yaw;
                     ship.TeleportToDouble(sx, wy, sz);
-                    ship.SailSet = 2;
+                    ship.SailSet = ship.Steps.Full;
                     ship.Anchored = false;
                     int t3 = 0;
                     double x3 = 0;
@@ -723,6 +745,36 @@ namespace Hansa
         }
 
         /// <summary>
+        /// Sailing on, only what's new under her is looked at (<see cref="OpenWater"/>): the answer must be the whole check's
+        /// at every step, with a rock put in her way after she had looked, and after it's gone again.
+        /// </summary>
+        void OpenWaterAhead(ShipDefinition def, EntityShip ship, Block stone)
+        {
+            var ba = sapi.World.BlockAccessor;
+            var from = new EntityPos().SetFrom(ship.Pos);
+            // ahead, astern or to a side: wherever the test's pool leaves her 5 blocks
+            var (fx, fz) = Enumerable.Range(0, 4).Select(q => (X: Math.Sin(from.Yaw + q * Math.PI / 2), Z: Math.Cos(from.Yaw + q * Math.PI / 2)))
+                .FirstOrDefault(d => Enumerable.Range(0, 11).All(n => EntityShip.CheckPose(sapi.World, def, from.X + d.X * n / 2, ship.FloatY, from.Z + d.Z * n / 2, from.Yaw, from.Dimension) == EntityShip.PoseState.Clear));
+            var first = def.HullSamples.Select(p => { ShipFrame.ToWorld(from.Yaw, p[0], p[1], p[2], out double x, out double y, out double z); return (X: x, Y: y, Z: z); })
+                .OrderByDescending(p => p.X * fx + p.Z * fz).First();
+            var rock = new BlockPos((int)Math.Floor(from.X + first.X + fx * 3), (int)Math.Floor(ship.FloatY + first.Y), (int)Math.Floor(from.Z + first.Z + fz * 3), from.Dimension);
+            int was = ba.GetBlock(rock, BlockLayersAccess.Solid).Id, wrong = 0, clear = 0, blocked = 0;
+            for (int n = 0; n < 60; n++)
+            {
+                if (n == 10) ba.SetBlock(stone.Id, rock);
+                if (n == 45) ba.SetBlock(was, rock);
+                double x = from.X + fx * (n % 45) * 0.1, z = from.Z + fz * (n % 45) * 0.1;
+                var whole = EntityShip.CheckPose(sapi.World, def, x, ship.FloatY, z, from.Yaw, from.Dimension);
+                var quick = ship.PoseToward(x, z, from.Yaw);
+                if (quick != whole) wrong++;
+                if (quick == EntityShip.PoseState.Clear) { clear++; ship.Pos.X = x; ship.Pos.Z = z; }
+                else blocked++;
+            }
+            ship.Pos.SetFrom(from);
+            Check(wrong == 0 && clear > 30 && blocked > 5, $"her way ahead: the quick look answers as the whole check does ({clear} clear, {blocked} blocked, {wrong} wrong)");
+        }
+
+        /// <summary>
         /// Lying against a rock she can be worked off (as long as she touches nothing new) and the rock dug out (the hull
         /// protection only stops things being put inside her); plants inside her hull are cleared, the water stays.
         /// </summary>
@@ -736,7 +788,7 @@ namespace Hansa
                 return new BlockPos((int)Math.Floor(ship.Pos.X + wx), (int)Math.Floor(ship.BaseY + wy), (int)Math.Floor(ship.Pos.Z + wz), ship.Pos.Dimension);
             }
             // a rock right at a hull sample on her starboard side at the waterline, as if she'd been left lying on it
-            var sample = def.HullSamples.Where(p => Math.Abs(p[1] - 0.25) < 1e-6 && p[2] > 2).OrderBy(p => Math.Abs(p[0])).First();
+            var sample = def.HullSamples.Where(p => Math.Abs(p[1] - 0.25) < 0.2 && p[2] > 2).OrderBy(p => Math.Abs(p[0])).ThenBy(p => Math.Abs(p[1] - 0.25)).First();
             var rock = At(sample[0], sample[1], sample[2]);
             ba.SetBlock(stone.Id, rock);
             Check(EntityShip.CheckPose(sapi.World, def, ship.Pos.X, ship.BaseY, ship.Pos.Z, ship.Pos.Yaw, ship.Pos.Dimension) == EntityShip.PoseState.Blocked,
@@ -754,6 +806,8 @@ namespace Hansa
             Check(!mod.MayPlaceOrBreak(inside), "nothing can be put inside her hull");
             ba.SetBlock(0, rock);
             ba.SetBlock(0, rock2);
+
+            OpenWaterAhead(def, ship, stone);
 
             // seaweed: one inside her hull under the hold's floor, one beside her
             var weed = sapi.World.GetBlock(new AssetLocation("game", "seaweed-section"));
@@ -961,6 +1015,17 @@ namespace Hansa
                     lb.GetLightHsv(sapi.World.BlockAccessor, null, p.Stack)?[2] > 0 &&
                     p.Parts[0].Block.EndsWith(l.Get(p.Mount).Hang == "up" ? "-up" : "-down"));
                 Check(allLit, $"her {lights.Count} lanterns on their hooks as a new ship has them: each a light ({lights.FirstOrDefault()?.Parts[0].Block}), hanging or standing as its hook is, not solid");
+                var absent = def.StartPieces.Where(sp => sp.Mount?.StartsWith("f:") == true && ship.Pieces.At(sp.Mount) == null).Select(sp => sp.Block + " " + sp.Mount).ToList();
+                Check(absent.Count == 0, $"what a new ship has on her floors stands there ({string.Join(", ", absent)})");
+                if (def.FloorPlaces != null)
+                {
+                    var planks = new ItemStack(B("planks-oak-ud"));
+                    var open = l.Floors.Where(m => m.Level == 0 && !ship.Pieces.Taken(m.Id)).ToList();
+                    var no = open.Select(m => (m.Id, Why: ship.PlaceProblem(PlanOn(m, planks), true), By: ship.LastPlacementObstacle)).Where(q => q.Why != null).ToList();
+                    // (a lantern hanging down to there, the handle of a gun on the rail: she keeps those)
+                    var hers = no.Where(q => q.Why == "ships:piece-taken" || q.By?.StartsWith("fixture") == true).ToList();
+                    Check(open.Count > 200 && hers.Count < 10 && no.Count == hers.Count, $"a block can be put on each free block of her floors: {open.Count - no.Count} of {open.Count} (not: {string.Join("; ", no.Take(20).Select(q => q.Id + " " + q.Why + " " + q.By))})");
+                }
                 // (0.1.0-dev.7, note 43: "lanterns does not have light") each gives her a light (the point light her client
                 // adds) at it (its glass drawn with her glass: offline, SeeThroughFaces)
                 int shining = 0;
@@ -1357,7 +1422,7 @@ namespace Hansa
                     Check(ship.PaintWith(kslot, null, false, zone.Code, null, out _, out _, out _) == null && ship.Paint.Of(zone.Code) == null,
                         "a knife scrapes it back to how she was built");
                 }
-                var carving = plan.Zone("stern-carvings") ?? plan.Zones.FirstOrDefault(z => z.Kind == "carving");
+                var carving = plan.Zone("stern-carvings") ?? plan.Zones.FirstOrDefault(z => z.Kind == "carving") ?? plan.Zones.FirstOrDefault(ShipPaint.Gildable);
                 var gold = I("metalplate-gold");
                 if (carving != null && gold != null)
                 {
@@ -1480,14 +1545,16 @@ namespace Hansa
             {
                 int keep = ship.SailSet;
                 ship.SailSet = 0;
-                string e1 = ship.WorkSails(true); int s1 = ship.SailSet;
-                string e2 = ship.WorkSails(true); int s2 = ship.SailSet;
-                string e3 = ship.WorkSails(true);
-                string e4 = ship.WorkSails(false); int s4 = ship.SailSet;
-                ship.WorkSails(false);
-                string e5 = ship.WorkSails(false); int s5 = ship.SailSet;
-                Check(e1 == null && s1 == 1 && e2 == null && s2 == 2 && e3 == "ships:pinrail-full" && e4 == null && s4 == 1 && e5 == "ships:pinrail-furled" && s5 == 0,
-                    $"a pin rail sets sail furled → half → full ({s1}, {s2}, then {e3}) and takes it in ({s4}, then {e5} at {s5})");
+                var worked = new List<string>();
+                string last = null;
+                foreach (bool more in new[] { true, false })
+                {
+                    while ((last = ship.WorkSails(more)) == null && worked.Count < 20) worked.Add(ship.Steps.Name(ship.SailSet).Substring("ships:sails-".Length));
+                    worked.Add(last);
+                }
+                int full = ship.Steps.Full;
+                Check(worked.Count == 2 * full + 2 && worked[full - 1] == "full" && worked[full] == "ships:pinrail-full" && worked[^2] == "furled" && last == "ships:pinrail-furled" && ship.SailSet == 0,
+                    $"a pin rail sets her sail step by step and takes it in ({string.Join(", ", worked)})");
                 ship.SailSet = keep;
                 var rails = def.Fixtures.Where(f => f.Type == "pinrail").ToList();
                 // (the generator puts them in: a sel box over each, so clicking there isn't a gun's or the bulwark's)
@@ -1598,11 +1665,12 @@ namespace Hansa
             if (def.Fixture("bed-captain") != null) Check(ship.GetSeat("bunk:bed-captain") != null, "the captain's bed is a bunk");
             // the ship's firehearth (0.3.6): the vanilla firepit it's drawn with is in the game, its bricks stand solid round
             // the fire (nobody steps into it), in the forecastle (the fire itself: HearthWorks)
+            // (the nao's stands in her open waist: no room round it, HearthRoom)
             var hearthF = def.Fixture("hearth");
             if (hearthF != null)
                 Check(sapi.World.GetBlock(new AssetLocation(hearthF.Block ?? "")) is Block pit && pit.Id != 0 && hearthF.Fire?.Length == 3 &&
-                      ship.Grid.SolidAt(hearthF.Fire[0], hearthF.Fire[1], hearthF.Fire[2]) && def.RoomAt(hearthF.Pos[0], hearthF.Pos[1] + 0.5, hearthF.Pos[2])?.Code == "forecastle",
-                    $"the firehearth in the forecastle: a vanilla firepit to stand in it ({hearthF.Block}), its bricks solid round the fire");
+                      ship.Grid.SolidAt(hearthF.Fire[0], hearthF.Fire[1], hearthF.Fire[2]) && def.RoomAt(hearthF.Pos[0], hearthF.Pos[1] + 0.5, hearthF.Pos[2])?.Code == HearthRoom(def),
+                    $"the firehearth in the {HearthRoom(def) ?? "waist"}: a vanilla firepit to stand in it ({hearthF.Block}), its bricks solid round the fire");
             // her figurehead and her name
             var fh = def.Fixtures.FirstOrDefault(f => f.Type == "figurehead");
             // (0.3.9, note 66: no figurehead on hull R)
@@ -1955,7 +2023,8 @@ namespace Hansa
             {
                 Check(ship.Water > 1 && ship.WaterRate > 0.05, $"water comes in through the hole: {ship.Water:0.0} t in 10 s ({ship.WaterRate * 1000:0} l/s)");
                 Check(ship.Sinkage > 0.002 && Math.Abs(ship.Pos.Y - (ship.BaseY - ship.Sinkage + ship.Heave)) < 1e-9 &&
-                      ship.WatchedAttributes.GetTreeAttribute("ships")?.GetDouble("sink") == ship.Sinkage,
+                      // (sent a fifth of a second on, and only when it has changed by 0.002)
+                      Math.Abs((ship.WatchedAttributes.GetTreeAttribute("ships")?.GetDouble("sink") ?? 0) - ship.Sinkage) < 0.004,
                     $"she floats deeper for it ({ship.Sinkage:0.000}), on the server as on clients");
                 Check(ship.ListAngle < 0, $"and lists to port, where it came in ({ship.ListAngle * GameMath.RAD2DEG:0.00}°)");
                 // (18 October 2026) a heavy load for her size: the carrack's 150 t, or 40 % of a smaller ship's reserve buoyancy
@@ -2009,11 +2078,11 @@ namespace Hansa
                     var inv2 = new InventoryGeneric(2, "ships-selftest-caulk", "0", sapi);
                     inv2[0].Itemstack = new ItemStack(sapi.World.GetItem(new AssetLocation("game", "flaxfibers")), 1);
                     string m2 = ship.Repair(i, inv2.ToList(), "game:flaxfibers", false, out var none, out _);
-                    inv2[1].Itemstack = new ItemStack(sapi.World.GetItem(new AssetLocation("game", "resin")), 4);
-                    string m3 = ship.Repair(i, inv2.ToList(), "game:flaxfibers", false, out var caulk, out _);
-                    Check(none == null && m2 == "ships:repair-needs" && caulk?.What == "caulk" && inv2[0].Empty && inv2[1].StackSize == 3 &&
-                          ship.StateOfPart(i) == PartState.Sound && ship.Repair(i, inv2.ToList(), "game:resin", false, out _, out _) == "ships:repair-nothing",
-                        $"its seams caulked with flax fibres and resin (not without the resin: {m2}); then it's sound and needs nothing");
+                    inv2[1].Itemstack = new ItemStack(sapi.World.GetItem(new AssetLocation("ships", "tarredoakum")), 4);
+                    string m3 = ship.Repair(i, inv2.ToList(), "ships:tarredoakum", false, out var caulk, out _);
+                    Check(none == null && m2 == "ships:repair-needs" && caulk?.What == "caulk" && inv2[0].StackSize == 1 && inv2[1].StackSize == 3 &&
+                          ship.StateOfPart(i) == PartState.Sound && ship.Repair(i, inv2.ToList(), "ships:tarredoakum", false, out _, out _) == "ships:repair-nothing",
+                        $"SH-0050: its seams caulked with tarred oakum (not with dry flax fibres: {m2}); then it's sound and needs nothing");
                     }
 
                     // two at the pump's brake bring the water down
@@ -2158,6 +2227,21 @@ namespace Hansa
                 sailor.TryMount(ship.GetOrCreateDeckSeat("ships-selftest-sailor", b[0], b[1], b[2]));
             }
             Check(stowed && sailor?.MountedOn is DeckSeat, "a carrack in a deep pool with a rowing boat on her gallows, a chest in her hold and someone aboard");
+            // (SH-0056) a teleport of one aboard takes them off her deck; it doesn't carry her along
+            if (chickenType != null)
+            {
+                var b = def.BoardPoints[0];
+                ship.LocalToWorld(b[0], b[1], b[2], out double px, out double py, out double pz);
+                var visitor = (EntityAgent)sapi.World.ClassRegistry.CreateEntity(chickenType);
+                visitor.Pos.SetPos(px, py, pz);
+                sapi.World.SpawnEntity(visitor);
+                bool aboard = visitor.TryMount(ship.GetOrCreateDeckSeat("ships-selftest-visitor", b[0], b[1], b[2]));
+                var before = ship.Pos.XYZ;
+                visitor.TeleportToDouble(px + 40, py + 10, pz);
+                Check(Patches.TeleportOffDeckPatched && aboard && visitor.MountedOn == null && !ship.Teleporting && ship.Pos.XYZ.SquareDistanceTo(before) < 1e-6,
+                    "a teleport of one aboard takes them off her deck and leaves her where she is");
+                visitor.Die(EnumDespawnReason.Removed);
+            }
             // and her hearth burning (lit with a torch: it catches at the next burn tick)
             if (ship.HearthInv != null)
             {
@@ -2290,7 +2374,7 @@ namespace Hansa
                             WaitFor(() => false, 1.5, ___ =>
                             {
                                 Check(Math.Abs(ship.YawRate) < 1e-3, $"0.3.25: let go, she stops turning ({ship.YawRate * GameMath.RAD2DEG:0.00}°/s)");
-                                ship.SailSet = 2;
+                                ship.SailSet = ship.Steps.Full;
                                 WaitFor(() => !ship.Crawl, 2, off =>
                                 {
                                     Check(off, "0.3.25: setting sail takes her off the sweeps");
@@ -2311,6 +2395,7 @@ namespace Hansa
         }
 
         /// <summary>The gun pool (GunZ0..GunZ1 on the far side of the first one), its water's surface at wy.</summary>
+        Cuboidi gunPool;
         void BuildGunPool(BlockPos spawn, double wy)
         {
             var water = sapi.World.GetBlock(new AssetLocation("game", "water-still-7"));
@@ -2319,6 +2404,7 @@ namespace Hansa
             var bp = new BlockPos(0);
             int surf = (int)Math.Floor(wy), floor = surf - GunDepth;
             int x0 = spawn.X - 45, x1 = spawn.X + 45, z0 = spawn.Z - GunZ1, z1 = spawn.Z - GunZ0;
+            gunPool = new Cuboidi(x0, floor, z0, x1, surf, z1);
             for (int x = x0; x <= x1; x++)
                 for (int z = z0; z <= z1; z++)
                 {
@@ -2365,7 +2451,7 @@ namespace Hansa
                         else ba.SetBlock(0, bp);
                     }
                 }
-            Log($"gun pool built {x1 - x0 + 1} x {z1 - z0 + 1}, {surf - floor} deep");
+            Log($"gun pool built {x1 - x0 + 1} x {z1 - z0 + 1} from {x0}, {z0}, {surf - floor} deep");
             var type = sapi.World.GetEntityType(new AssetLocation("ships", cfg.Ship));
             double sz = spawn.Z - 58 + 0.5, sx = spawn.X + 0.5;
             EntityShip Launch(double z)
@@ -2448,16 +2534,20 @@ namespace Hansa
                 // that strikes her (checked with the chicken's shot, below), and fires again only after its own short reload
                 var swivel = def.Fixtures.Where(f => f.Swivel).FirstOrDefault(f => Math.Sign(f.Out[2]) == Math.Sign(shooter.WorldToLocal(target.Pos.X, target.Pos.Y, target.Pos.Z).Z));
                 CannonShots.Ball sb = null;
-                string swErr = null, swAgain = null;
+                string swErr = null, swAgain = null, swAsked = null;
                 bool swArc = false;
                 GunLay swLay = default, swPast = default;
                 if (swivel != null)
                 {
-                    shooter.SetGunLay(swivel, new GunLay(40, 12));
+                    // (a design's own swivels have their own arc: the nao's versos' forks, 30° each way)
+                    GunLaying.Limits(swivel, out _, out float swT, out _, out float swE);
+                    double askT = Math.Min(40, swT - 5), askE = Math.Min(12, swE - 2);
+                    shooter.SetGunLay(swivel, new GunLay(askT, askE));
                     var within = shooter.GunLayNow(swivel);
                     shooter.SetGunLay(swivel, new GunLay(120, 50));
                     swPast = shooter.GunLayNow(swivel);
-                    swArc = Math.Abs(within.Train - 40) < 0.01 && Math.Abs(within.Elevation - 12) < 0.01 && Math.Abs(swPast.Train - 100) < 0.01 && swPast.Elevation <= 40;
+                    swAsked = $"{askT:0}° by {askE:0}°";
+                    swArc = Math.Abs(within.Train - askT) < 0.01 && Math.Abs(within.Elevation - askE) < 0.01 && Math.Abs(swPast.Train - swT) < 0.01 && swPast.Elevation <= swE;
                     target.LocalToWorld(swivel.Pos[0], swivel.Pos[1] + 0.2, -swivel.Pos[2], out double ax, out double ay, out double az);
                     var tl = shooter.WorldToLocal(ax, ay, az);
                     GunLaying.MuzzleLocal(swivel, new GunLay(0, 0), out var sm, out _);
@@ -2513,7 +2603,7 @@ namespace Hansa
                             double greatKj = Ballistics.Energy(def.Cannon, def.Cannon.ShotMass, v);
                             Check(swArc && swErr == null && sb != null && Math.Abs(sb.Mass - swivel.Shot) < 1e-6 && struck != null && struck.Energy < greatKj / 4 &&
                                   swAgain == "ships:gun-reloading" && swivel.Reload < def.Cannon.Cooldown,
-                                $"her swivel gun {swivel.Code}: laid 40° by 12° as asked, past its arc (120°, 50°) only to {swPast}; laid at the other ship's rail ({swLay}) it fires ({swErr ?? "ok"}) " +
+                                $"her swivel gun {swivel.Code}: laid {swAsked} as asked, past its arc (120°, 50°) only to {swPast}; laid at the other ship's rail ({swLay}) it fires ({swErr ?? "ok"}) " +
                                 $"a {sb?.Mass} kg ball that strikes her ({string.Join(", ", rs.Select(r => r.What))}; {struck?.Energy:0.0} kJ there, a great gun's {greatKj:0} at its muzzle); " +
                                 $"again at once: {swAgain}, ready again in {swivel.Reload} s (a great gun {def.Cannon.Cooldown} s)");
                         }
@@ -2631,7 +2721,7 @@ namespace Hansa
                     using (var ms = new System.IO.MemoryStream())
                     {
                         ship.WatchedAttributes.ToBytes(new System.IO.BinaryWriter(ms));
-                        tree.FromBytes(new System.IO.BinaryReader(new System.IO.MemoryStream(ms.ToArray())));
+                        tree.FromBytes(ms.ToArray());
                     }
                     var saved = tree.GetTreeAttribute("hansaGuns")?.GetBytes("lay");
                     var copy = (EntityShip)sapi.World.ClassRegistry.CreateEntity(type);
@@ -3055,7 +3145,7 @@ namespace Hansa
                 int gunsWant = def.Fixtures.Count(f => f.Type == "gun" && !f.Swivel && (!def.GunPlaceOf.TryGetValue(f.Code, out var gp) || gp.StartsLaid));
                 Check(guns == gunsWant && rep.Guns == gunsWant, $"her {gunsWant} bronze guns are there as blocks ({plan.Guns.Count(s => s.InWreck)} in her, {plan.Guns.Count(s => !s.InWreck)} tumbled onto the seabed; {guns} found)");
                 // the water (under the pool's surface): still in her blocks (they don't push it out), and round her where
-                // nothing was put
+                // nothing was put (inside the pool's walls: a nao's masts lie across them)
                 int sy = (int)Math.Floor(surface);
                 bool Wet(int x, int y, int z) => ba.GetBlock(new BlockPos(x, y, z, 0), BlockLayersAccess.Fluid)?.IsLiquid() == true;
                 // (every 50th block of a carrack's wreck; of a smaller one, every 25th)
@@ -3065,16 +3155,20 @@ namespace Hansa
                 var taken = new HashSet<long>(plan.Blocks.Keys);
                 foreach (var s in plan.Containers.Concat(plan.Extra).Concat(plan.Guns).Concat(plan.Sediment)) if (s != null) taken.Add(WreckPlan.Key(s.X, s.Y, s.Z));
                 int free = 0, freeDry = 0;
-                for (int x = plan.MinX; x <= plan.MaxX; x += 3)
-                    for (int z = plan.MinZ; z <= plan.MaxZ; z += 3)
+                Vec3i dryFrom = null, dryTo = null;
+                for (int x = Math.Max(plan.MinX, gunPool.X1 + 1); x <= Math.Min(plan.MaxX, gunPool.X2 - 1); x += 3)
+                    for (int z = Math.Max(plan.MinZ, gunPool.Z1 + 1); z <= Math.Min(plan.MaxZ, gunPool.Z2 - 1); z += 3)
                         for (int y = plan.MinY; y <= Math.Min(plan.MaxY, sy); y += 2)
                         {
                             if (taken.Contains(WreckPlan.Key(x, y, z)) || ba.GetBlock(new BlockPos(x, y, z, 0), BlockLayersAccess.Solid).Id != 0) continue;
                             free++;
-                            if (!Wet(x, y, z)) freeDry++;
+                            if (Wet(x, y, z)) continue;
+                            freeDry++;
+                            (dryFrom ??= new Vec3i(x, y, z)).Set(Math.Min(dryFrom.X, x), Math.Min(dryFrom.Y, y), Math.Min(dryFrom.Z, z));
+                            (dryTo ??= new Vec3i(x, y, z)).Set(Math.Max(dryTo.X, x), Math.Max(dryTo.Y, y), Math.Max(dryTo.Z, z));
                         }
                 Check(some.Count > 20 && dry == 0 && free > 100 && freeDry == 0,
-                    $"the water stays: in her blocks' empty cells ({some.Count - dry} of {some.Count} looked at), and round her ({free - freeDry} of {free})");
+                    $"the water stays: in her blocks' empty cells ({some.Count - dry} of {some.Count} looked at), and round her ({free - freeDry} of {free})" + (freeDry > 0 ? $": dry from {dryFrom} to {dryTo}" : ""));
                 // breaking a wreck block: part of its raw materials, never the block
                 var codes = WreckDrops.Table.Values.SelectMany(d => d).Select(d => d.Code).ToHashSet();
                 // (20 October 2026) the one with the most timber: a caravel's first block of 40 cells may hold two kinds of oak
@@ -3194,7 +3288,7 @@ namespace Hansa
             var type = sapi.World.GetEntityType(new AssetLocation("ships", cfg.Ship));
             var plaque = def.Fixtures.FirstOrDefault(f => f.Type == "plaque");
             Check(plaque?.Sel != null && EntityShip.GuestMayUse(plaque) && def.KeepClear.Any(k => k.What == "plaque"),
-                $"the carrack has the bronze plaque for her crew list ({plaque?.Code}), readable by anyone, kept clear");
+                $"she has the bronze plaque for her crew list ({plaque?.Code}), readable by anyone, kept clear");
             var ship = (EntityShip)sapi.World.ClassRegistry.CreateEntity(type);
             ship.Pos.SetPos(spawn.X - 25.5, wy, spawn.Z + 0.5);
             ship.Pos.Yaw = (float)(Math.PI / 2);
@@ -3220,7 +3314,7 @@ namespace Hansa
                   ship.WatchedAttributes.GetTreeAttribute(EntityShip.CrewKey)?.Count == 2,
                 $"her last captain can't leave; a captain makes others captains or not; anyone leaves ({e6}, {e7}, {e8}, {e9}, {e10}); synced");
             ship.Anchored = false;
-            ship.SailSet = 2;
+            ship.SailSet = ship.Steps.Full;
             var l = def.DamageParts;
             // ((23 October 2026) her lowest panel under the waterline amidships: the caravel's bottom row is fixed, her lowest
             // panels' middles 1.4 under it, and none 1.5 under it threw here and left the server running)
@@ -3300,7 +3394,7 @@ namespace Hansa
 
         void HearthWorks(HansaMod mod, ShipDefinition def, BlockPos spawn, double wy, Action then)
         {
-            try { HearthInteractionWorks(mod, def, spawn, wy, () => HearthBurns(mod, def, spawn, wy, then)); }
+            try { HearthInteractionWorks(mod, def, spawn, wy, () => SecurityWorks(mod, def, spawn, wy, () => HearthBurns(mod, def, spawn, wy, then))); }
             catch (Exception e) { Check(false, "firepit interaction setup: " + e); HearthBurns(mod, def, spawn, wy, then); }
         }
 
@@ -3405,11 +3499,12 @@ namespace Hansa
                     // ((26 October 2026, caravel note 105) the caravel's galley is open to the waist under her quarterdeck, as the
                     // user built it: no closed room, so its warmth reaches those by it (3.5 blocks, the open falloff), the deck
                     // overhead keeping the rain off; the carracks' hearth in the forecastle, a closed room)
-                    bool closed = def.Code.StartsWith("carrack");
-                    string hearthRoom = closed ? "forecastle" : "steerage";
-                    bool place = closed ? sheltered : !sheltered && ShipShelter.Covered(cook);
+                    // (the nao's in her waist under the open sky)
+                    string hearthRoom = HearthRoom(def);
+                    bool closed = hearthRoom == "forecastle", open = hearthRoom == null;
+                    bool place = closed ? sheltered : !sheltered && (open || ShipShelter.Covered(cook));
                     Check(place && ShipShelter.Room(cook)?.Code == hearthRoom && warm > 5 && waist == 0,
-                        $"while it burns the {hearthRoom} is warm: {warm:0.0} of its 10 for someone by it there ({(closed ? "a closed room" : "an open galley under the deck above")}); none on the waist ({waist:0.0})");
+                        $"while it burns the {hearthRoom ?? "waist by it"} is warm: {warm:0.0} of its 10 for someone by it there ({(closed ? "a closed room" : open ? "in the open" : "an open galley under the deck above")}); none at the gates ({waist:0.0})");
                     WaitFor(() => !ship.Fire.IsBurning, 30, wentOut =>
                     {
                         double burnt = (sapi.World.ElapsedMilliseconds - lit) / 1000.0;
@@ -3447,7 +3542,7 @@ namespace Hansa
                             using (var ms = new System.IO.MemoryStream())
                             {
                                 ship.WatchedAttributes.ToBytes(new System.IO.BinaryWriter(ms));
-                                tree.FromBytes(new System.IO.BinaryReader(new System.IO.MemoryStream(ms.ToArray())));
+                                tree.FromBytes(ms.ToArray());
                             }
                             var copy = (EntityShip)sapi.World.ClassRegistry.CreateEntity(type);
                             if (tree.GetTreeAttribute("hansaHearth") is ITreeAttribute h) copy.WatchedAttributes["hansaHearth"] = h;
@@ -3487,8 +3582,12 @@ namespace Hansa
             });
         }
 
+        bool tarBurned;
+
         void Finish()
         {
+            // (SH-0050) the tar pits last: they move the calendar on by days
+            if (!tarBurned && (string.IsNullOrEmpty(cfg.Only) || cfg.Only == "tar")) { tarBurned = true; TarPits(Finish); return; }
             Log(failures == 0 ? "ALL OK" : $"{failures} FAILED");
             if (cfg.Shutdown) sapi.Event.RegisterCallback(_ => sapi.Server.ShutDown(), 1000);
         }

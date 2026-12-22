@@ -8,7 +8,7 @@ $root = Split-Path $PSScriptRoot -Parent
 if (!$ModBuild) { $ModBuild = Join-Path $root 'bin/Debug/mod' }
 $run = Join-Path $root ('testserver/' + $RunName)
 if (Test-Path -LiteralPath $run) { throw "Use a fresh RunName: $run" }
-$vs = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Vintagestory'
+$vs = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Vintagestory-1.23.0-pre.4'
 New-Item -ItemType Directory -Path "$run/Mods/Hansa", "$run/Mods/Sea", "$run/ModConfig" -Force | Out-Null
 Copy-Item -Path "$ModBuild/*" -Destination "$run/Mods/Hansa" -Recurse
 Add-Type -AssemblyName System.IO.Compression.FileSystem

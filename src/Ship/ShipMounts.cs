@@ -575,6 +575,9 @@ namespace Hansa
                         Box("gate", b[0] - 0.25, b[1], inb < 0 ? b[2] - reach : b[2], b[3] + 0.25, b[4] + 0.5, inb < 0 ? b[5] : b[5] + reach);
                         break;
                     case "hatch":
+                        // (19 December 2026) with her floors planned block by block only the hatch itself: any free block beside
+                        // it takes something (the author, note 70 and 19 December), the stair under it keeps its own landing
+                        if (def.FloorPlaces != null) { Box("hatch", s ?? b, 0, 0.5); break; }
                         Box("hatch", s ?? b, 0.75, 0.5);
                         if ((s ?? b) is double[] hb) Margin("hatch", hb, new[] { hb[0] - 0.75, hb[1], hb[2] - 0.75, hb[3] + 0.75, hb[4] + 1.5, hb[5] + 0.75 });
                         break;
@@ -599,7 +602,9 @@ namespace Hansa
                         Box("binnacle", s, 0.3);
                         break;
                     case "hearth":
-                        Box("hearth", b ?? s, 0.5);
+                        // (19 December 2026) on the ship's grid it stands in its own cell, as a mast does: what's beside it
+                        // goes right up to it, and the cook's room is the design's to keep
+                        Box("hearth", b ?? s, def.BlockGrid?.Origin?.Length >= 3 ? 0 : 0.5);
                         break;
                     case "attach" when f.Kind == "plate":
                         // ((24 October 2026, caravel note 70: "every deck symmetric, any unoccupied spot allows placement") her
@@ -623,9 +628,21 @@ namespace Hansa
                 foreach (var e in new[] { l.ExitBottom, l.ExitTop })
                 {
                     if (e == null || l.Outside && e == l.ExitBottom) continue;
-                    Box("ladder", e[0] - 0.75, e[1], e[2] - 0.75, e[0] + 0.75, e[1] + 2, e[2] + 0.75);
+                    double by = def.FloorPlaces != null ? 0.6 : 0.75;
+                    Box("ladder", e[0] - by, e[1], e[2] - by, e[0] + by, e[1] + 2, e[2] + by);
                 }
-                if (!l.Outside && l.Bottom != null && l.Top != null)
+                if (!l.Outside && l.Bottom != null && l.Top != null && def.FloorPlaces != null)
+                {
+                    // (ratlines lean in from her side to the mast: the way up them, a block at a time, not all the deck under them)
+                    int n = Math.Max(1, (int)Math.Ceiling(l.Top[1] - l.Bottom[1]));
+                    double[] On(double t) => new[] { l.Bottom[0] + t * (l.Top[0] - l.Bottom[0]), l.Bottom[1] + t * (l.Top[1] - l.Bottom[1]), l.Bottom[2] + t * (l.Top[2] - l.Bottom[2]) };
+                    for (int i = 0; i < n; i++)
+                    {
+                        double[] u = On((double)i / n), v = On((i + 1.0) / n);
+                        Box("ladder", Math.Min(u[0], v[0]) - 0.6, u[1], Math.Min(u[2], v[2]) - 0.6, Math.Max(u[0], v[0]) + 0.6, v[1] + 1.9, Math.Max(u[2], v[2]) + 0.6);
+                    }
+                }
+                else if (!l.Outside && l.Bottom != null && l.Top != null)
                     Box("ladder", Math.Min(l.Bottom[0], l.Top[0]) - 0.6, Math.Min(l.Bottom[1], l.Top[1]), Math.Min(l.Bottom[2], l.Top[2]) - 0.6,
                         Math.Max(l.Bottom[0], l.Top[0]) + 0.6, Math.Max(l.Bottom[1], l.Top[1]) + 1.9, Math.Max(l.Bottom[2], l.Top[2]) + 0.6);
             }
@@ -821,6 +838,7 @@ namespace Hansa
                     floor[(deck.Code, m.I, m.K, 0)] = m;
                 }
                 // a block up (and two) over each, where she has the room: a piece put on one standing there
+                var tall = Def.FloorPlaces?.GetValueOrDefault(deck.Code)?.ToDictionary(c => (c[0], c[1]), c => c[2]);
                 foreach (var m in best)
                 {
                     var under = m;
@@ -828,7 +846,7 @@ namespace Hansa
                     {
                         double y = m.Y + level;
                         if (y + 1 > g.MaxY - 1e-6) break;
-                        if (g.Collides(m.X + 0.01, y + 0.01, m.Z + 0.01, m.X + 0.99, y + 0.99, m.Z + 0.99)) break;
+                        if (tall != null ? level > tall.GetValueOrDefault((m.I, m.K)) : g.Collides(m.X + 0.01, y + 0.01, m.Z + 0.01, m.X + 0.99, y + 0.99, m.Z + 0.99)) break;
                         if (ClearHit(m.X, y, m.Z, m.X + 1, y + 1, m.Z + 1) != null) break;
                         var s = new MountPoint
                         {
@@ -860,6 +878,7 @@ namespace Hansa
             double xa = Math.Max(deck.X0, g.OX), xb = Math.Min(deck.X1, g.MaxX);
             int i0 = (int)Math.Ceiling(xa - ox - 1e-9), i1 = (int)Math.Floor(xb - ox - 1 + 1e-9);
             int k0 = (int)Math.Ceiling(g.OZ - oz - 1e-9), k1 = (int)Math.Floor(g.MaxZ - oz - 1 + 1e-9);
+            var plan = Def.FloorPlaces == null ? null : Def.FloorPlaces.TryGetValue(deck.Code, out var cells) ? cells.Select(c => (c[0], c[1])).ToHashSet() : new HashSet<(int, int)>();
             for (int i = i0; i <= i1; i++)
             {
                 double x0 = ox + i;
@@ -868,12 +887,12 @@ namespace Hansa
                 {
                     double z0 = oz + k;
                     int ck = Cell(z0, g.OZ);
-                    bool free = FloorFree(ci, j0, ck, n);
+                    bool free = plan?.Contains((i, k)) ?? FloorFree(ci, j0, ck, n);
                     if (!free && !(collect && FloorUnder(ci, j0, ck, n))) continue;
                     // (0.3.17: kept clear only for a fixture's margin, or by something standing on air near it (a binnacle's
                     // bowl, a tread): no floor place, but a wall piece's place at the deck's edge may stand on its side)
                     // (or something of hers or a fixture standing in it, a binnacle at a castle's front: its side may still be free)
-                    bool margin = !free || ClearHit(x0, y, z0, x0 + 1, y + 1, z0 + 1) != null || TreadNear(ci, j0, ck, n);
+                    bool margin = !free || ClearHit(x0, y, z0, x0 + 1, y + 1, z0 + 1) != null || plan == null && TreadNear(ci, j0, ck, n);
                     if (margin && !collect) continue;
                     var room = Def.RoomAt(x0 + 0.5, y + 0.5, z0 + 0.5);
                     if (margin)

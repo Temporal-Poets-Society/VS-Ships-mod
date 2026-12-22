@@ -47,7 +47,6 @@ namespace Hansa
             Check(elk!=null && ShipTethers.IsPost(post) && post.Parts[0].Block.Contains("-empty-"),"155: an ordinary vanilla fence item places a native disconnected RopeTieable post on a chosen deck cell ("+(postError??"ok")+")");
             if(elk==null || post==null) return;
             ship.LocalToWorld(.5,ship.Def.DeckY+.15,0,out double x,out double y,out double z);elk.Pos.SetPos(x,y,z);sapi.World.SpawnEntity(elk);
-            DeckCreatures.TestTrace[elk.EntityId]="no controlled-physics tick";
             var manager=sapi.ModLoader.GetModSystem<ClothManager>();
             var ropeSlot=new DummySlot(new ItemStack(sapi.World.GetItem(new AssetLocation("game:rope"))));
             var rope=ShipTethers.Attach(ship,post,elk,ropeSlot,null);
@@ -63,7 +62,7 @@ namespace Hansa
                     elk.State=EnumEntityState.Active;
                     for(int tick=0;tick<100 && physics!=null;tick++) physics.OnPhysicsTick(.02f);
                     var local=ship.WorldToLocal(elk.Pos.X,elk.Pos.Y,elk.Pos.Z);
-                    Check(DeckCreatures.IsAboard(elk,ship) && local.Y>ship.Def.DeckY-.1 && elk.OnGround,"elk: native creature physics lands and stands on the moving deck ("+local+", ground "+elk.OnGround+"; "+DeckCreatures.TestTrace[elk.EntityId]+")");
+                    Check(DeckCreatures.IsAboard(elk,ship) && local.Y>ship.Def.DeckY-.1 && elk.OnGround,"elk: native creature physics lands and stands on the moving deck ("+local+", ground "+elk.OnGround+")");
                     var original=new EntityPos().SetFrom(ship.Pos);
                     try {
                         // Move and turn the actual ship, then drive its normal creature-carry tick (no client is present).
@@ -82,7 +81,7 @@ namespace Hansa
                     } finally {ship.Pos.SetFrom(original);}
                 }
                 catch(Exception e) {Check(false,"elk: native lead/deck check: "+e.Message);}
-                finally {DeckCreatures.TestTrace.TryRemove(elk.EntityId,out string trace);manager.UnregisterCloth(rope.ClothId);elk.Die(EnumDespawnReason.Removed);}
+                finally {manager.UnregisterCloth(rope.ClothId);elk.Die(EnumDespawnReason.Removed);}
             },1200);
         }
     }

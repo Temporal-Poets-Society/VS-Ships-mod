@@ -1,0 +1,183 @@
+{
+	"textureWidth": 16,
+	"textureHeight": 16,
+	"textures": {"clay": "game:block/clay/oven/base", "tar": "game:block/black"},
+	"elements": [
+		{
+			"name": "clay0", "from": [0, 0, 0], "to": [16, 4, 1],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [0, 12, 16, 16]},
+				"east": {"texture": "#clay", "uv": [15, 12, 16, 16]},
+				"south": {"texture": "#clay", "uv": [0, 12, 16, 16]},
+				"west": {"texture": "#clay", "uv": [0, 12, 1, 16]},
+				"down": {"texture": "#clay", "uv": [0, 15, 16, 16]}
+			}
+		},
+		{
+			"name": "clay1", "from": [0, 0, 15], "to": [16, 4, 16],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [0, 12, 16, 16]},
+				"east": {"texture": "#clay", "uv": [0, 12, 1, 16]},
+				"south": {"texture": "#clay", "uv": [0, 12, 16, 16]},
+				"west": {"texture": "#clay", "uv": [15, 12, 16, 16]},
+				"down": {"texture": "#clay", "uv": [0, 0, 16, 1]}
+			}
+		},
+		{
+			"name": "clay2", "from": [0, 0, 1], "to": [1, 4, 15],
+			"faces": {
+				"east": {"texture": "#clay", "uv": [1, 12, 15, 16]},
+				"west": {"texture": "#clay", "uv": [1, 12, 15, 16]},
+				"down": {"texture": "#clay", "uv": [0, 1, 1, 15]}
+			}
+		},
+		{
+			"name": "clay3", "from": [15, 0, 1], "to": [16, 4, 15],
+			"faces": {
+				"east": {"texture": "#clay", "uv": [1, 12, 15, 16]},
+				"west": {"texture": "#clay", "uv": [1, 12, 15, 16]},
+				"down": {"texture": "#clay", "uv": [15, 1, 16, 15]}
+			}
+		},
+		{
+			"name": "clay4", "from": [0, 4, 0], "to": [16, 5, 16],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [0, 11, 16, 12]},
+				"east": {"texture": "#clay", "uv": [0, 11, 16, 12]},
+				"south": {"texture": "#clay", "uv": [0, 11, 16, 12]},
+				"west": {"texture": "#clay", "uv": [0, 11, 16, 12]},
+				"up": {"texture": "#clay", "uv": [0, 0, 16, 16]},
+				"down": {"texture": "#clay", "uv": [0, 0, 16, 16]}
+			}
+		},
+		{
+			"name": "clay5", "from": [0, 5, 14], "to": [16, 16, 16],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [0, 0, 16, 11]},
+				"east": {"texture": "#clay", "uv": [0, 0, 2, 11]},
+				"south": {"texture": "#clay", "uv": [0, 0, 16, 11]},
+				"west": {"texture": "#clay", "uv": [14, 0, 16, 11]},
+				"up": {"texture": "#clay", "uv": [0, 14, 16, 16]}
+			}
+		},
+		{
+			"name": "clay6", "from": [0, 5, 0], "to": [2, 16, 14],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [14, 0, 16, 11]},
+				"east": {"texture": "#clay", "uv": [2, 0, 16, 11]},
+				"west": {"texture": "#clay", "uv": [0, 0, 14, 11]},
+				"up": {"texture": "#clay", "uv": [0, 0, 2, 14]}
+			}
+		},
+		{
+			"name": "clay7", "from": [14, 5, 0], "to": [16, 16, 14],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [0, 0, 2, 11]},
+				"east": {"texture": "#clay", "uv": [2, 0, 16, 11]},
+				"west": {"texture": "#clay", "uv": [0, 0, 14, 11]},
+				"up": {"texture": "#clay", "uv": [14, 0, 16, 14]}
+			}
+		},
+		{
+			"name": "clay8", "from": [2, 5, 0], "to": [5, 16, 2],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [11, 0, 14, 11]},
+				"east": {"texture": "#clay", "uv": [14, 0, 16, 11]},
+				"south": {"texture": "#clay", "uv": [2, 0, 5, 11]},
+				"up": {"texture": "#clay", "uv": [2, 0, 5, 2]}
+			}
+		},
+		{
+			"name": "clay9", "from": [11, 5, 0], "to": [14, 16, 2],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [2, 0, 5, 11]},
+				"south": {"texture": "#clay", "uv": [11, 0, 14, 11]},
+				"west": {"texture": "#clay", "uv": [0, 0, 2, 11]},
+				"up": {"texture": "#clay", "uv": [11, 0, 14, 2]}
+			}
+		},
+		{
+			"name": "clay10", "from": [5, 11, 0], "to": [11, 16, 2],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [5, 0, 11, 5]},
+				"south": {"texture": "#clay", "uv": [5, 0, 11, 5]},
+				"up": {"texture": "#clay", "uv": [5, 0, 11, 2]},
+				"down": {"texture": "#clay", "uv": [5, 14, 11, 16]}
+			}
+		},
+		{
+			"name": "clay11", "from": [2, 14, 2], "to": [3, 16, 14],
+			"faces": {
+				"east": {"texture": "#clay", "uv": [2, 0, 14, 2]},
+				"up": {"texture": "#clay", "uv": [2, 2, 3, 14]},
+				"down": {"texture": "#clay", "uv": [2, 2, 3, 14]}
+			}
+		},
+		{
+			"name": "clay12", "from": [5, 14, 2], "to": [7, 16, 14],
+			"faces": {
+				"east": {"texture": "#clay", "uv": [2, 0, 14, 2]},
+				"west": {"texture": "#clay", "uv": [2, 0, 14, 2]},
+				"up": {"texture": "#clay", "uv": [5, 2, 7, 14]},
+				"down": {"texture": "#clay", "uv": [5, 2, 7, 14]}
+			}
+		},
+		{
+			"name": "clay13", "from": [9, 14, 2], "to": [11, 16, 14],
+			"faces": {
+				"east": {"texture": "#clay", "uv": [2, 0, 14, 2]},
+				"west": {"texture": "#clay", "uv": [2, 0, 14, 2]},
+				"up": {"texture": "#clay", "uv": [9, 2, 11, 14]},
+				"down": {"texture": "#clay", "uv": [9, 2, 11, 14]}
+			}
+		},
+		{
+			"name": "clay14", "from": [13, 14, 2], "to": [14, 16, 14],
+			"faces": {
+				"west": {"texture": "#clay", "uv": [2, 0, 14, 2]},
+				"up": {"texture": "#clay", "uv": [13, 2, 14, 14]},
+				"down": {"texture": "#clay", "uv": [13, 2, 14, 14]}
+			}
+		},
+		{
+			"name": "clay15", "from": [3, 14, 7], "to": [5, 16, 9],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [11, 0, 13, 2]},
+				"south": {"texture": "#clay", "uv": [3, 0, 5, 2]},
+				"up": {"texture": "#clay", "uv": [3, 7, 5, 9]},
+				"down": {"texture": "#clay", "uv": [3, 7, 5, 9]}
+			}
+		},
+		{
+			"name": "clay16", "from": [7, 14, 7], "to": [9, 16, 9],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [7, 0, 9, 2]},
+				"south": {"texture": "#clay", "uv": [7, 0, 9, 2]},
+				"up": {"texture": "#clay", "uv": [7, 7, 9, 9]},
+				"down": {"texture": "#clay", "uv": [7, 7, 9, 9]}
+			}
+		},
+		{
+			"name": "clay17", "from": [11, 14, 7], "to": [13, 16, 9],
+			"faces": {
+				"north": {"texture": "#clay", "uv": [3, 0, 5, 2]},
+				"south": {"texture": "#clay", "uv": [11, 0, 13, 2]},
+				"up": {"texture": "#clay", "uv": [11, 7, 13, 9]},
+				"down": {"texture": "#clay", "uv": [11, 7, 13, 9]}
+			}
+		},
+		{
+			"name": "tar0", "from": [2, 5, 2], "to": [14, 6, 14],
+			"faces": {
+				"up": {"texture": "#tar", "uv": [2, 2, 14, 14]}
+			}
+		},
+		{
+			"name": "tar1", "from": [5, 5, 0], "to": [11, 6, 2],
+			"faces": {
+				"north": {"texture": "#tar", "uv": [5, 10, 11, 11]},
+				"up": {"texture": "#tar", "uv": [5, 0, 11, 2]}
+			}
+		}
+	]
+}

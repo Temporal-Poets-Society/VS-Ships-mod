@@ -55,11 +55,14 @@ namespace HansaTests
                 return total == 0 ? 0 : 1;
             }
             if (Array.IndexOf(args,"notes158") >= 0) { Notes158(root); return failures==0?0:1; }
+            if (Array.IndexOf(args, "security") >= 0) { Security(); Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED"); return failures == 0 ? 0 : 1; }
             if (Array.IndexOf(args,"notes157") >= 0) { Notes157(root); return failures==0?0:1; }
             if (Array.IndexOf(args,"notes153") >= 0) { Notes153(root); return failures==0?0:1; }
             if (Array.IndexOf(args,"notes151") >= 0) { Notes151(root); return failures==0?0:1; }
             if (Array.IndexOf(args,"notes135") >= 0) { Notes135(root); return failures==0?0:1; }
             if (Array.IndexOf(args, "wave-sway") >= 0) { WaveSway(root); return failures == 0 ? 0 : 1; }
+            if (Array.IndexOf(args, "nao") >= 0) { NaoTests(root); Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED"); return failures == 0 ? 0 : 1; }
+            if (Array.IndexOf(args, "duel") >= 0) { DuelTests(root); Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED"); return failures == 0 ? 0 : 1; }
             if (Array.IndexOf(args, "wave-trains") >= 0) { WaveTrainTests(root); Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED"); return failures == 0 ? 0 : 1; }
             if (Array.IndexOf(args, "sea-coast") >= 0) { SeaCoastTests(root); Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED"); return failures == 0 ? 0 : 1; }
             if (Array.IndexOf(args, "sea-bridge") >= 0) { SeaBridgeTests(root); Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED"); return failures == 0 ? 0 : 1; }
@@ -72,7 +75,7 @@ namespace HansaTests
             {
                 var groups = new[] { new[] { "design", "caravel" }, new[] { "gates" }, new[] { "swivels" }, new[] { "lateen" },
                                      new[] { "gunclick" }, new[] { "paint" }, new[] { "unmanned" }, new[] { "hull" }, new[] { "stairs" },
-                                     new[] { "slots" }, new[] { "partitions" }, new[] { "modular" }, new[] { "decor" }, new[] { "runtime-notes" }, new[] { "integrate" }, new[] { "notes135" }, new[] { "notes151" }, new[] { "notes153" }, new[] { "notes157" }, new[] { "notes158" }, new[] { "hearth" }, new[] { "wave-trains" }, new[] { "sea-coast" } };
+                                     new[] { "slots" }, new[] { "partitions" }, new[] { "modular" }, new[] { "decor" }, new[] { "runtime-notes" }, new[] { "integrate" }, new[] { "notes135" }, new[] { "notes151" }, new[] { "notes153" }, new[] { "notes157" }, new[] { "notes158" }, new[] { "security" }, new[] { "hearth" }, new[] { "wave-trains" }, new[] { "sea-coast" } };
                 var all = System.Diagnostics.Stopwatch.StartNew();
                 var rows = new System.Collections.Generic.List<string>();
                 int total = 0;
@@ -91,6 +94,7 @@ namespace HansaTests
                 Console.WriteLine($"  {all.Elapsed.TotalSeconds:0.0} s; " + (total == 0 ? "ALL OK" : $"{total} FAILED"));
                 return total == 0 ? 0 : 1;
             }
+            if (Array.IndexOf(args, "deck-speed") >= 0) { DeckSpeed(root); return 0; }
             if (Array.IndexOf(args, "motion") >= 0)
             {
                 // a table of how she moves in each wind (not checks): dotnet run -c Release -- motion [code]
@@ -220,6 +224,14 @@ namespace HansaTests
                 var ndef = JsonConvert.DeserializeObject<ShipDefinition>(File.ReadAllText(Path.Combine(root, "assets", "ships", "config", "ships", "carrack.json")));
                 ndef.Init();
                 SurveyNotes(ndef, root);
+                Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED");
+                return failures == 0 ? 0 : 1;
+            }
+            if (Array.IndexOf(args, "tar") >= 0)
+            {
+                // (SH-0050) the tar pit's amounts alone: dotnet run -c Release -- tar
+                TarBurns(root);
+                HullWayOut();
                 Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED");
                 return failures == 0 ? 0 : 1;
             }
@@ -427,6 +439,8 @@ namespace HansaTests
             ChalkText();
             PumpWater(def);
             Oven();
+            TarBurns(root);
+            HullWayOut();
             Helm(def, boatDef);
             Rain(def);
             SweptSpecks(def);
@@ -441,6 +455,7 @@ namespace HansaTests
             Modular(def, root);
             BuildModeStructureOnly(root);
             ShipStairs(def);
+            VoxelGridAgainstCells();
             DeckItems(root);
             GunClicks(root);
             CaravelPaint(root);
@@ -479,6 +494,11 @@ namespace HansaTests
             Notes153(root);
             Notes157(root);
             Notes158(root);
+            Security();
+
+            // the nao and the duel driver (alone: -- nao, -- duel)
+            NaoTests(root);
+            DuelTests(root);
 
             Console.WriteLine(failures == 0 ? "ALL OK" : $"{failures} FAILED");
             return failures == 0 ? 0 : 1;
@@ -1625,7 +1645,7 @@ namespace HansaTests
         /// The dry hull (item 18): the mask Sea asks holds every enclosed air cell of the lower deck and the hold, nothing
         /// just outside the hull skin, and the dry outline drawn in the water covers it at the waterline.
         /// </summary>
-        static void DryHull(ShipDefinition def)
+        static void DryHull(ShipDefinition def, double behindMost = 0.4)
         {
             Console.WriteLine("the dry hull");
             {
@@ -1673,7 +1693,7 @@ namespace HansaTests
                         // 0.56 off between stations (the archived first carrack, out of the package; Magelan's the same)
                         Known(beside < 0.45, $"round her stern the water is cut close beside her quarters: {beside:0.00} wider at most from the waterline up (x {bx:0.0}, y {by:0.0})",
                             "SE-0027: the dry outline's 32-station resolution at the transom");
-                        Check(below < 1.0 && behind < 0.4, $"round her stern the water is cut close to her: {below:0.00} under the transom, " +
+                        Check(below < 1.0 && behind < behindMost, $"round her stern the water is cut close to her: {below:0.00} under the transom, " +
                             $"and {behind:0.00} behind the transom (y {hy:0.0}; the cut's end is raked {clip.DryRake:0.00} a block up, like the transom)");
                     }
                     Check(worstOut < 0.6, $"and at the waterline it's close to her sides, but for right at the transom ({worstOut:0.00} out at worst, at x {wx:0.0} y {wy:0.0} where she's {ww:0.00} wide)");
@@ -2293,7 +2313,7 @@ namespace HansaTests
             return lo + (hi - lo) * (t - j);
         }
 
-        static void ClimbRoundTrip(VoxelGrid g, LadderDef[] ladders, LadderDef l)
+        static void ClimbRoundTrip(VoxelGrid g, LadderDef[] ladders, LadderDef l, double glide = 0.1)
         {
             double ax = l.Bottom[0] - l.ExitBottom[0], az = l.Bottom[2] - l.ExitBottom[2], al = Math.Sqrt(ax * ax + az * az);
             ax /= al; az /= al;
@@ -2311,7 +2331,7 @@ namespace HansaTests
             }
             Check(started && m.Climbing == null && Math.Abs(m.Y - l.ExitTop[1]) < 0.3 && m.OnGround,
                 $"{l.Code}: up the shrouds onto the top (ended at {m.X:0.00},{m.Y:0.00},{m.Z:0.00}, smooth {worst:0.000}/tick)");
-            Check(worst < 0.1, $"{l.Code}: the camera glides on the way up ({worst:0.000} blocks/tick)");
+            Check(worst < glide, $"{l.Code}: the camera glides on the way up ({worst:0.000} blocks/tick)");
 
             // keep holding W for a moment on the top, on the way the ladder brings you off: you step off, not back into it
             // (this ladder only: since 0.3.6 the hold's comes up just forward of the companionway's foot, and walking on

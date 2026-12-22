@@ -96,7 +96,8 @@ namespace Hansa
                     TargetInventoryId = inv.InventoryID, TargetSlot = target, TargetLastChanged = inv.lastChangedSinceServerStart,
                     Quantity = stack.StackSize, MouseButton = (int)EnumMouseButton.Left, Priority = (int)EnumMergePriority.DirectMerge
                 }};
-                ship.OnReceivedClientPacket(player, ((ship.HearthFixture.Index + 1) << 11) | 8, Packet_ClientSerializer.SerializeToBytes(packet));
+                var perms = new Entity.CachedAccessPerms(ship, player);
+                ship.OnReceivedClientPacket(player, ((ship.HearthFixture.Index + 1) << 11) | 8, new SerializedData(Packet_ClientSerializer.SerializeToBytes(packet)), ref perms);
             }
             void FinishInteraction()
             {
@@ -184,7 +185,7 @@ namespace Hansa
                                 using (var bytes = new System.IO.MemoryStream())
                                 {
                                     ship.WatchedAttributes.ToBytes(new System.IO.BinaryWriter(bytes));
-                                    state.FromBytes(new System.IO.BinaryReader(new System.IO.MemoryStream(bytes.ToArray())));
+                                    state.FromBytes(bytes.ToArray());
                                 }
                                 var copy = (EntityShip)sapi.World.ClassRegistry.CreateEntity(type);
                                 foreach (var attribute in state) copy.WatchedAttributes[attribute.Key] = attribute.Value;

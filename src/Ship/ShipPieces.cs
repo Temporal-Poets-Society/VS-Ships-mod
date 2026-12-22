@@ -1418,6 +1418,17 @@ namespace Hansa
             return b;
         }
 
+        /// <summary>
+        /// The room of a piece on one of her design's own floor places that must be clear of her, or null where it has no such
+        /// places: its blocks less what her timbers may reach into them (<see cref="ShipDefinition.FloorEase"/>); upward as it is.
+        /// </summary>
+        public static double[] ClearRoom(MountLayout layout, PiecePlan plan)
+        {
+            var ease = layout?.Def?.FloorPlaces == null || plan?.Kind != MountKind.Floor ? null : layout.Def.FloorEase;
+            if (ease == null || ease.Length < 2 || PlaceBounds(layout, plan) is not double[] b) return null;
+            return new[] { b[0] + ease[0], b[1] + ease[1], b[2] + ease[0], b[3] - ease[0], Math.Max(b[4], plan.Box?[4] ?? b[4]), b[5] - ease[0] };
+        }
+
         /// <summary>A box cut to bounds (null: as it is), or null if nothing of it is left.</summary>
         public static double[] ClipTo(double[] s0, double[] cells)
         {
@@ -1439,7 +1450,7 @@ namespace Hansa
         public static double[] GridClash(MountLayout layout, PiecePlan plan, VoxelGrid grid, List<double[]> ignore)
         {
             if (plan == null || grid == null) return null;
-            double[] cells = plan.Kind == MountKind.Floor ? PlaceBounds(layout, plan) : null;
+            double[] cells = plan.Kind == MountKind.Floor ? PlaceBounds(layout, plan) : null, room = ClearRoom(layout, plan);
             // (0.3.19) a walked stair: its room and its treads but the top one (flush with the deck above, under its edge)
             // ((0.3.23) its steps only, not its handrails' guards beside it)
             IEnumerable<double[]> steps = null;
@@ -1448,12 +1459,14 @@ namespace Hansa
                 var fb = FlightBoxes(plan.Mount, plan.Dir, plan.Rise, plan.Cells > 0 ? plan.Cells : FlightCells);
                 steps = fb.Take(Math.Max(0, fb.Count - 1));
             }
-            var boxes = plan.Role == PieceRole.Ladder ? plan.Room : plan.Role == PieceRole.Stair ? (steps ?? plan.Solids.Take(Math.Max(0, plan.Solids.Count - 1))).Concat(plan.Room) : plan.Solids.Concat(plan.Sel).Concat(plan.Room);
+            var boxes = plan.Role == PieceRole.Ladder ? plan.Room : plan.Role == PieceRole.Stair ? (steps ?? plan.Solids.Take(Math.Max(0, plan.Solids.Count - 1))).Concat(plan.Room) : room != null ? plan.Room : plan.Solids.Concat(plan.Sel).Concat(plan.Room);
+            // (on her design's own floor places, measured on her timbers, what she has drawn there says it: the voxels are coarser than the places)
             // (a stair's two landings, its room's last boxes: stepped onto over a coaming or a sill)
             var landings = plan.Role == PieceRole.Stair && plan.Room.Count >= 2 ? plan.Room.Skip(plan.Room.Count - 2).ToList() : null;
             foreach (var s0 in boxes)
             {
                 var s = ClipTo(s0, cells);
+                if (s != null) s = ClipTo(s, room);
                 if (s == null) continue;
                 if (landings != null && landings.Contains(s0)) {if (StairLanding.Blocked(s, grid, ignore)) return s; continue;}
                 if (ignore == null || ignore.Count == 0 ? grid.Collides(s[0] + 0.03, s[1] + 0.03, s[2] + 0.03, s[3] - 0.03, s[4] - 0.03, s[5] - 0.03)
@@ -1992,7 +2005,7 @@ namespace Hansa
             {
                 if (kv.Value is not ITreeAttribute pt) continue;
                 try { Add(ShipPiece.FromTree(pt)); }
-                catch (FormatException) { }
+                catch (Exception e) when (e is FormatException or OverflowException) { }
             }
         }
     }

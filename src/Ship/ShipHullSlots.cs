@@ -89,7 +89,7 @@ namespace Hansa
                     if (PiecePlanner.Overlap(b, near)) return "ships:hull-under-piece";
             foreach (var f in Def.Fixtures.Concat(PlacedFixtures))
             {
-                if (GunAbsent(f)) continue;
+                if (Absent(f)) continue;
                 var boxes = f.Type == "attach"
                     ? new[] { Attached.TryGetValue(f.Code ?? "", out var st) ? ShipFittings.AttachBox(f, st, Def) : null }
                     : new[] { f.Box };

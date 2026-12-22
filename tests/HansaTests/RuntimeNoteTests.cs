@@ -36,7 +36,7 @@ namespace HansaTests
             PieceShape.FitVolumes(lantern,PieceShape.Volumes(lanternShape),lantern.Parts[0].Origin,lantern.Parts[0].Quarter);
             Console.WriteLine("117 actual small lantern "+string.Join(",",lantern.Box)+" mesh "+mesh.Hit(lantern.Box)+" elements "+string.Join(",",lantern.Volumes.Select(v=>mesh.Hit(v.Box,null,null,v.Pose)).Where(s=>s!=null)));
             Check(lanternBounds[3]-lanternBounds[0]<.6,"117: invisible lantern helper geometry is excluded from its footprint");
-            var rigPose=new Dictionary<string,float[]>();PlacementMesh.RigPoses(def,rigPose,1,0,1);
+            var rigPose=new Dictionary<string,float[]>();PlacementMesh.RigPoses(def,rigPose,1,0,1, SailSteps.Of(def));
             string obstruction=lantern.Volumes.Select(v=>mesh.Hit(v.Box,null,g=>rigPose.TryGetValue(g.StartsWith("part:")?g.Substring(5):g,out var p)?p:null,v.Pose)).FirstOrDefault(s=>s!=null);
             Check(obstruction?.StartsWith("rig:shroud:")==true,"117: the real lantern intersects a cast-off shroud hanging beside the mast ("+obstruction+")");
             foreach(var mast in new[]{("mainmast",-2.5,3.685),("mizzenmast",-10.5,6.685)}) {
@@ -44,7 +44,7 @@ namespace HansaTests
                 var safe=PiecePlanner.Plan(def.Mounts,safeHook,new FakePiece {Code="test:lantern",Light=true,VisualBounds=lanternBounds},0);
                 PieceShape.FitVolumes(safe,PieceShape.Volumes(lanternShape),safe.Parts[0].Origin,safe.Parts[0].Quarter);
                 foreach(float lee in new[]{-1f,1f}) {
-                    var pose=new Dictionary<string,float[]>();PlacementMesh.RigPoses(def,pose,lee,0,0);
+                    var pose=new Dictionary<string,float[]>();PlacementMesh.RigPoses(def,pose,lee,0,0, SailSteps.Of(def));
                     Check(safe.Volumes.All(v=>mesh.Hit(v.Box,null,g=>pose.TryGetValue(g.StartsWith("part:")?g.Substring(5):g,out var p)?p:null,v.Pose)==null),
                         "117: proposed port hook at "+mast.Item1+" clears the drawn rig on tack "+lee);
                 }

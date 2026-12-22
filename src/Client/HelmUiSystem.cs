@@ -149,7 +149,14 @@ namespace Hansa
         void OnShipMap(ShipMapPacket p)
         {
             known.Clear();
-            foreach (var e in p.Ships ?? new List<ShipMapEntry>()) known[e.Id] = e;
+            // ((SH-0059) what a server sends is bounded: at most 512 ships, finite places, names cut to a ship's name)
+            foreach (var e in (p.Ships ?? new List<ShipMapEntry>()).Take(512))
+            {
+                if (e == null || !PacketChecks.Finite(e.X, e.Z, e.Yaw) || !float.IsFinite(e.Speed)) continue;
+                e.Name = PacketChecks.Clean(e.Name, EntityShip.MaxNameLength);
+                e.Code = PacketChecks.Clean(e.Code, 64);
+                known[e.Id] = e;
+            }
         }
 
         public readonly struct MapShip

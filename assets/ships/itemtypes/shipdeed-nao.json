@@ -1,0 +1,18 @@
+{
+	// the nao is in work: her files stay out of a release package (Hansa.csproj, NaoAssets)
+	code: "shipdeed",
+	class: "ships.ItemShipDeed",
+	variantgroups: [
+		{ code: "ship", states: ["nao"] }
+	],
+	// in survival she is built on a slip (slip-nao)
+	attributes: { ship: "nao", creativeOnly: true },
+	maxstacksize: 1,
+	texture: { base: "game:item/lore/book" },
+	creativeinventory: { "general": ["*"], "earthplus": ["*"] },
+	guiTransform: {
+		rotation: { x: 0, y: 0, z: 0 },
+		origin: { x: 0.5, y: 0, z: 0.5 },
+		scale: 1.6
+	}
+}

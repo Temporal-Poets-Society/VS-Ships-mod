@@ -83,6 +83,7 @@ namespace Hansa
             mod.Client = this;
             // (22 October 2026) particles in her dry hold behave as in air (ShipDryParticles)
             ShipDryParticles.Dry = mod.Dry;
+            new HoldAir(api, mod.Dry, EyePos);
 
             Cannons = new CannonClient(api);
             channel = api.Network.GetChannel(HansaMod.ChannelName)
@@ -296,6 +297,7 @@ namespace Hansa
             lids = null;
             if (ShipDryParticles.Dry == mod?.Dry) ShipDryParticles.Dry = null;
             renderer?.Dispose();
+            DeckClient.Clear();
             Cannons?.Dispose();
             Chalk?.Dispose();
             Hearths?.Dispose();
@@ -427,8 +429,7 @@ namespace Hansa
                 TryLadderBoard(ep, inBoat.Controls, inBoat.Ship);
             }
             // things lying on her decks, where she's drawn now (once the player is where they'll be this frame)
-            DeckItems.ClientFrame(capi, renderer, ep);
-            DeckCreatures.ClientFrame(capi, renderer, ep);
+            DeckClient.Frame(capi, renderer, ep);
 
             // (0.3.13) the weather by what's overhead in her rooms, not by the room being sealed: none under her decks, and
             // under the open hatch only through it; on her open deck vanilla's
@@ -711,7 +712,7 @@ namespace Hansa
         /// <summary>
         /// A ship's hull is an entity, not blocks, so the game lets a swimmer through it at the waterline. Someone not
         /// aboard who has got into a ship's hull (below her main deck; a boat you climb into instead) is put back outside
-        /// it, the shortest way out, and their way into it stopped.
+        /// it (HullWayOut: the shortest way, aside of a moving ship), and their way into it stopped.
         /// </summary>
         void KeepOutOfHulls(EntityPlayer ep)
         {
@@ -723,18 +724,7 @@ namespace Hansa
                 var l = ship.WorldToLocal(ep.Pos.X, ep.Pos.Y, ep.Pos.Z);
                 if (l.Y > ship.Def.DeckY || l.Y + DeckMover.Height < ship.Def.KeelY) continue;
                 if (!InHull(ship, l.X, l.Y, l.Z)) continue;
-                // the shortest way out: along the ship's width (either side) or its length (either end)
-                double best = double.MaxValue, bx = 0, bz = 0;
-                foreach (var (dx, dz) in new[] { (0.0, Math.Sign(l.Z) == 0 ? 1.0 : Math.Sign(l.Z)), (0.0, -(Math.Sign(l.Z) == 0 ? 1.0 : Math.Sign(l.Z))), (1.0, 0.0), (-1.0, 0.0) })
-                {
-                    for (double d = 0.1; d < Math.Min(best, 20); d += 0.1)
-                    {
-                        if (InHull(ship, l.X + dx * d, l.Y, l.Z + dz * d)) continue;
-                        if (d < best) { best = d; bx = dx * (d + 0.05); bz = dz * (d + 0.05); }
-                        break;
-                    }
-                }
-                if (best == double.MaxValue) continue;
+                if (!HullWayOut.Find((x, z) => InHull(ship, x, l.Y, z), l.X, l.Z, ship.Speed, out double bx, out double bz)) continue;
                 var w = ship.LocalDirToWorld(bx, 0, bz);
                 ep.Pos.X += w.X;
                 ep.Pos.Z += w.Z;
@@ -957,12 +947,7 @@ namespace Hansa
                 bestFace = shipTester.hitOnBlockFace;
             }
             if (best == null) return;
-            // the nearest hit point wins, as the game compares a block with an entity
-            double shipSq = bestDist * bestDist;
-            if (blockSel?.Position != null &&
-                ray.origin.SquareDistanceTo(new Vec3d(blockSel.Position.X, blockSel.Position.InternalY, blockSel.Position.Z).Add(blockSel.HitPosition)) < shipSq) return;
-            if (entitySel?.Entity is Entity other &&
-                ray.origin.SquareDistanceTo(new Vec3d(other.Pos.X, other.Pos.Y, other.Pos.Z).Add(entitySel.HitPosition)) < shipSq) return;
+            if (Nearer(ray, blockSel, entitySel, bestDist)) return;
             blockSel = null;
             entitySel = new EntitySelection
             {
@@ -972,6 +957,14 @@ namespace Hansa
                 HitPosition = bestHit.SubCopy(best.Pos.X, best.Pos.Y, best.Pos.Z),
                 SelectionBoxIndex = bestIndex
             };
+        }
+
+        /// <summary>Is the block or the entity the game found nearer along the ray than this? (The nearest hit point wins, as the game compares a block with an entity.)</summary>
+        internal static bool Nearer(Ray ray, BlockSelection block, EntitySelection entity, double distance)
+        {
+            double sq = distance * distance;
+            return block?.Position != null && ray.origin.SquareDistanceTo(new Vec3d(block.Position.X, block.Position.InternalY, block.Position.Z).Add(block.HitPosition)) < sq ||
+                   entity?.Entity is Entity other && ray.origin.SquareDistanceTo(new Vec3d(other.Pos.X, other.Pos.Y, other.Pos.Z).Add(entity.HitPosition)) < sq;
         }
 
         Vec3d EyePos(EntityPlayer ep) => ep.CameraPos.AddCopy(ep.LocalEyePos);
@@ -992,7 +985,7 @@ namespace Hansa
                 var hit = ShipFittings.Pick(ship.Def, ship.Grid, lo, ld, range,
                     // (an older design's lantern places are hooks now: DecoClient)
                     f => !ShipMounts.IsLegacyHook(f) && (f.Type != "attach" || f.Shown || ship.Attached.ContainsKey(f.Code) || ship.CoveredBy(f) != null || ShipFittings.Accepts(f, held)),
-                    f => ship.OpenFittings.Contains(f.Code), f => ship.Attached.TryGetValue(f.Code, out var st) ? st : null, out double t, ship.PlacedFixtures, ship.GunAbsent, ship.GunPick);
+                    f => ship.OpenFittings.Contains(f.Code), f => ship.Attached.TryGetValue(f.Code, out var st) ? st : null, out double t, ship.PlacedFixtures, ship.Absent, ship.GunPick);
                 if (hit != null && t < best.Dist) best = new FixtureHit { Ship = ship, Fixture = hit, Dist = t };
             }
             // ((25 October 2026, notes 97, 98) not one behind a block of the world in front of her)
@@ -1045,6 +1038,14 @@ namespace Hansa
             // the surveyor's chalk in hand: every click is its (a note, a mark read or rubbed out), whatever is in the crosshair
             if (Chalk != null && Chalk.OnClick(ep, action))
             {
+                handled = EnumHandling.PreventDefault;
+                return;
+            }
+
+            // a ship being fitted out: what she needs goes into her (SiteHands), once a click
+            if (action == EnumEntityAction.InWorldRightMouseDown && (rightSwallowed || Shipyard.Client?.Hands.PutAboard(ep) == true))
+            {
+                rightSwallowed = true;
                 handled = EnumHandling.PreventDefault;
                 return;
             }
@@ -1527,6 +1528,8 @@ namespace Hansa
                     What = ship.PieceName(ship.Pieces.Get(sp.Index))
                 };
                 capi.World.PlaySoundAt(new AssetLocation("sounds/block/planks"), capi.World.Player.Entity, null, true, 8);
+                // ((SH-0059) the server times it from here)
+                channel.SendPacket(new RepairPacket { ShipId = ship.EntityId, Part = sel.SelectionBoxIndex, Start = true });
                 return true;
             }
             int part = ship.DamagePartFor(sp);
@@ -1543,6 +1546,8 @@ namespace Hansa
                 What = ship.PartName(job.Part)
             };
             capi.World.PlaySoundAt(new AssetLocation("sounds/block/planks"), capi.World.Player.Entity, null, true, 8);
+            // ((SH-0059) the server times it from here)
+            channel.SendPacket(new RepairPacket { ShipId = ship.EntityId, Part = sel.SelectionBoxIndex, Start = true });
             return true;
         }
 
@@ -1654,7 +1659,7 @@ namespace Hansa
                     return;
                 }
                 // (review H1-2) the server refused a move of ours: back to where it has us
-                if (e.MountedOn is DeckSeat own && own.Ship.EntityId == p.ShipId && own.Mover is DeckMover m)
+                if (e.MountedOn is DeckSeat own && own.Ship.EntityId == p.ShipId && own.Mover is DeckMover m && PacketChecks.Finite(p.X, p.Y, p.Z))
                 {
                     m.X = p.X; m.Y = p.Y; m.Z = p.Z;
                     m.VX = m.VY = m.VZ = 0;
@@ -1666,7 +1671,7 @@ namespace Hansa
                 }
                 return;
             }
-            if (e.MountedOn is DeckSeat ds && ds.Ship.EntityId == p.ShipId)
+            if (e.MountedOn is DeckSeat ds && ds.Ship.EntityId == p.ShipId && PacketChecks.Finite(p.X, p.Y, p.Z))
             {
                 ds.PushRemote(capi.World.ElapsedMilliseconds, p.X, p.Y, p.Z, p.Flags);
             }

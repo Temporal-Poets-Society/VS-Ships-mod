@@ -6,13 +6,15 @@
 # Packages (each may also be a mod folder):
 #   SHIPS_ZIP  default this checkout's release/ships-<modinfo version>.zip
 #   SEA_ZIP    default Sea's release/sea-<modinfo version>.zip, else its bin/Release/mod
+# SELFTEST_DATA another data folder, SELFTEST_PORT another port, SELFTEST_SHIP the design launched (default the caravel),
+# HANSA_SELFTEST_ONLY one group
 #   EARTH_ZIP, HYDROLOGY_ZIP, CWORLD_ZIP (--with-earth) default the newest zip in each mod's release folder
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # the suite root: the first folder above this checkout with suite.json (a worktree sits deeper than the main checkout)
 SUITE="$ROOT"; while [ "$SUITE" != "/" ] && [ ! -f "$SUITE/suite.json" ]; do SUITE="$(dirname "$SUITE")"; done
-TS="$ROOT/testserver"
-VS="${VINTAGE_STORY:-$APPDATA/Vintagestory}"
+TS="${SELFTEST_DATA:-$ROOT/testserver}"
+VS="${VINTAGE_STORY:-$APPDATA/Vintagestory-1.23.0-pre.4}"
 SEA="${SEA_ROOT:-$SUITE/Sea}"
 TEMPLATE="${TEMPLATE_CONFIG:-$SUITE/Earth/testserver/serverconfig.json}"
 WITH_EARTH=0
@@ -57,6 +59,7 @@ import json, sys, os
 ts = sys.argv[1]
 p = ts + "/serverconfig.json"
 d = json.load(open(p, encoding="utf-8-sig"))
+if os.environ.get("SELFTEST_PORT"): d["Port"] = int(os.environ["SELFTEST_PORT"])
 d["MapSizeX"], d["MapSizeZ"], d["MapSizeY"] = 4096, 4096, 256
 d["ModPaths"] = ["Mods", ts.replace("/", "\\") + "\\Mods"]
 wc = d["WorldConfig"]
@@ -68,10 +71,17 @@ wc["MapSizeY"] = 256
 # waves only where the ocean map says sea, and the test's pools go over coastal water (SelfTestPoolSite.cs)
 wc["WorldConfiguration"] = {"worldWidth": "4096", "worldLength": "4096", "worldEdge": "blocked", "gameMode": "creative", "landcover": "0.3"}
 json.dump(d, open(p, "w", encoding="utf-8"), indent=2)
-json.dump({"Enabled": True, "Shutdown": True, "Only": os.environ.get("HANSA_SELFTEST_ONLY")}, open(ts + "/ModConfig/ships-selftest.json", "w"))
+test = {"Enabled": True, "Shutdown": True, "Only": os.environ.get("HANSA_SELFTEST_ONLY")}
+if os.environ.get("SELFTEST_SHIP"): test["Ship"] = os.environ["SELFTEST_SHIP"]
+json.dump(test, open(ts + "/ModConfig/ships-selftest.json", "w"))
 EOF
 
 cd "$VS"
 ./VintagestoryServer.exe --dataPath "$(cygpath -w "$TS")" > "$TS/server-console.log" 2>&1 || true
+# (SH-0050) HANSA_SELFTEST_ONLY=tar-restart: the same save once more, its first run's lines first
+if [ "${HANSA_SELFTEST_ONLY:-}" = tar-restart ]; then
+  grep -h "SELFTEST\|Exception" "$TS/Logs/server-main.log" || true
+  ./VintagestoryServer.exe --dataPath "$(cygpath -w "$TS")" >> "$TS/server-console.log" 2>&1 || true
+fi
 echo "server exited"
 grep -h "SELFTEST\|\[ships\]\|\[sea\]\|Hansa\|ships.*rror\|sea.*rror\|Exception" "$TS/Logs/server-main.log" | head -80 || true

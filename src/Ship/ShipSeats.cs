@@ -13,7 +13,7 @@ namespace Hansa
 {
     /// <summary>
     /// A place on a ship a player can be attached to. Everyone aboard is "mounted" on one of these, so the engine
-    /// moves them with the ship on every client and on the server, and teleports carry the ship and its crew.
+    /// moves them with the ship on every client and on the server. A teleport of the ship carries her crew; a teleport of one aboard takes them off (TeleportOffDeck).
     /// </summary>
     public abstract class ShipSeat : IMountableSeat
     {

@@ -28,7 +28,7 @@ namespace Hansa
         /// <summary>Is a gun mounted on this place now?</summary>
         public bool GunPlaceLaid(GunPlaceDef p) => Def != null && GunPlaceStates.Laid(p);
         /// <summary>A gun fixture that's there: a fixed gun (no place) always, a place's while it's mounted.</summary>
-        public bool GunMounted(FixtureDef f) => f?.Type == "gun" && (Def?.GunPlaces == null || Def.GunPlaces.Length == 0 || GunPlaceStates.Mounted(f));
+        public bool GunMounted(FixtureDef f) => f?.Type == "gun" && !Lacks(f) && (Def?.GunPlaces == null || Def.GunPlaces.Length == 0 || GunPlaceStates.Mounted(f));
         /// <summary>A gun fixture whose place has no gun: nothing of it is there.</summary>
         public bool GunAbsent(FixtureDef f) => f?.Type == "gun" && !GunMounted(f);
         /// <summary>The fixture codes of her guns that aren't there (for her wreck), or null: all are.</summary>

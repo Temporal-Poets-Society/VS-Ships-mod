@@ -129,6 +129,8 @@ namespace Hansa
         /// game:anvil-iron), or a prefix ending in * ("bloomery*": the bloomery and its chimney). Anything else stays a piece.
         /// </summary>
         public string[] WorkingBlockCodes = { "forge", "bellows", "anvil", "quern", "barrel", "crock", "bloomery*" };
+        /// <summary>What a ship built on a slip takes, as a share of her true size, for each material (a site keeps the shares it was begun with).</summary>
+        public BuildingShares Shipbuilding = new();
     }
 
     public partial class HansaMod : ModSystem
@@ -352,6 +354,7 @@ namespace Hansa
             GridShips.LoadAll(api, ships, Mod.Logger);
             // each design's paint zones, read in the background (HansaDecor)
             StartPaintPlans(api);
+            if (api.Side == EnumAppSide.Server) PlacementMesh.Begin(api, ships.Values);
         }
 
         public override void AssetsFinalize(ICoreAPI api)
@@ -400,6 +403,8 @@ namespace Hansa
         {
             sapi = api;
             LaunchGuard.Clear();
+            // ((SH-0059) the per-player pace and repair clocks forget a player who leaves)
+            api.Event.PlayerDisconnect += pl => { Pace.Forget(pl.PlayerUID); Repairs.Forget(pl.PlayerUID); };
             Patches.Cozy = Config.CozyCabins;
 
             serverChannel = api.Network.GetChannel(ChannelName)
@@ -439,6 +444,8 @@ namespace Hansa
             RegisterCommands(api);
             // decorating's test commands (HansaDecor)
             RegisterDecorCommands(api);
+            // ships that sail and fight by themselves (development only: DuelCommands)
+            RegisterDuelCommands(api);
         }
 
         /// <summary>Server: tell the players within reach of a cannon ball (it's heard and seen far off) what it's doing.</summary>
@@ -484,11 +491,18 @@ namespace Hansa
         }
 
         /// <summary>A change to her crew list, made at the plaque by the great cabin's door (ShipCrew).</summary>
+        /// <summary>(SH-0059) Packets that rebuild her, per player at most so often; repairs timed on the server.</summary>
+        internal readonly PacketPace Pace = new();
+        internal readonly RepairTiming Repairs = new();
+
+        /// <summary>(SH-0059) In her dimension: another mod's dimensions may overlap her coordinates.</summary>
+        static bool SameDimension(Entity ep, EntityShip ship) => ep.Pos.Dimension == ship.Pos.Dimension;
+
         void OnCrew(IServerPlayer player, CrewPacket p)
         {
             var ship = ShipById(p.ShipId);
             var ep = player.Entity;
-            if (ship?.Def == null || ep == null || !ep.Alive || p.Action == null) return;
+            if (ship?.Def == null || ep == null || !ep.Alive || p.Action == null || !SameDimension(ep, ship)) return;
             if (ep.Pos.SquareDistanceTo(ship.Pos.X, ship.Pos.Y, ship.Pos.Z) > Math.Pow(ship.Def.Length / 2 + 8, 2)) return;
             string err = ship.ChangeCrew(player, p.Action, p.Name);
             if (err != null) player.SendIngameError("ships-crew", Lang.GetL(player.LanguageCode, err, p.Name ?? ""));
@@ -648,7 +662,8 @@ namespace Hansa
             if (ep == null) return;
             if (ship != null && ep.MountedOn != null && ep.MountedOn.Entity == ship) return;
             // (review H3-3) refused: their client took them aboard already (predicted), and is told to put them back
-            if (ship?.Def == null || !ep.Alive || ship.GoneDown) { RefuseBoard(player, p); return; }
+            // (SH-0056) not while a teleport waits for its chunks: their client would seat them on the deck they left
+            if (ship?.Def == null || !ep.Alive || ship.GoneDown || ep.Teleporting) { RefuseBoard(player, p); return; }
             // laid up, she's closed to all but her crew (ShipCrew)
             if (!ship.MayBoard(player))
             {
@@ -670,8 +685,11 @@ namespace Hansa
             var ep = player.Entity;
             if (ep?.MountedOn is ShipSeat seat && seat.Ship.EntityId == p.ShipId)
             {
+                // ((SH-0059) the client's place only near the server's, and never lower: no fall wished away)
+                var at = ep.Pos.XYZ;
                 ep.TryUnmount();
-                ep.PositionBeforeFalling.Set(p.X, p.Y, p.Z);
+                var (fx, fy, fz) = PacketChecks.LeaveFallFrom(at.X, at.Y, at.Z, p.X, p.Y, p.Z);
+                ep.PositionBeforeFalling.Set(fx, fy, fz);
             }
         }
 
@@ -695,7 +713,7 @@ namespace Hansa
             }
             var ship = ShipById(p.ShipId);
             var ep = player.Entity;
-            if (ship?.Def == null || ep == null || !ep.Alive) return;
+            if (ship?.Def == null || ep == null || !ep.Alive || !SameDimension(ep, ship)) return;
             if (p.Fixture == FixturePacket.Cladding)
             {
                 if (CrewOnly(player, ship)) return;
@@ -715,7 +733,7 @@ namespace Hansa
             }
             // (0.3.18, note 165) a hearth or an oven put aboard is used through its stand-in fixture (a piece's index)
             var f = p.Fixture >= 0 && p.Fixture < ship.Def.Fixtures.Length ? ship.Def.Fixtures[p.Fixture] : ship.FixtureByIndex(p.Fixture);
-            if (f?.Pos == null || f.Type == "piece") return;
+            if (f?.Pos == null || f.Type == "piece" || ship.Lacks(f)) return;
             if (p.PumpStop && f.Type == "pump") { ship.StopPumping(player.PlayerUID); return; }
             ship.LocalToWorld(f.Pos[0], f.Pos[1], f.Pos[2], out double wx, out double wy, out double wz);
             if (ep.Pos.SquareDistanceTo(wx, wy, wz) > 8 * 8) return;
@@ -723,6 +741,8 @@ namespace Hansa
             if (!ship.SeenBy(player, f.Sel ?? f.Box)) return;
             // someone not of her crew: doors, hatches and the heads, and only while she's not laid up (ShipCrew)
             if (!ship.MayUse(player) && (ship.LaidUp || !EntityShip.GuestMayUse(f))) { CrewOnly(player, ship, true); return; }
+            // ((SH-0059) a door, gate or hatch rebuilds her: one a player at most every 150 ms)
+            if (f.Type is "door" or "gate" or "hatch" && !Pace.Allow(player.PlayerUID, "open", sapi.World.ElapsedMilliseconds, 150)) return;
             ship.Interact(player, f, p.Sneak, p.Ctrl);
         }
 
@@ -747,10 +767,12 @@ namespace Hansa
         {
             var ship = ShipById(p.ShipId);
             var ep = player.Entity;
-            if (ship?.Def == null || ep == null || !ep.Alive) return;
+            if (ship?.Def == null || ep == null || !ep.Alive || !SameDimension(ep, ship)) return;
             // from aboard or close alongside
             if (ep.Pos.SquareDistanceTo(ship.Pos.X, ship.Pos.Y, ship.Pos.Z) > 40 * 40) return;
             if (CrewOnly(player, ship)) return;
+            // ((SH-0059) a new name rebuilds her fittings: one a player a second)
+            if (!Pace.Allow(player.PlayerUID, "name", sapi.World.ElapsedMilliseconds, 1000)) return;
             var style = p.TextColour == null ? null : new NameStyle { Text = p.TextColour, Back = string.IsNullOrEmpty(p.BackColour) ? null : p.BackColour, Size = p.Size, Italic = p.Italic };
             string err = ship.SetName(p.Name, style);
             if (err != null) player.SendIngameError("ships-name", Lang.GetL(player.LanguageCode, err, EntityShip.MaxNameLength));
@@ -761,9 +783,13 @@ namespace Hansa
         {
             var ship = ShipById(p.ShipId);
             var ep = player.Entity;
-            if (ship?.Def == null || ep == null || !ep.Alive) return;
+            if (ship?.Def == null || ep == null || !ep.Alive || !SameDimension(ep, ship)) return;
             if (ep.Pos.SquareDistanceTo(ship.Pos.X, ship.Pos.Y, ship.Pos.Z) > Math.Pow(ship.Def.Length / 2 + 12, 2)) return;
             if (CrewOnly(player, ship)) return;
+            // ((SH-0059) timed on the server: begun by a packet, done after most of its seconds, for the part begun)
+            long now = sapi.World.ElapsedMilliseconds;
+            if (p.Start) { Repairs.Start(player.PlayerUID, ship.EntityId, p.Part, now); return; }
+            if (!Repairs.Finish(player.PlayerUID, ship.EntityId, p.Part, now, Math.Max(0.5f, ship.DamageParts?.D.RepairSeconds ?? 0.5f))) return;
             string held = player.InventoryManager.ActiveHotbarSlot?.Itemstack?.Collectible?.Code?.ToString();
             // ((0.3.28, step D2) a cracked piece put aboard)
             var sp = ShipPart.Decode(p.Part);
@@ -798,7 +824,7 @@ namespace Hansa
         {
             var ship = ShipById(p.ShipId);
             var ep = player.Entity;
-            if (ship?.Def == null || ep == null || !ep.Alive) return;
+            if (ship?.Def == null || ep == null || !ep.Alive || !SameDimension(ep, ship)) return;
             var f = ship.FixtureByIndex(p.Fixture);
             if (f == null || f != ship.HearthFixture) return;
             // (review H3-8: refused, or out of reach, their holding it there ends)
@@ -1060,7 +1086,7 @@ namespace Hansa
             api.ChatCommands.Create("ships")
                 .WithDescription("Ships: commands for your ships")
                 .RequiresPrivilege(Privilege.chat)
-                .RequiresPlayer()
+                .WithPreCondition(PlayerOrDuel)
                 .BeginSubCommand("spawn")
                     .WithDescription("Put a ship on the water in front of you (creative / admins)")
                     .RequiresPrivilege(Privilege.gamemode)

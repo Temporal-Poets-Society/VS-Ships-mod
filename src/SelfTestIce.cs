@@ -84,7 +84,7 @@ namespace Hansa
                 var sea = sapi.ModLoader.GetModSystem<HansaMod>()?.SeaLink;
                 sea?.SetWindOverride(0, 0.6);
                 ship.Anchored = false;
-                ship.SailSet = 2;
+                ship.SailSet = ship.Steps.Full;
                 Log($"ice-scene t=0: caravel launched at x {ship.Pos.X - spawn.X:0.0} (relative to the thin band), sails set, BreakIce off");
 
                 var t0 = sapi.World.ElapsedMilliseconds;

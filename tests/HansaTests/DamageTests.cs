@@ -383,8 +383,9 @@ namespace HansaTests
             Check(can && take.SequenceEqual(new[] { 3, 2, 0, 1 }), $"mending it takes the planks in hand first, then from the rest ({string.Join(",", take)})");
             Check(!ShipRepairs.Plan(plank, new List<(string, int)> { ("game:plank-oak", 3), ("game:metalnailsandstrips-iron", 5) }, out take, out _) && take.All(t => t == 0),
                 "not enough planks: nothing is taken");
-            Check(!ShipRepairs.Plan(caulk, have, out _, out _) && ShipRepairs.Plan(caulk, new List<(string, int)> { ("game:flaxfibers", 2), ("game:resin", 1) }, out take, out _) &&
-                  take.SequenceEqual(new[] { 2, 1 }), "caulking takes flax fibres and resin");
+            Check(!ShipRepairs.Plan(caulk, have, out _, out _) && ShipRepairs.Plan(caulk, new List<(string, int)> { ("game:flaxfibers", 2), ("ships:tarredoakum", 1) }, out take, out _) &&
+                  take.SequenceEqual(new[] { 1, 1 }) && !ShipRepairs.Plan(caulk, new List<(string, int)> { ("game:flaxfibers", 9), ("game:resin", 9) }, out _, out _) &&
+                  !ShipRepairs.IsRepairItem("game:resin"), "SH-0050: caulking takes tarred oakum and flax fibres; resin is of no use");
             ShipRepairs.Apply(st, plank);
             Check(st.Hurt[panel] == 0 && st.Wear[panel] == d.Leaking && ShipRepairs.Needs(l, st, panel).Single().What == "caulk", "mended, the panel's planking is sound and its seams still want caulking");
             ShipRepairs.Apply(st, caulk);

@@ -10,7 +10,7 @@
     <UseAppHost>false</UseAppHost>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GamePath Condition="'$(GamePath)' == ''">$(VINTAGE_STORY)</GamePath>
-    <GamePath Condition="'$(GamePath)' == ''">$(APPDATA)\Vintagestory</GamePath>
+    <GamePath Condition="'$(GamePath)' == ''">$(APPDATA)\Vintagestory-1.23.0-pre.4</GamePath>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />

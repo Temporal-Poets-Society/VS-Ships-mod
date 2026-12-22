@@ -1,0 +1,1612 @@
+{
+ "schema": "timber-0",
+ "code": "nao-sloped",
+ "building": "carvel",
+ "name": "Long nao, sloped tops (Red Bay 24M, 1565)",
+ "about": "The long nao, timber by timber (SH-0042). Metres; x to the bow, y up from the keel's bottom, z to starboard. What the outline gives is taken from it (outline.construction).",
+ "principal": {
+  "beamOutside": 7.96,
+  "puntal": 3.49,
+  "draught": 2.5,
+  "lengthOverall": 28.3,
+  "keelStraight": 15.2
+ },
+ "levels": {
+  "waterline": 2.5
+ },
+ "grid": {
+  "about": "the game's block grid, which wins over the sources where they clash (the author, 11 December 2026): 1 m cells, the underside on 0.125 (the plain bar keel, which the offset still counts from; the carved one lies on 0.33, her lowest point), the water surface at 7/8 of a block, flat decks with their tops on whole levels. The model is built in its own frame (y from the keel's bottom, x from the design's origin) and placed on the grid by 'offset'; 'levels' are grid heights.",
+  "cell": 1.0,
+  "offset": [
+   0.26,
+   0.125,
+   0.0
+  ],
+  "waterline": 2.875,
+  "levels": {
+   "underside": 0.125,
+   "hold": 1.0,
+   "main": 4.0,
+   "forecastle": 7.0,
+   "quarterdeck": 7.0,
+   "poop": 9.0
+  },
+  "framesInCell": [
+   0.25,
+   0.75
+  ],
+  "decks": {
+   "about": "where each flat deck runs, x on the grid; castle ends on cell borders",
+   "poop": [
+    null,
+    4.0
+   ],
+   "quarterdeck": [
+    null,
+    11.0
+   ],
+   "forecastle": [
+    20.0,
+    null
+   ],
+   "main": [
+    null,
+    null
+   ]
+  }
+ },
+ "backbone": {
+  "sided": 0.3,
+  "rabbetDepth": 0.04,
+  "keel": {
+   "carved": {
+    "about": "the keel with its lowest strakes carved from it, after Red Bay 24M's (Parks Canada 2007 III-25 to 38); metres, 'underside' in the builder's frame (grid 0.33; hers is 0.26 deep amidships, III-27). Plain keels leave this out",
+    "underside": 0.205,
+    "body": 0.25,
+    "lean": 0.02,
+    "breadth": 0.65,
+    "root": 0.13,
+    "aboutBreadth": "body: the log at its underside, 'lean' more each side under the wings; breadth: over the wings, at their edges a plank thick as our hull's outside asks (hers 0.08 to 0.1; III-33, 38), 'root' where they meet the body over the level part, one facet between (III-27, 31)",
+    "long": 0.78,
+    "flat": 0.39,
+    "trough": 0.24,
+    "aboutLong": "shares of the length between the rabbet's ends, about the master: the wings, and their level middle; from there the trough narrows to 'trough' at the wings' ends (III-38, 39)",
+    "flare": 1.5,
+    "aboutFlare": "the body widens to the posts' siding over this length before the wings' ends, so that all faces meet (hers stays 0.25 wide; agreed)",
+    "scarfs": [
+     0.63,
+     0.55
+    ],
+    "aboutScarfs": "amidships and at the stem: upright, square ended (III-31, 34)",
+    "forefoot": 1.0,
+    "aboutForefoot": "the stem's outside comes down to the underside in a curve from so far ahead of where it would meet it (ours: the hull's stem was drawn for a keel 0.205 deeper)",
+    "garboard": 1.7,
+    "aboutGarboard": "so far beyond the wings the sawn garboards run out on the rabbet",
+    "strakes": 5,
+    "aboutStrakes": "so many strakes over the garboard make room for its breadth; the ones above and the wales keep their lines"
+   },
+   "top": 0.3,
+   "aft": 2.41,
+   "fore": 18.6,
+   "scarfs": [
+    {
+     "x": 10.0,
+     "length": 1.1,
+     "between": [
+      "keel aft",
+      "keel fore"
+     ]
+    },
+    {
+     "x": 18.6,
+     "length": 1.1,
+     "between": [
+      "keel fore",
+      "stem"
+     ]
+    }
+   ]
+  },
+  "post": {
+   "afterFaceAtWaterline": 1.6,
+   "rake": 0.325,
+   "mouldedHorizontal": 0.42,
+   "rabbetFromAfterFace": 0.16,
+   "inner": 0.25,
+   "aboutInner": "the inner post, 0.25 moulded, bolted to the sternpost's fore face from the knee's head to the crotch at the flat stern's foot (transom.whole; Red Bay 24M has one)",
+   "knee": {
+    "about": "postknee.py: the knee in the corner of keel and post, Red Bay 24M's (Parks Canada 2007 III-27, 40, 127): 'up' over the keel, 'sided' over the floors' bed, 'deep' its arm square to the post; its leg as long and as deep as the floors leave it. 'bolts': how many through the post; one through the keel between each two floors",
+    "up": 1.56,
+    "sided": 0.31,
+    "deep": 0.3,
+    "bolts": {
+     "post": 3,
+     "thick": 0.03
+    }
+   }
+  },
+  "stem": {
+   "radius": 4.72,
+   "tangentDegrees": 80.0,
+   "head": 10.1,
+   "proud": 0.12,
+   "moulded": 0.55,
+   "outerAtKeel": 0.3
+  },
+  "deadwood": {
+   "minThick": 0.08,
+   "ramp": 0.04,
+   "stemJoin": [
+    19.15,
+    19.45
+   ],
+   "about": "the deadwoods end square (a 4 cm slope) in the space beyond the last floor that crosses the keel"
+  }
+ },
+ "transom": {
+  "foot": 2.6,
+  "plank": 0.07,
+  "halfWidth": [
+   [
+    2.6,
+    0.15
+   ],
+   [
+    3.3,
+    1.3
+   ],
+   [
+    3.9,
+    1.85
+   ],
+   [
+    6.0,
+    2.2
+   ],
+   [
+    10.1,
+    1.9
+   ]
+  ],
+  "plankWidth": 0.3,
+  "yugo": {
+   "bottom": 3.9,
+   "height": 0.32,
+   "sided": 0.3
+  },
+  "top": 9.675,
+  "framing": {
+   "depth": 0.3,
+   "beamHeight": 0.25,
+   "pitch": 0.4,
+   "fashionSided": 0.3,
+   "sternTimberSided": 0.2,
+   "sternTimberPitch": 0.6,
+   "hornAbove": 0.0,
+   "about": "after the Nao Victoria replica (Fundacion Nao Victoria build photos): broad fashion pieces; the side counter timbers end at the rail (the author, 13 December; the replica carries them up as horns); the lower transoms, 'pitch' apart, are Red Bay 24M's (whole)"
+  },
+  "whole": {
+   "about": "the stern's frame as Red Bay 24M's (Parks Canada 2007 III pp. 132-144, figs 14.5.1 to 14.5.12), her sizes times 1.164: seven whole transoms 'high' (hers 19 to 20 cm square), as deep as the fashion pieces, 'halved' of it over the post, which is left so thick behind them (the rudder post outside the planks is the rest of her one post). Her gaps are as wide as the beams; ours 0.18, for the room between crotch and wing transom",
+   "high": 0.22,
+   "halved": 0.15,
+   "crotch": {
+    "about": "the V-timber, hers 57.5 cm high; 'below': its foot under the fashion pieces' heels, 'throat': its height in the middle, 'tip': its arms' thickness at their ends",
+    "below": 0.15,
+    "high": 0.67,
+    "throat": 0.28,
+    "tip": 0.1
+   },
+   "wing": {
+    "about": "the wing transom, 'deeper' in its middle over 'half' its breadth there (at the bottom, at the top); the post's head in it a dovetail, 'neck' half wide, 'high' into it; the counter timbers' 'feet' let 'deep' into its upper fore edge, 'thick' along her (III-136)",
+    "deeper": 0.1,
+    "half": [
+     0.4,
+     0.6
+    ],
+    "dovetail": {
+     "neck": 0.13,
+     "high": 0.16
+    },
+    "feet": {
+     "deep": 0.05,
+     "thick": 0.15
+    }
+   },
+   "fashion": {
+    "about": "each fashion piece in three lengths (III-137, 138): the lowest joint a 'slant' high slanting butt, the next a flat scarf with nibs of 'nib' of its depth, each in the gap 'over' a transom; its foot laps 'lap' down the post's side, as thick as the post is there ('halved'); in its head the wing transom's tenon, 'long' down into it, 'thick' along her, 'shoulder' short of the hull's side",
+    "butt": {
+     "over": 2,
+     "slant": 0.12
+    },
+    "scarf": {
+     "over": [4, 6],
+     "nib": 0.15
+    },
+    "lap": 0.2,
+    "tenon": {
+     "long": 0.08,
+     "thick": 0.1,
+     "shoulder": 0.08
+    }
+   },
+   "standing": {
+    "about": "two upright knees on the wing transom, their upper arms up the side counter timbers, which carry the fashion pieces on (III-132 to 144); the section is the lodging knees', 'tip' their arms' ends. Both alike: the tiller swings between the helm port's timbers, inboard of them",
+    "sided": 0.16,
+    "moulded": 0.2,
+    "throat": 0.15,
+    "tip": 0.12,
+    "across": 1.0,
+    "up": 0.9
+   },
+   "knees": {
+    "about": "lodging knees, hers on the 2nd, 4th and 6th transom, arms 1.28 to 1.63 'across' and 1.40 to 2.27 'along' at our size, the larger higher. Ours on the 2nd, 5th and 7th, as the 4th lies behind the lower deck's waterway; the lowest shorter, between the stern's middle and the lower deck's first hanging knee",
+    "sided": 0.16,
+    "moulded": 0.2,
+    "throat": 0.15,
+    "on": [
+     {
+      "transom": 2,
+      "across": 1.0,
+      "along": 1.0
+     },
+     {
+      "transom": 5,
+      "across": 1.3,
+      "along": 1.8
+     },
+     {
+      "transom": 7,
+      "across": 1.6,
+      "along": 2.25
+     }
+    ]
+   }
+  },
+  "helmPort": {
+   "width": 0.9,
+   "height": 0.5,
+   "lintel": 0.2,
+   "about": "the tiller's port through the transom above the wing transom (the rudder head abaft it)"
+  },
+  "chevron": true
+ },
+ "mould": {
+  "master": 11.5,
+  "halfBeam": 3.91,
+  "maxBeamHeight": 2.6,
+  "halfPlan": 1.3,
+  "planRise": 0.08,
+  "bilgeTangent": 0.62,
+  "tumble": {
+   "toRail": 0.3,
+   "railHeight": 4.6,
+   "slopeAbove": 0.16
+  },
+  "top": 10.4,
+  "points": 260
+ },
+ "designed": {
+  "spacing": 0.5,
+  "aft": 7,
+  "fore": 6,
+  "rule": "mezza-luna",
+  "rise": {
+   "aft": 1.1,
+   "fore": 0.7
+  },
+  "deadwoodShare": 1.0,
+  "narrowPlan": {
+   "aft": 0.55,
+   "fore": 0.65
+  },
+  "narrowBeam": {
+   "aft": 0.2,
+   "fore": 0.3
+  }
+ },
+ "ends": {
+  "about": "beyond the tail frames: end moulds (the ribbands' fairing, chosen), the rising line to the posts, and the waterlines' angles where they meet the post and the stem, limited so no waterline overshoots",
+  "endMoulds": [
+   {
+    "x": 3.4,
+    "of": "aft",
+    "plan": 0.15,
+    "rise": 2.3,
+    "halfBeam": 2.6,
+    "maxBeamHeight": 3.3
+   },
+   {
+    "x": 5.2,
+    "of": "aft",
+    "plan": 0.3,
+    "rise": 1.75,
+    "halfBeam": 3.2,
+    "maxBeamHeight": 3.1
+   },
+   {
+    "x": 6.6,
+    "of": "aft",
+    "plan": 0.5,
+    "rise": 1.45,
+    "halfBeam": 3.5,
+    "maxBeamHeight": 2.85
+   },
+   {
+    "x": 16.0,
+    "of": "fore",
+    "plan": 0.6,
+    "rise": 1.05,
+    "halfBeam": 3.57,
+    "maxBeamHeight": 2.75
+   },
+   {
+    "x": 17.6,
+    "of": "fore",
+    "plan": 0.45,
+    "rise": 1.4,
+    "halfBeam": 3.45,
+    "maxBeamHeight": 2.9
+   },
+   {
+    "x": 19.6,
+    "of": "fore",
+    "plan": 0.3,
+    "rise": 1.9,
+    "halfBeam": 3.1,
+    "maxBeamHeight": 3.1
+   }
+  ],
+  "junctionAft": 1.5,
+  "junctionFore": 1.5,
+  "postAngle": [
+   25.0,
+   70.0
+  ],
+  "stemAngle": [
+   40.0,
+   75.0
+  ],
+  "levels": {
+   "fine": 0.004,
+   "fineTo": 0.5,
+   "mid": 0.01,
+   "midTo": 3.5,
+   "coarse": 0.03
+  },
+  "dx": 0.02
+ },
+ "sheer": {
+  "ref": {
+   "about": "the line the strakes are laid to: the waist rail's line carried fore and aft",
+   "mid": 14.0,
+   "y": 4.975,
+   "riseAft": 1.5,
+   "riseFore": 1.2,
+   "aftX": 0.5,
+   "foreX": 24.0
+  },
+  "segments": [
+   {
+    "to": 3.74,
+    "top": 9.675,
+    "ease": "line",
+    "from": 9.875
+   },
+   {
+    "to": 4.04,
+    "top": 7.8,
+    "ease": "ellipse-out"
+   },
+   {
+    "to": 10.74,
+    "top": 7.8,
+    "ease": "level"
+   },
+   {
+    "to": 11.24,
+    "top": 4.975,
+    "ease": "ellipse-out"
+   },
+   {
+    "to": 19.74,
+    "top": 4.975,
+    "ease": "level"
+   },
+   {
+    "to": 20.14,
+    "top": 8.0,
+    "ease": "ellipse-in"
+   },
+   {
+    "to": 24.2,
+    "top": 9.9,
+    "ease": "line"
+   }
+  ]
+ },
+ "scantlings": {
+  "plank": 0.07,
+  "frame": {
+   "sidedFloor": 0.2,
+   "sidedFutt": 0.19,
+   "moulded": 0.2,
+   "about": "one frame in every half block, single and doubled only where its timbers overlap, all inside that half block (the author, 16 December 2026, after Red Bay 24M: 0.19-0.21 sided, Parks Canada 2007 III pp. 53, 67)"
+  },
+  "ceiling": 0.1,
+  "keelson": {
+   "sided": 0.3,
+   "moulded": 0.28
+  },
+  "wale": {
+   "thick": 0.1
+  },
+  "beam": {
+   "sided": 0.24,
+   "moulded": 0.22
+  },
+  "deckPlank": 0.07,
+  "knee": {
+   "sided": 0.16
+  }
+ },
+ "framing": {
+  "spacing": 0.5,
+  "minLength": 1.2,
+  "from": -0.5,
+  "to": 22.3,
+  "ribs": {
+   "about": "ribs.py: the ribs' timbers as Red Bay 24M's, her sizes by 1.164 (Parks Canada 2007 III; SH-0042's audit). Metres; a list of pairs is [ribs from the master, size]. 'depth' from the keel's side up and from the head down (pp. 53, 96-98): one depth 0.23 but for a 'seat' under the keelson, whose level is the hold floor's; 'floor' from the keel's side to its head along the hull, 3.67 end to end amidships (pp. 53, 96), the end floors' arms longer (p. 58); 'futtocks' the first two's lengths, straight from end to end (pp. 67-73); 'laps' floor and first futtock, first and second, then ours (p. 53); 'foot' the first futtock's heel cut thin (p. 67); 'fork' the after floors' throats over their feet (pp. 57, 97), no 'wide'r inside than a grown crotch gives (ours); 'hole' the water's way, square, then triangular, then faceted round (pp. 57, 64); 'keel' how thick the one treenail and the one nail are that hold a floor to each of the carved keel's wings; 'dovetail' the midship ribs abaft and before the master, its breadth outboard and inboard (pp. 61-62)",
+   "depth": {
+    "foot": [[0, 0.23], [1.65, 0.23], [4.75, 0.18]],
+    "head": [[0, 0.12], [2.9, 0.16], [4.4, 0.18], [5.9, 0.23]],
+    "seat": [[0.05, 0.34], [0.85, 0.12]]
+   },
+   "floor": [[0, 1.65], [14, 1.65], [22, 2.3]],
+   "futtocks": [[[0, 4.19], [15, 4.63]], [[0, 2.97], [15, 3.67]]],
+   "laps": [1.3, 1.3, 1.2, 1.2],
+   "topLeast": 1.5,
+   "foot": {"long": 0.35, "thick": 0.07},
+   "fork": {"high": [[15, 0.5], [17, 0.85], [22, 1.69]], "wide": 0.9},
+   "hole": {"wide": 0.12, "high": 0.1, "until": [10, 14]},
+   "keel": {"treenail": 0.04, "nail": 0.015},
+   "dovetail": {"ribs": [7, 6], "deep": 0.02, "wide": [0.26, 0.175], "apart": 0.7, "thick": {"treenail": 0.04, "nail": 0.015}}
+  },
+  "crotchSlope": 3.0,
+  "levelThroats": true,
+  "aboutCrotches": "the bow's last floors are single natural forks standing on the stem's inner face, bolted to it (Red Bay 24M, Parks Canada 2007 III pp. 29, 96-97); a throat that would slant across the grain is cut level",
+  "deadwoodLeast": 0.15
+ },
+ "planking": {
+  "width": 0.3,
+  "nib": 0.1,
+  "crossTurn": 12,
+  "castleWidth": 0.3,
+  "aboutLining": "strakes about 0.30 m wide lined off from the wale's line (sheer.ref) down to the keel, each laid against the one before as the straightest-running board (edgeSet: the sideways bend, 1/m, a board takes easily; 0.02 is a 50 m radius, 14 cm in a 7.5 m plank), tapering as the girth shrinks; where they end on the stem, the post and the transom follows from the hull (lining.py). A strake narrower than 0.10 m ends square and its neighbour takes its place; a board spans a hollow that turns more than 12 degrees across it; above the wale's line each castle's strakes lie evenly between it and the sheer's rails, cut along the ramp where the sheer comes down",
+  "strakes": 21,
+  "subRows": 4,
+  "butts": {
+   "plankLength": 7.5,
+   "minLength": 2.5,
+   "stagger": 1.5,
+   "shift": 3
+  },
+  "wales": {
+   "hull": [
+    0,
+    3
+   ],
+   "aft": [],
+   "fore": [],
+   "scarf": {
+    "long": 2.5,
+    "nib": 0.15,
+    "clear": 0.1
+   },
+   "about": "the strakes that are wales, scantlings.wale.thick thicker than the rest, counted down from the one under the wale's line, whose upper edge is level with the main deck's floor (the author, 15 December: two boards lower, not above that floor, and one fewer). None on the castles (the author, 14 December: the wales belong on the hull); 'aft' and 'fore' count up from the one above the bulwark's, 'castleThick' their thickness if lighter. 'scarf': their lengths lie over each other in a flat level scarf, 'long' times the wale's height (Red Bay 24M's about 2.5), in square nibs of 'nib' of it, 'clear' of the channels' posts; without it they butt"
+  },
+  "bed": 0.003,
+  "fair": 4,
+  "aboutFair": "metres: the seams' lowest v faired along the ship (hull._fair_vb), so the strakes sweep up to the stem and the post in one curve, with no kink where the bottom leaves the keel",
+  "aboutTimber": "timber build (planks.py): strakes between the seams k/strakes; subRows rows per strake so the planks follow the hull's turn; planks butts.plankLength long, butted on the station nearest, neighbours butts.shift frames apart; the planks' inside bedded `bed` on the frames (faces cut into triangles differently would cross).",
+  "edgeSet": 0.02
+ },
+ "inner": {
+  "about": "stage 5. Keelson on the floors (Red Bay 24M's arms at our size 0.37 to 0.23 wide, 0.34 to 0.22 high, Parks Canada 2007 III pp. 152-155). Clamps 0.12 x 0.25 under each flat deck's beams; beams 0.25 sided (one whole cell's middle space between two frames, grid) x 0.22 moulded; hanging knees 0.16 sided, arms 1.0 and 0.9, 0.22 thick (the Victoria's curvatones photo, chosen).",
+  "keelsonSided": [
+   0.36,
+   0.23
+  ],
+  "keelsonMoulded": 0.25,
+  "clampThick": 0.12,
+  "clampHeight": 0.25,
+  "kneeThick": 0.22,
+  "kneeArm": 1.0,
+  "kneeDrop": 0.4,
+  "kneeThroat": 0.35,
+  "stepSided": 0.12,
+  "breakBeams": [],
+  "borderBeams": {
+   "quarterdeck": [
+    -2.125
+   ],
+   "forecastle": [
+    11.125,
+    15.875
+   ]
+  },
+  "wedge": 0.004,
+  "partnerSide": 0.22,
+  "aboutPartners": "where a mast passes a deck (rig.json): its beam is cut and two partners as deep as a beam lie between the beams before and abaft it, 'partnerSide' of wood outside the opening, the mast's own size and 'wedge' all round; 'breakBeams': the decks with one more beam under their fore edge (the poop's carries its partners' fore ends); 'borderBeams': a beam on a border between two cells (the nao's forecastle, for the bowsprit's partners, where the bow is too narrow for one in the next cell's middle)",
+  "beamSided": 0.25,
+  "beamLeast": 0.45,
+  "kneeLeast": 1.6
+ },
+ "breastHook": {
+  "about": "breasthook.py: a level knee across the stem's inside on the bow's last ribs, close under the deck of the bitts' step ('under'). Of Red Bay 24M's only its bolts are left, four and three a side, 0.035 thick (Parks Canada 2007 III-190): 'high', 'deep' in the throat and in the arms, and each 'arm' on its inside are ours",
+  "under": "lower",
+  "high": 0.28,
+  "deep": [
+   0.35,
+   0.2
+  ],
+  "arm": 1.2,
+  "bolts": {
+   "sides": [
+    4,
+    3
+   ],
+   "thick": 0.035
+  }
+ },
+ "mastStep": {
+  "about": "keelson.py: the main mast's step, a swelling of the keelson itself (Red Bay 24M, Parks Canada 2007 III-152 to 157, figs 15.1.3 to 15.1.9, her sizes by 1.164). 'x' where it has its full breadth `wide` (hers 1.55 long, 0.40 wide), 'shoulder' the taper at each end, 'let' how far its underside hangs between the floors (hers 7 cm at the step, 2 to 7 on the arms), 'mortise' from and to (hers 0.75 long). Buttresses one a side on each of four floors, 'high' at the keelson and at the foot, 'long' by the foot wale's place; the foot wale 9.4 long in hers, 'let' how deep the buttresses go into it. 'boards' over the gaps between the buttresses (hers 50 x 20 x 2 cm), 'limber' the loose ones from the keelson to so far 'over' the foot wale's edge (hers 6 to 7 cm thick, 0.97 to 2.07 long, III-157 to 163)",
+  "x": [
+   0.5,
+   2.3
+  ],
+  "wide": 0.47,
+  "shoulder": 0.1,
+  "let": [
+   0.07,
+   0.02
+  ],
+  "mortise": [
+   0.97,
+   1.84
+  ],
+  "buttresses": {
+   "x": [
+    0.65,
+    1.15,
+    1.65,
+    2.15
+   ],
+   "wide": 0.22,
+   "high": [
+    0.27,
+    0.16
+   ]
+  },
+  "footWale": {
+   "x": [
+    -4.5,
+    6.5
+   ],
+   "inner": 0.64,
+   "wide": 0.3125,
+   "thick": 0.125,
+   "let": 0.055
+  },
+  "boards": {
+   "thick": 0.03125,
+   "clear": 0.006
+  },
+  "limber": {
+   "thick": 0.0625,
+   "long": 1.5,
+   "clear": 0.01,
+   "over": 0.04
+  }
+ },
+ "rudder": {
+  "post": 0.14,
+  "gap": 0.05,
+  "bottom": 0.08,
+  "wide": 0.9,
+  "narrow": 0.6875,
+  "turnsIn": [
+   0.6,
+   4.6
+  ],
+  "bevel": 0.0625,
+  "swing": 30,
+  "irons": 5,
+  "iron": 0.1,
+  "letIn": 0.015,
+  "tiller": {
+   "length": 3.6,
+   "deep": 0.2,
+   "thin": 0.12,
+   "over": 0.06,
+   "tenon": 0.1
+  },
+  "about": "stage 10. 'post': the rudder post over the transom's planks, so far proud of them (Red Bay 24M: the post stands 8 cm proud above the tuck; more on the Santa Maria's); the rudder abaft it, 'gap' between, 'thick' (hers a wedge of 13 to 18 cm, 0.16 at the fore edge to 0.20 at the after edge at our size, III-142), 'wide' from the heel to 'turnsIn' and easing to 'narrow' at the head, its fore edge bevelled so that it turns; 'irons' gudgeons and pintles 'iron' high, with 'letIn' so deep flush in both timbers, the straps round the rudder's after edge (III-138, 142). The tiller lies on the rudder's head, 'over' the wing transom, and goes in by the helm port",
+  "thick": [
+   0.16,
+   0.2
+  ]
+ },
+ "channels": [
+  {
+   "name": "main",
+   "x": [
+    -7.2,
+    1.8
+   ],
+   "y": 7.65,
+   "knees": [
+    -6.7,
+    -5.1,
+    -3.5,
+    -1.9,
+    -0.3,
+    1.3
+   ],
+   "width": 0.36,
+   "thick": 0.125,
+   "bracketSided": 0.125,
+   "bracketReach": 0.92,
+   "bracketDrop": 0.6,
+   "bracketThick": 0.125,
+   "about": "low over the main wale from abreast the mast aft, on knees 1.6 apart, as Red Bay 24M's (8.7 to 9.0 m long, one codo over the wale; Parks Canada 2007 III)",
+   "chains": [
+    0.9,
+    0.1,
+    -0.7,
+    -1.5,
+    -2.3,
+    -3.1,
+    -3.9,
+    -5.9
+   ],
+   "chainDrop": 0.5,
+   "uprights": {
+    "over": 1,
+    "wide": 0.125,
+    "thick": 0.1875,
+    "above": 1.25,
+    "notched": true
+   }
+  },
+  {
+   "name": "fore",
+   "x": [
+    11.2,
+    14.4
+   ],
+   "y": 9.1,
+   "knees": [
+    11.55,
+    12.25,
+    12.95,
+    13.65
+   ],
+   "width": 0.48,
+   "thick": 0.125,
+   "bracketSided": 0.125,
+   "bracketReach": 0.92,
+   "bracketDrop": 0.6,
+   "bracketThick": 0.125,
+   "chains": [
+    14.0,
+    13.3,
+    12.6,
+    11.9,
+    11.3
+   ],
+   "chainDrop": 0.75,
+   "about": "higher than Red Bay 24M's, close under the forecastle's top: from a low one the shrouds would pass through the side and its rail",
+   "uprights": {
+    "over": 0,
+    "wide": 0.125,
+    "thick": 0.1875,
+    "above": 1.25,
+    "notched": true
+   }
+  }
+ ],
+ "decks": {
+  "about": "stage 8: boards fore and aft over the beams, 'board' wide, 'clear' from the frames' inside",
+  "board": 0.25,
+  "clear": 0.035
+ },
+ "hatches": [
+  {
+   "deck": "main",
+   "name": "hatch",
+   "x": [
+    4,
+    6
+   ],
+   "wide": 1.0,
+   "coaming": 0.125,
+   "groove": 0.0625,
+   "cover": 2
+  },
+  {
+   "deck": "lower",
+   "name": "hatch",
+   "x": [
+    7,
+    9
+   ],
+   "wide": 1.0,
+   "coaming": 0.125,
+   "groove": 0.0625,
+   "cover": 2,
+   "off": [
+    2
+   ]
+  },
+  {
+   "deck": "main",
+   "name": "whipstaff",
+   "x": [
+    -10.65,
+    -10.35
+   ],
+   "wide": 0.5,
+   "coaming": 0
+  }
+ ],
+ "stairs": [
+  {
+   "name": "sterncastle stair",
+   "from": "main",
+   "to": "quarterdeck",
+   "x": -2,
+   "up": -1,
+   "wide": 1.0,
+   "run": 2,
+   "z": 2
+  },
+  {
+   "name": "poop step",
+   "from": "quarterdeck",
+   "to": "quarterdeck",
+   "x": -9,
+   "up": -1,
+   "wide": 0.75,
+   "run": 1,
+   "z": 1.85
+  },
+  {
+   "name": "forecastle stair",
+   "from": "main",
+   "to": "forecastle",
+   "x": 11,
+   "up": 1,
+   "wide": 1.0,
+   "run": 2,
+   "z": 2
+  },
+  {
+   "name": "hatch stair",
+   "from": "lower",
+   "to": "main",
+   "x": 4,
+   "up": -1,
+   "wide": 0.96,
+   "run": 1.95
+  },
+  {
+   "name": "hold stair",
+   "from": "hold",
+   "to": "lower",
+   "x": 7,
+   "up": -1,
+   "wide": 0.96,
+   "run": 1.95
+  },
+  {
+   "name": "beakhead stair",
+   "from": 8.5,
+   "to": "forecastle",
+   "x": 16,
+   "up": -1,
+   "wide": 0.9,
+   "run": 2.2,
+   "spar": "bowsprit"
+  }
+ ],
+ "acrossRails": [
+  {
+   "on": "quarterdeck",
+   "name": "break",
+   "x": -2,
+   "in": -1,
+   "gaps": [
+    [
+     1.5,
+     2.5
+    ]
+   ]
+  },
+  {
+   "on": "forecastle",
+   "name": "break",
+   "x": 11,
+   "in": 1,
+   "gaps": [
+    [
+     1.5,
+     2.5
+    ]
+   ]
+  },
+  {
+   "on": "forecastle",
+   "name": "head",
+   "x": 16,
+   "in": -1,
+   "gaps": [
+    [
+     -0.5,
+     0.5
+    ]
+   ]
+  }
+ ],
+ "ports": {
+  "about": "gun ports on the open deck, one in the middle of a block, between two pairs of frames",
+  "cells": [
+   2,
+   4,
+   6,
+   8
+  ],
+  "y": [
+   7.25,
+   8.0
+  ],
+  "wide": 0.75,
+  "lining": 0.0625,
+  "lid": 0.0625
+ },
+ "whipstaff": {
+  "about": "the steering pole: on the tiller's end, up through a slot in the deck (Red Bay 24M's nao steered so; the author, 16 December); it goes through the rowle, [its radius, its pins' length], which turns in the slot; 'helm': how far it puts the rudder over, degrees; 'pin': the pin in the tiller's end that its foot slides on",
+  "x": -10.5,
+  "top": 9.4,
+  "thick": 0.08,
+  "rowle": [
+   0.16,
+   0.04
+  ],
+  "helm": 14,
+  "pin": 0.2
+ },
+ "beakhead": {
+  "about": "after Red Bay 24M (Parks Canada 2007 III, figs. 246-248): planked sides 1.15 m high from the forecastle's side to a post 3.5 m ahead of the stem",
+  "from": 16,
+  "lap": 0.25,
+  "foot": [
+   16,
+   7.96,
+   0.15
+  ],
+  "top": [
+   16,
+   9.1,
+   0.15
+  ],
+  "tip": {
+   "x": [
+    21,
+    21.3
+   ],
+   "y": [
+    8.5,
+    9.95
+   ],
+   "wide": 0.24
+  },
+  "plank": 0.07,
+  "planks": 4,
+  "rail": [
+   0.14,
+   0.07
+  ],
+  "main": {
+   "from": 17.56,
+   "foot": [
+    17.543,
+    8.004,
+    0.15
+   ],
+   "deep": 0.2
+  },
+  "floor": [
+   [
+    17.9,
+    19,
+    8.5
+   ],
+   [
+    19,
+    20.95,
+    9.0
+   ]
+  ],
+  "beam": 0.125,
+  "open": 0.37,
+  "board": 0.25,
+  "thick": 0.0625,
+  "cathead": {
+   "x": 17.3,
+   "thick": 0.16,
+   "in": 0.52,
+   "out": 0.52,
+   "step": [
+    8.66,
+    8.82
+   ]
+  }
+ },
+ "gate": {
+  "about": "the way on board: an opening in the waist's side in the middle of a block on each side, its leaf swung inboard, with steps down the side",
+  "cell": 3,
+  "y": 7.08,
+  "wide": 0.8125,
+  "lining": 0.125,
+  "leaf": 0.0625,
+  "steps": [
+   6.45,
+   5.95,
+   5.45,
+   4.95,
+   4.45
+  ]
+ },
+ "capstan": {
+  "about": "Red Bay 24M's: an oak barrel 1.35 high and 0.49 thick with six whelps, its spindle 0.25 thick through partners in the open deck to a step on the deck below, under the sterncastle abaft the main mast (Parks Canada 2007 III); its bars, put in to heave and taken out after, are not built, their three holes are; 'block': its step across the deck, hers 1.53 x 0.38 x 0.19 (III-199); 'carlings': the two its ends are notched over, 'apart' from middle to middle, 'size' across and high, hers 1.2 apart, 0.18 x 0.16 (III-190)",
+  "block": [
+   0.4375,
+   1.75,
+   0.22
+  ],
+  "carlings": {
+   "apart": 1.4,
+   "size": [
+    0.21,
+    0.19
+   ]
+  },
+  "cell": -4,
+  "deck": "main",
+  "step": "lower",
+  "height": 1.35,
+  "across": 0.49,
+  "spindle": 0.25,
+  "whelps": 6,
+  "whelp": [
+   0.1,
+   0.07
+  ],
+  "head": [
+   0.76,
+   0.6
+  ],
+  "holes": {
+   "at": [
+    0.86,
+    1.0,
+    1.14
+   ],
+   "wide": 0.125
+  }
+ },
+ "hold": {
+  "about": "the hold's floor on bearers across the keelson, boards `board` wide; 'open': how wide it is open over the main mast's step, 'carling': the breadth of the timbers beside that",
+  "bearer": 0.25,
+  "open": 1.17,
+  "carling": 0.2,
+  "thick": 0.07,
+  "board": 0.25
+ },
+ "bilgeClamp": {
+  "about": "ceiling.py: the bilge clamp, Red Bay 24M's one line of thick ceiling planks a side over the floors' heads and the first futtocks' feet (Parks Canada 2007 III-161), in pieces about 'long'; 'clear' under the hold's bearers, which end it fore and aft",
+  "wide": 0.28,
+  "thick": 0.09,
+  "long": 3.5,
+  "clear": 0.01
+ },
+ "bulkheads": [
+  {
+   "name": "steerage bulkhead",
+   "deck": "main",
+   "under": "quarterdeck",
+   "x": -6,
+   "doors": [
+    [
+     -0.5,
+     0.5,
+     2.0
+    ]
+   ]
+  }
+ ],
+ "lookout": {
+  "about": "the step of the sterncastle's floor over the steerage, open with balusters, so that the helmsman sees the sails and the ship's head: as on Vasa (1628); a contract for galleons of the mid-1600s asks for the rowle inside the raised part, the helmsman at the main cabin's wall and in sight of the ship's head (Fernandez Duro, Disquisiciones VI, p. 225)",
+  "deck": "quarterdeck",
+  "x": -9,
+  "sill": 0.0625,
+  "apart": 0.75
+ },
+ "pump": {
+  "about": "Red Bay 24M's (Parks Canada 2007 III-164 to 167, 204): a tube 0.26 square with a bore of 0.12, 5.93 long, on the port side close abaft the mast's step, in a hollow of the keelson; ours in the width of one deck board between two beams. Its head is ours (none was found): 'brake' a lever `long` abaft its pivot, `up` over the tube; 'dale' (III-204, figs 15.1.84 to 86): one trough from side to side, 'off' before the tube, hers 0.20 x 0.20 and 0.10 deep, its 'neck' out between two frames; 'knee': its lodging knees, hers 1.10 across and 1.40 along, 'along' here short of the scupper; 'well': well.py",
+  "deck": "main",
+  "x": 0.25,
+  "z": -0.25,
+  "wide": 0.24,
+  "bore": 0.12,
+  "top": 0.85,
+  "dale": {
+   "off": 0.24,
+   "wide": 0.23,
+   "high": 0.23,
+   "deep": 0.12,
+   "neck": 0.105,
+   "knee": {
+    "across": 1.28,
+    "along": 1.25,
+    "thick": 0.14,
+    "high": 0.1875
+   }
+  },
+  "well": {
+   "on": "hold",
+   "under": "lower",
+   "x": [
+    0,
+    1
+   ],
+   "z": [
+    -0.5,
+    0.5
+   ],
+   "open": {
+    "port": [
+     4,
+     5
+    ]
+   }
+  },
+  "brake": {
+   "post": 0.16,
+   "up": 0.36,
+   "long": 1.0,
+   "bar": 0.5,
+   "hanger": 0.2,
+   "swing": 21,
+   "piston": 1.2
+  }
+ },
+ "guns": {
+  "about": "guns.py. One type, the wrought iron gun of a Basque merchant of 1565 (Parks Canada 2007 IV-156, fig. 19.1.30: a tube of staves and hoops and a chamber of its own in a hollowed square baulk without cheeks, two rope lashings, a raised block and a wedge behind the chamber, an iron ring on the tail; the text allows a pair of small wheels at the rear; ours stand forward of the middle, so that the tail can be laid up and down on its quoin). The drawing has no scale: every size is ours. Ships of 200 to 250 tons carried 4 to 6 heavy guns, of 500 tons 6 (V-16, IV-157): eight, one to a port, is the most. Metres; a gun's own measures go from its muzzle inboard, up from its axis and across. 'tube': its length and radius; 'chamber': the same; 'hoop': wide, radius; 'bed': [from, to], half breadth, depth under the axis, the raised block's height, where its underside rises, its strap; 'wheel': radius, thickness; 'lashings', 'eye', 'axle', 'chock': where they are",
+  "deck": "main",
+  "bore": 0.125,
+  "tube": [
+   1.5,
+   0.125
+  ],
+  "chamber": [
+   0.4375,
+   0.109
+  ],
+  "hoop": [
+   0.0625,
+   0.15625
+  ],
+  "hoops": 0.1875,
+  "bed": {
+   "x": [
+    0.5,
+    2.3125
+   ],
+   "half": 0.25,
+   "deep": 0.3125,
+   "block": 0.1875,
+   "bevel": [
+    1.9375,
+    2.0625
+   ],
+   "strap": 2.125
+  },
+  "lashings": [
+   0.61,
+   1.34
+  ],
+  "eye": 1.7,
+  "axle": 0.9375,
+  "wheel": [
+   0.25,
+   0.078125
+  ],
+  "chock": [
+   1.625,
+   1.9375
+  ],
+  "block": [
+   0.145,
+   0.0875,
+   0.07
+  ],
+  "rope": {
+   "breeching": 0.04,
+   "tackle": 0.02,
+   "lashing": 0.025,
+   "lid": 0.02
+  },
+  "rings": {
+   "about": "the two heavy iron rings, one each side of a port, through the side and clenched, with the ropes from them to the breech that stop the recoil and the tackles that run the gun out: Palacio 1587, f. 118v. He has one rope longer than the other, to swing the gun round under cover; ours is one rope, as she stands on an open deck. 'high': over the deck, 'for': the rope's radius they are made for",
+   "high": 0.5,
+   "for": 0.026
+  },
+  "pivot": 0.4375,
+  "recoil": 0.75,
+  "elevation": [
+   -8,
+   12
+  ],
+  "aboutGame": "for the game: 'pivot' is how far behind the muzzle she trains, at the side's inside, and 'axle' where she tilts, at the wheels' height; 'recoil' as the caravel's; 'elevation' in degrees. A place's 'muzzle' is its point on the grid with the gun run out and level, 'clear' the room her crew needs (x, y, z from, x, y, z to), 'train' how far she swings, degrees toward the stern and the bow (the fourth less: the forecastle's stair is behind it to starboard). All for the starboard side; the port side is the same with z turned, but for what 'starboard' or 'port' says. 'lidCleat': where the lid's rope is made fast on the rail; 'moves': the gun shown recoiling",
+  "places": [
+   {
+    "muzzle": [
+     2.5,
+     7.625,
+     4.17
+    ],
+    "clear": [
+     2,
+     7,
+     0.9,
+     3,
+     9,
+     3.45
+    ],
+    "train": [
+     -10,
+     10
+    ],
+    "lidCleat": 2.2
+   },
+   {
+    "muzzle": [
+     4.5,
+     7.625,
+     4.17
+    ],
+    "clear": [
+     4,
+     7,
+     0.9,
+     5,
+     9,
+     3.45
+    ],
+    "train": [
+     -10,
+     10
+    ],
+    "lidCleat": 4.2
+   },
+   {
+    "muzzle": [
+     6.5,
+     7.625,
+     4.185
+    ],
+    "clear": [
+     6,
+     7,
+     0.9,
+     7,
+     9,
+     3.45
+    ],
+    "train": [
+     -10,
+     10
+    ],
+    "lidCleat": 6.2
+   },
+   {
+    "muzzle": [
+     8.5,
+     7.625,
+     4.155
+    ],
+    "clear": [
+     8,
+     7,
+     0.9,
+     9,
+     9,
+     3.45
+    ],
+    "train": [
+     -6,
+     10
+    ],
+    "lidCleat": 8.2
+   }
+  ],
+  "moves": "gun 2 starboard"
+ },
+ "versos": {
+  "about": "versos.py: breech-loading swivel guns of wrought iron in forked irons on the castles' handrails. Sizes of the one found by Red Bay 24M's bow (Parks Canada 2007 IV-157 to 160, figs. 19.1.31 to 39): 1.11 long without its tail, the barrel 0.81, the bore 4 to 4.5 cm; its wall, the chamber and the tiller's length are ours. Ships of 200 tons carried 6 to 13, of 250 tons 12 (V-16, IV-157): four a side here, as forward of them the main sheet runs along the rail. 'x': where on the rail (grid), clear of the cleats, eyebolts and shrouds; 'high': the trunnions over the rail; 'back': how far they lie before the breech; 'radius': at the muzzle and the breech. For the game: they turn about the trunnions, 'train' and 'elevation' in degrees, as far as the rigging beside them lets all of them go",
+  "x": [
+   -11.4,
+   -10.4,
+   -9.5,
+   12.0
+  ],
+  "high": 0.2,
+  "barrel": 0.8125,
+  "bore": 0.044,
+  "radius": [
+   0.034,
+   0.046
+  ],
+  "back": 0.25,
+  "hoops": [
+   0.375,
+   0.1875,
+   -0.125
+  ],
+  "holder": 0.29,
+  "chamber": 0.22,
+  "tiller": 0.5,
+  "train": [
+   -30,
+   30
+  ],
+  "elevation": [
+   -15,
+   15
+  ]
+ },
+ "hearth": {
+  "about": "hearth.py: the cooking fire, on the main deck under the break of the half deck to starboard, on a whole block. shipyard/ships/nao-sloped/HEARTH.md gives the sources and why it stands here. Known: a Spanish ship of the time cooked on deck in a box with earth or brick under the fire (Palacio 1587; Salazar 1573), and Red Bay 24M's hearth stuff lay outside her starboard stern. Every size here and the place to the metre are ours. Metres, up from the deck. 'at': the middle (x, z) of each",
+  "deck": "main",
+  "at": [
+   -2.5,
+   3.0
+  ],
+  "box": {
+   "size": 0.875,
+   "skids": 0.125,
+   "high": 0.5,
+   "iron": 0.01,
+   "bands": [
+    0.28,
+    0.44
+   ],
+   "brick": 0.125,
+   "lined": 0.5625,
+   "earth": 0.4375
+  },
+  "hook": {
+   "bar": 1.375,
+   "low": 1.165
+  },
+  "things": [
+   {
+    "block": "game:table-normal",
+    "at": [
+     -3.5,
+     3.0
+    ]
+   },
+   {
+    "block": "game:barrel",
+    "at": [
+     -4.5,
+     3.0
+    ]
+   },
+   {
+    "block": "game:table-normal",
+    "at": [
+     -5.5,
+     2.0
+    ]
+   },
+   {
+    "block": "game:clayoven",
+    "at": [
+     -5.5,
+     2.0
+    ],
+    "on": "table",
+    "facing": "+x"
+   }
+  ],
+  "aboutGame": "for the game: 'things' are its own blocks in her (the author, 19 December), each on a whole block of the deck; the oven on its table stands a row further in, as her side, a knee and the ribs are in its way at that height beside it; 'fire' is the middle of the embers and 'pot' where the game's pot stands over them, on the grid; 'clear' the cook's room before it (x, y, z from, x, y, z to), 'pass' the way that stays open past the row, outside the capstan's walk",
+  "fire": [
+   -2.5,
+   7.45,
+   3.0
+  ],
+  "pot": [
+   -2.5,
+   7.6,
+   3.0
+  ],
+  "clear": [
+   -3,
+   7,
+   1.5,
+   -2,
+   9,
+   2.5
+  ],
+  "pass": [
+   -5,
+   7,
+   1.5,
+   -2,
+   9,
+   2.5
+  ]
+ },
+ "anchors": {
+  "about": "one a side, about 3.5 long with its ring, as the one found by Red Bay 24M (IV-76: shank 3.5, arms 1.0, palms 0.5, ring 0.47 outside; about 480 kg, 10 quintales); she will have had four",
+  "ring": [
+   0.235,
+   0.18
+  ],
+  "drop": 0.42,
+  "shank": [
+   0.085,
+   0.11
+  ],
+  "crown": {
+   "x": 14.85,
+   "over": 0.32,
+   "out": 0.42
+  },
+  "arms": {
+   "radius": 1.04,
+   "turn": 55,
+   "thick": [
+    0.11,
+    0.07
+   ],
+   "palm": [
+    [
+     0.55,
+     0.1
+    ],
+    [
+     0.66,
+     0.3
+    ],
+    [
+     0.85,
+     0.34
+    ],
+    [
+     0.97,
+     0.12
+    ]
+   ]
+  },
+  "stock": {
+   "from": 0.5,
+   "long": 3.0,
+   "thick": [
+    0.17,
+    0.11
+   ]
+  },
+  "cat": {
+   "sheave": 0.22,
+   "wheel": 0.085,
+   "rope": 0.032,
+   "block": [
+    0.24,
+    0.17,
+    0.13
+   ]
+  }
+ },
+ "cables": {
+  "about": "cables.py; Red Bay 24M (Parks Canada 2007 IV-73 to 80): cables 5.7 cm thick, hawse holes of 32 cm 0.5 m off the middle just over the open deck (ours 22: the bow is narrower there), bitts 17 by 20 cm 1.4 m apart 2.5 m abaft the holes (ours abaft the fore mast), in a step 4.02 long, 34 by 31 cm (III-189). 'post': fore and aft, across; the scuttle's is its opening, between two beams; the coil's 'at' is its middle, in the middle of one block so that the floor round it stays free; 'step': along her, across, high",
+  "deck": "main",
+  "below": "lower",
+  "rope": 0.06,
+  "hawse": {
+   "y": 7.56,
+   "z": 0.52,
+   "bore": 0.22,
+   "high": 0.42,
+   "wide": 0.42,
+   "thick": 0.14,
+   "wall": 0.03,
+   "over": 0.1,
+   "lip": 0.05
+  },
+  "bitts": {
+   "x": 13.275,
+   "z": 0.75,
+   "step": [
+    0.4,
+    4.6875,
+    0.375
+   ],
+   "post": [
+    0.2,
+    0.24
+   ],
+   "high": 1.0,
+   "beam": {
+    "over": 0.42,
+    "thick": [
+     0.2,
+     0.16
+    ],
+    "past": 0.36
+   },
+   "knee": {
+    "long": 0.7,
+    "high": 0.55,
+    "thick": 0.12
+   }
+  },
+  "scuttle": {
+   "x": 11.76,
+   "z": 0.75,
+   "post": [
+    0.24,
+    0.24
+   ]
+  },
+  "coil": {
+   "at": [
+    11.5,
+    1.0
+   ],
+   "radius": 0.43,
+   "turns": [
+    4,
+    4
+   ]
+  }
+ },
+ "scuppers": {
+  "about": "scuppers.py: 'x' where they go out, each in the middle of a gap between two frames",
+  "deck": "main",
+  "x": [
+   1.997,
+   6.495,
+   9.495
+  ],
+  "wide": 0.085,
+  "long": 0.42
+ },
+ "anchoring": {
+  "about": "anchoring.py. 'swingOut': the shank's way (along, across) when its crown is swung clear of the side; 'lower': how far the cat lowers the ring; 'ground': the sea's bottom on the grid, 'scope' how far ahead the anchor lies when she rides, 'short' when hove in; 'cable': what pulls the cable's curve at its hawse hole ('from') and at the ring ('to') at each stage; 'messenger': its way along the deck (x on the grid, height over the deck, z), its height and turns on the capstan, its coil's middle",
+  "swingOut": [
+   -0.6,
+   0.75
+  ],
+  "lower": 1.2,
+  "ground": -7.0,
+  "scope": 38.0,
+  "short": 6.0,
+  "turns": 4,
+  "cable": {
+   "from": [
+    [
+     0.35,
+     -0.32,
+     0.12
+    ],
+    [
+     0.4,
+     -0.7,
+     0.15
+    ],
+    [
+     0.7,
+     -4.9,
+     0.2
+    ],
+    [
+     11,
+     -7,
+     0.2
+    ],
+    [
+     1.5,
+     -4.9,
+     0.1
+    ]
+   ],
+   "to": [
+    [
+     0.12,
+     -0.35,
+     0.1
+    ],
+    [
+     0.1,
+     -0.8,
+     0.0
+    ],
+    [
+     0.5,
+     4.5,
+     0.0
+    ],
+    [
+     -13.7,
+     0.0,
+     0.0
+    ],
+    [
+     -2.0,
+     4.0,
+     0.0
+    ]
+   ]
+  },
+  "messenger": {
+   "rope": 0.04,
+   "by": [
+    [
+     10.5,
+     0.4,
+     0.5
+    ],
+    [
+     6.5,
+     0.4,
+     0.85
+    ],
+    [
+     3.5,
+     0.42,
+     0.85
+    ],
+    [
+     1.5,
+     0.44,
+     0.75
+    ]
+   ],
+   "high": 0.46,
+   "turns": 2.5,
+   "coil": [
+    -3.5,
+    -2.0
+   ]
+  }
+ },
+ "waterways": {
+  "about": "waterways.py; each deck's edge timber, an L [high, wide], its legs `thick`. Red Bay 24M's (Parks Canada 2007 III-169 to 184): lower deck 23 x 17 cm, main deck 20 x 14 to 25, at our size 0.27 x 0.20 and 0.23 x 0.16 to 0.29; the castles' decks end under the side's covering board. In steps of 1/16 here",
+  "gateDeck": "main",
+  "decks": {
+   "lower": [
+    0.25,
+    0.1875
+   ],
+   "main": [
+    0.25,
+    0.25
+   ]
+  },
+  "thick": 0.0625
+ }
+}

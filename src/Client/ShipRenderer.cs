@@ -40,6 +40,8 @@ namespace Hansa
             public readonly Dictionary<string, MultiTextureMeshRef> Skin = new();
             public System.Threading.Tasks.Task<(ShipSkinFile File, HullDamageSkin Hull)> SkinLoad;
             public readonly List<(SailDef Sail, MultiTextureMeshRef Mesh)> Sails = new();
+            /// <summary>The groups of each moving part, by its code: its own, and what the steps of her fitting out add to it.</summary>
+            public readonly Dictionary<string, string[]> Parts = new();
             /// <summary>The mesh file's quads (kept for building damage) and its textures in the atlas.</summary>
             public ShipSkinFile File;
             public TextureAtlasPosition[] Tex;
@@ -154,6 +156,8 @@ namespace Hansa
             public MultiTextureMeshRef Content, Lid;
             public bool ContentShared;
             public readonly float[] ContentFit = new float[16];
+            /// <summary>Where a firepit block would stand for the pot on it to be where it is (mostly Fit itself).</summary>
+            public readonly float[] PotFit = new float[16];
             /// <summary>The clay oven: its fuel and what's baking in it, each placed in the oven block's space (drawn with it).</summary>
             public List<MultiTextureMeshRef> Extra;
             /// <summary>
@@ -318,6 +322,8 @@ namespace Hansa
                 {
                     logger.Error("[ships] Couldn't take {0}'s lateen shrouds apart; they're drawn as made: {1}", path, e);
                 }
+                // (what's put aboard is checked against her drawn faces: indexed here, not when a piece is first held)
+                if (def != null && file != null) def.Placement ??= new PlacementMesh(file);
                 HullDamageSkin hull = null;
                 try
                 {
@@ -357,11 +363,14 @@ namespace Hansa
             {
                 // (0.3.20, step B) the deck cells' groups are drawn by chunks of her own (SlotRenderer), never whole
                 if (kv.Key.StartsWith("slot:")) continue;
+                // (her fixed timbers fitted afloat: as far as each ship has come, OutfitRenderer)
+                if (OutfitDef.IsGroup(kv.Key)) continue;
                 // (0.3.14) a sail's (the lateen's) vertices kept, to press it against her rigging
                 if (m.Def?.Sails != null && Array.Exists(m.Def.Sails, sd => sd.Mesh == kv.Key) && SkinData(kv.Value, tex) is MeshData sailData)
                     m.SailData[m.Skin[kv.Key] = capi.Render.UploadMultiTextureMesh(sailData)] = sailData;
                 else m.Skin[kv.Key] = BuildSkin(kv.Value, tex);
             }
+            foreach (var part in m.Def.MovingParts) m.Parts[part.Code] = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(file.Groups.Keys, g => OutfitDef.PartOf(g) == part.PartGroup));
             m.File = file;
             m.Tex = tex;
             m.Hull = hull != null && hull.Usable ? hull : null;
@@ -907,6 +916,7 @@ namespace Hansa
             // (0.3.18, note 165) and a hearth's or an oven's put aboard (their stand-in fixtures: the firepit, the oven)
             foreach (var f in System.Linq.Enumerable.Concat(ship.Def.Fixtures, ship.PlacedFixtures))
             {
+                if (ship.Lacks(f)) continue;
                 try
                 {
                     var p = BuildPiece(ship, f);
@@ -1067,9 +1077,11 @@ namespace Hansa
             var mat = new Matrixf().Identity()
                 .Translate((float)f.Pos[0], (float)f.Pos[1], (float)f.Pos[2])
                 .RotateY(f.Yaw * GameMath.DEG2RAD)
+                .Scale(f.Size, f.Size, f.Size)
                 .Translate(-0.5f, 0, -0.5f);
             Array.Copy(mat.Values, p.Fit, 16);
             p.Mesh = capi.Render.UploadMultiTextureMesh(md);
+            Array.Copy(f.Pot != null ? new Matrixf().Identity().Translate((float)f.Pot[0] - 0.5f, (float)f.Pot[1] - PotUp, (float)f.Pot[2] - 0.5f).Values : p.Fit, p.PotFit, 16);
             try { HearthContent(ship, p, content, isOutput); }
             catch (Exception e)
             {
@@ -1114,7 +1126,7 @@ namespace Hansa
                         if (md?.VerticesCount > 0) p.Lid = capi.Render.UploadMultiTextureMesh(md);
                     }
                 }
-                Mat4f.Translate(p.ContentFit, p.Fit, 0.001f, 0.0625f, -0.001f);
+                Mat4f.Translate(p.ContentFit, p.PotFit, 0.001f, PotUp, -0.001f);
                 return;
             }
             if (content.Collectible is IInFirepitMeshSupplier || content.Collectible is IInFirepitRendererSupplier) return;
@@ -1147,6 +1159,9 @@ namespace Hansa
             }
         }
 
+        /// <summary>How far up in a firepit's block vanilla stands a pot.</summary>
+        const float PotUp = 1 / 16f;
+
         readonly float[] lidPlace = new float[16];
 
         /// <summary>A pot's lid on the hearth: 13/32 up, rattling as what's in it boils (vanilla's PotInFirepitRenderer: from 50 °C, fully at 100).</summary>
@@ -1156,7 +1171,7 @@ namespace Hansa
             float ox = GameMath.Sin(ms / 300f) * 5f / 16f, oz = GameMath.Cos(ms / 300f) * 5f / 16f;
             float boil = Math.Clamp((ship.HearthInputTemp() - 50f) / 50f, 0f, 1f);
             float rattle = boil * GameMath.Sin(ms / 50f) / 60f;
-            var m = new Matrixf().Set(p.Fit).Translate(0, 13f / 32f, 0).Translate(-ox, 0, -oz).RotateX(rattle).RotateZ(rattle).Translate(ox, 0, oz);
+            var m = new Matrixf().Set(p.PotFit).Translate(0, 13f / 32f, 0).Translate(-ox, 0, -oz).RotateX(rattle).RotateZ(rattle).Translate(ox, 0, oz);
             Array.Copy(m.Values, lidPlace, 16);
             return lidPlace;
         }
@@ -1837,6 +1852,10 @@ namespace Hansa
                 dl.Dispose();
                 damageLooks.Remove(ship.EntityId);
             }
+            if (fitted.Remove(ship.EntityId, out var fit))
+            {
+                fit.Dispose();
+            }
             if (floods.TryGetValue(ship.EntityId, out var fl))
             {
                 fl.Dispose();
@@ -1984,8 +2003,10 @@ namespace Hansa
                 DrawHull(rapi, ship, m, ship.Clad ? "bottomclad" : "bottom", false);
                 DrawSlots(rapi, ship, ship.Clad ? "slot:hull:bottomclad" : "slot:hull:bottom", false);
                 DrawSlots(rapi, ship, "slot:deck", false);
+                DrawOutfit(rapi, ship, m, inside: false, shadow: false);
                 prog.RgbaLightIn = interiorLight;
                 DrawHull(rapi, ship, m, "interior", false);
+                DrawOutfit(rapi, ship, m, inside: true, shadow: false);
                 DrawSlots(rapi, ship, "slot:deck:interior", false);
                 DrawSlots(rapi, ship, "slot:hull:interior", false);
                 prog.RgbaLightIn = ext;
@@ -1996,12 +2017,12 @@ namespace Hansa
                 // going down, and the ropes that follow them
                 foreach (var part in ship.Def.MovingParts)
                 {
-                    var mesh = SkinGroup(m, part.PartGroup);
-                    if (mesh == null || !PartShown(ship, part)) continue;
+                    if (!m.Parts.TryGetValue(part.Code, out var groups) || !PartShown(ship, part)) continue;
                     Mat4f.Mul(tmp, model.Values, partMats[part.Code]);
                     prog.ModelMatrix = tmp;
                     prog.RgbaLightIn = part.Interior ? interiorLight : ext;
-                    if (!DrawPainted(rapi, ship, m, part.PartGroup)) rapi.RenderMultiTextureMesh(mesh, "tex");
+                    foreach (string g in groups)
+                        if (ship.Outfit?.HasPart(g) != false && !DrawPainted(rapi, ship, m, g)) Draw(rapi, SkinGroup(m, g));
                 }
                 prog.RgbaLightIn = ext;
                 // (note 104) her lateens' shrouds: the windward set set up, the lee set cast off, hanging down the mast
@@ -2040,10 +2061,21 @@ namespace Hansa
                 DrawName(rapi, prog, ship);
                 prog.Tex2D = 0;
 
-                float frac = PartMotion.DrawnSail(ship.SailFraction);
                 for (int si = 0; si < m.Sails.Count; si++)
                 {
                     var (sail, shaped) = m.Sails[si];
+                    if (!ship.Steps.Has(si)) continue;
+                    float frac = PartMotion.DrawnSail(sail, ship.Steps.Sail(si, ship.SailFraction));
+                    if (sail.Roll != null)
+                    {
+                        foreach (var (rolled, at) in RolledUp(ship, m, sail, frac))
+                        {
+                            Mat4f.Mul(tmp, model.Values, at);
+                            prog.ModelMatrix = tmp;
+                            rapi.RenderMultiTextureMesh(rolled, "tex");
+                        }
+                        if (!new RolledSail(sail, frac).Hangs) continue;
+                    }
                     var mesh = SailMesh(ship, m, si, sail, shaped, out bool torn);
                     if (mesh == null) continue;
                     mesh = PressedSail(ship, m, si, sail, mesh, frac, out var sailAt);
@@ -2187,6 +2219,23 @@ namespace Hansa
         }
 
         readonly Dictionary<(long Ship, int Sail), Pressed> pressed = new();
+
+        readonly float[] bundleAt = new float[16];
+
+        /// <summary>What's drawn of a sail besides the canvas that hangs: the bundle it's rolled up in, and the gaskets round that once it's all in.</summary>
+        IEnumerable<(MultiTextureMeshRef Mesh, float[] At)> RolledUp(EntityShip ship, Meshes m, SailDef sail, float frac)
+        {
+            if (sail.Mast != null && ship.OpenFittings.Contains(sail.Mast)) yield break;
+            var rolled = new RolledSail(sail, frac);
+            if (!partMats.TryGetValue("yard-" + sail.Code, out var yard)) yard = identity;
+            if (rolled.Bundled && SkinGroup(m, sail.Roll.Bundle) is { } bundle)
+            {
+                rolled.BundleMatrix(yard, bundleAt);
+                yield return (bundle, bundleAt);
+            }
+            if (!rolled.Hangs && SkinGroup(m, sail.Roll.Gaskets) is { } gaskets) yield return (gaskets, yard);
+        }
+
         readonly float[] pressSet = new float[16], pressTmp = new float[16], identity = Mat4f.Create();
         bool pressFailed;
         /// <summary>How often a sail is pressed again while its trim changes (ms): between, the last one is drawn turned with its yard.</summary>
@@ -2241,7 +2290,8 @@ namespace Hansa
                 {
                     var copy = md.Clone();
                     // as it's set before its yard turns it: furled, the lateen bellied to leeward
-                    PartMotion.FurlMatrix(sail, frac, pressSet);
+                    if (sail.Roll != null) Mat4f.Identity(pressSet);
+                    else PartMotion.FurlMatrix(sail, frac, pressSet);
                     if (lateen)
                     {
                         PartMotion.BellyMatrix(f, belly, bellyMat);
@@ -2249,6 +2299,7 @@ namespace Hansa
                         Array.Copy(pressTmp, pressSet, 16);
                     }
                     copy.MatrixTransform(pressSet);
+                    if (sail.Roll != null) new RolledSail(sail, frac).Move(copy.xyz, copy.VerticesCount);
                     if (press != null) press.Press(f, yard, copy.xyz, copy.VerticesCount);
                     if (ps == null) pressed[(ship.EntityId, si)] = ps = new Pressed();
                     ps.Mesh?.Dispose();
@@ -2513,7 +2564,7 @@ namespace Hansa
                 // trained by): moved with it (the parent is listed first)
                 PartMotion.Place(part, PartValue(ship, d, part), mat, partMats);
             }
-            PlacementMesh.RigPoses(ship.Def,partMats,ship.LeeShown,ship.LateenSheet,ship.SailFraction,rigPose);
+            PlacementMesh.RigPoses(ship.Def,partMats,ship.LeeShown,ship.LateenSheet,ship.SailFraction,ship.Steps,rigPose);
         }
 
         readonly PlacementMesh.RigPoseCache rigPose=new();
@@ -2540,6 +2591,8 @@ namespace Hansa
                 "unmanned" => !Manned(ship, code),
                 "open" => ship.OpenFittings.Contains(code),
                 "shut" => !ship.OpenFittings.Contains(code),
+                "runin" => ship.GunRecoil(code) > 0.5f,
+                "runout" => ship.GunRecoil(code) <= 0.5f,
                 _ => true
             };
         }
@@ -2714,7 +2767,7 @@ namespace Hansa
         /// their own shape): chunkshadowmap, or its NoSSBOs build when chunks are drawn from SSBOs (the plain one then
         /// reads no vertices). Null if it isn't there.
         /// </summary>
-        static IShaderProgram ShadowProgram(IRenderAPI rapi)
+        internal static IShaderProgram ShadowProgram(IRenderAPI rapi)
         {
             var prog = rapi.GetEngineShader(rapi.UseSSBOs ? EnumShaderProgram.Chunkshadowmap_NoSSBOs : EnumShaderProgram.Chunkshadowmap);
             if (prog == null || prog.Disposed || prog.LoadError || !prog.HasUniform("mvpMatrix") || !prog.HasUniform("tex2d")) return null;
@@ -2743,7 +2796,11 @@ namespace Hansa
             // the decks, castles and bulwarks (the outer faces; the Interior shape holds the cabins' and the hold's own)
             CastShadow(rapi, m.Exterior, null);
             // (her planking as it's drawn: with the holes in it)
-            if (ShipShadows.CastsSkin("exterior", far)) DrawHull(rapi, ship, m, "exterior", true);
+            if (ShipShadows.CastsSkin("exterior", far))
+            {
+                DrawHull(rapi, ship, m, "exterior", true);
+                DrawOutfit(rapi, ship, m, inside: false, shadow: true);
+            }
             string bottom = ship.Clad ? "bottomclad" : "bottom";
             if (ShipShadows.CastsSkin(bottom, far)) DrawHull(rapi, ship, m, bottom, true);
             // (0.3.20) her deck cells as drawn (the holes taken up in them); (0.3.26) her hull panels
@@ -2762,18 +2819,24 @@ namespace Hansa
             foreach (var part in def.MovingParts)
             {
                 if (!ShipShadows.CastsPart(part, far) || !PartShown(ship, part)) continue;
-                var mesh = SkinGroup(m, part.PartGroup);
-                if (mesh != null && partMats.TryGetValue(part.Code, out var pm)) CastShadow(rapi, mesh, pm);
+                if (!m.Parts.TryGetValue(part.Code, out var groups) || !partMats.TryGetValue(part.Code, out var pm)) continue;
+                foreach (string g in groups) if (ship.Outfit?.HasPart(g) != false) CastShadow(rapi, SkinGroup(m, g), pm);
             }
             foreach (var sh in LateenShrouds.Of(def))
             {
                 var mesh = SkinGroup(m, sh.Group);
                 if (mesh != null) CastShadow(rapi, mesh, ShroudPlace(ship, sh));
             }
-            float frac = PartMotion.DrawnSail(ship.SailFraction);
             for (int si = 0; si < m.Sails.Count; si++)
             {
                 var (sail, shaped) = m.Sails[si];
+                if (!ship.Steps.Has(si)) continue;
+                float frac = PartMotion.DrawnSail(sail, ship.Steps.Sail(si, ship.SailFraction));
+                if (sail.Roll != null)
+                {
+                    foreach (var (rolled, at) in RolledUp(ship, m, sail, frac)) CastShadow(rapi, rolled, at);
+                    if (!new RolledSail(sail, frac).Hangs) continue;
+                }
                 var mesh = SailMesh(ship, m, si, sail, shaped, out _);
                 if (mesh != null)
                 {
@@ -2921,6 +2984,8 @@ namespace Hansa
             nameQuad = null;
             foreach (var d in decor.Values) d.Dispose();
             decor.Clear();
+            foreach (var f in fitted.Values) f.Dispose();
+            fitted.Clear();
             DisposeAllPaint();
             DisposeAllSlots();
             DisposeAllScars();

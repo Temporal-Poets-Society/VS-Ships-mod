@@ -48,7 +48,7 @@ namespace Hansa
             Try("reach to a block aboard", () =>
             {
                 var sp = AccessTools.TypeByName("Vintagestory.Server.ServerPlayer") ?? throw new Exception("ServerPlayer not found");
-                var m = AccessTools.Method(sp, "isInInteractionRangeOf", new[] { typeof(IPlayer), typeof(IBlockAccessor), typeof(BlockPos), typeof(float) })
+                var m = AccessTools.Method(sp, "isInInteractionRangeOf", new[] { typeof(IPlayer), typeof(IBlockAccessor), typeof(FastBlockPos), typeof(float) })
                         ?? throw new Exception("isInInteractionRangeOf(block) not found");
                 h.Patch(m, prefix: new HarmonyMethod(typeof(BlockPatches), nameof(RangePrefix)));
                 Applied.Add("range");
@@ -88,9 +88,9 @@ namespace Hansa
             accessor is BlockAccessorBase b && worldOf != null ? worldOf(b)?.Side == EnumAppSide.Client : false;
 
         /// <summary>Patch 1: the reach to a block in her dimension, measured to it where she has it (her frame), with a little for the lag.</summary>
-        static bool RangePrefix(IPlayer __0, IBlockAccessor __1, BlockPos __2, float __3, ref bool __result)
+        static bool RangePrefix(IPlayer __0, IBlockAccessor __1, FastBlockPos __2, float __3, ref bool __result)
         {
-            if (__2 == null || __2.dimension != Dimensions.MiniDimensions || __0?.Entity == null) return true;
+            if (__2.dimension != Dimensions.MiniDimensions || __0?.Entity == null) return true;
             bool client = __0.Entity.Api?.Side == EnumAppSide.Client;
             int sub = ShipBlockMath.SubOf(__2.X, __2.Z);
             var ship = ShipBlocksSystem.ShipForSub(sub, client);
@@ -103,7 +103,8 @@ namespace Hansa
             var eye = ship.WorldToLocal(ep.Pos.X + ep.LocalEyePos.X, ep.Pos.Y + ep.LocalEyePos.Y, ep.Pos.Z + ep.LocalEyePos.Z);
             ShipBlockMath.ToLocal(sub, frac[0], frac[1], frac[2], __2.X, __2.Y, __2.Z, out double cx, out double cy, out double cz);
             Cuboidf[] boxes = null;
-            try { boxes = __1?.GetBlock(__2)?.GetSelectionBoxes(__1, __2); } catch { }
+            var at = new BlockPos(__2.X, __2.Y, __2.Z, __2.dimension);
+            try { boxes = __1?.GetBlock(at)?.GetSelectionBoxes(__1, at); } catch { }
             double best = double.MaxValue;
             if (boxes == null || boxes.Length == 0) boxes = new[] { new Cuboidf(0, 0, 0, 1, 1, 1) };
             foreach (var b in boxes)

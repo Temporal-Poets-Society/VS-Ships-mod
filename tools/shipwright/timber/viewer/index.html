@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nao timber by timber</title>
+<meta name="claude:search" content="A 3D viewer of a wooden nao, a 16th-century ship, built timber by timber in shipyard order: keel, stem and sternpost, transom, frames. Step through or play the stages with a slim bar under the full-screen view, open small panels for settings, timbers and the joint check, work her sails, helm, pump, anchor and a gun, cut through her across, along or level at any place with a slider, pull the timbers apart with an exploded view, click any timber to show it alone with its joints and neighbours, and click a fault in the joint check to see that pair alone. Like an exploded construction model or a ship model kit's parts list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#566070,#9aa4b2);--line:light-dark(#d9dde4,#2a313c);--acc:light-dark(#0b4f8a,#7fb2e5);--bad:light-dark(#b3261e,#f2948d);--ok:light-dark(#1e6b3a,#8fd3a4);--panel:light-dark(rgb(255 255 255/.94),rgb(22 27 34/.94))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Literata,Georgia,serif;overflow:hidden}
+#app{position:relative;height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto auto}   /* the view takes the window's height less the UI's under it; nothing lies over the view */
+#view{position:relative;background:#12303a;overflow:hidden;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#2a3440;font-size:15px;padding:16px;text-align:center}
+h1{font-size:14px;font-weight:600;margin:0;white-space:nowrap}
+h2{font-size:15px;margin:0 0 6px}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* the bar under the view */
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px max(8px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--bg)}
+.ib{background:none;border:1px solid var(--line);border-radius:5px;min-width:36px;min-height:36px;padding:2px 8px;display:inline-grid;place-items:center;color:var(--ink)}
+.ib[aria-pressed=true],.ib[aria-expanded=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.ib:disabled{opacity:.4;cursor:default}
+#bar .go{display:flex;gap:4px;align-items:center;flex:1 1 300px}
+#stepat{flex:1 1 100px;min-height:36px;accent-color:var(--acc)}
+.right{display:flex;gap:4px;margin-left:auto}
+/* the line over the bar: the step shown, and what is shown alone */
+#line{display:flex;gap:12px;align-items:baseline;padding:3px max(10px,env(safe-area-inset-right)) 2px max(10px,env(safe-area-inset-left));border-top:1px solid var(--line);font-size:13px;white-space:nowrap;min-height:24px}
+#steptag{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis}
+#steptag span{color:var(--mute)}
+#tag{flex:0 1 auto;max-width:50%;overflow:hidden;text-overflow:ellipsis;color:var(--acc)}#tag:empty{display:none}
+/* the selected timber's strip under the bar */
+#selbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:4px max(8px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));border-top:1px solid var(--line);background:light-dark(#eef4fa,#16202b);font-size:13px}
+#selbar[hidden]{display:none}
+#selbar .what{flex:1 1 240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#selbar .what span{color:var(--mute)}
+#selbar .acts{display:flex;gap:4px;margin-left:auto}
+#selbar .acts button{background:none;color:var(--acc);border:1px solid var(--acc);border-radius:5px;min-height:32px;padding:2px 8px;font-size:13px}
+#selbar .acts button.x{color:var(--ink);border-color:var(--line);min-width:32px;font-size:16px}
+#ships{display:flex;gap:4px}#ships[hidden]{display:none}
+#ships button{background:none;border:1px solid var(--line);border-radius:5px;min-height:32px;padding:2px 8px;font-size:13px}
+#ships button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.sep{width:1px;align-self:stretch;background:var(--line)}
+@media(max-width:700px){h1,.sep{display:none}}
+@media(max-width:480px){.right{margin-left:0;flex:1 1 100%;justify-content:space-between}}
+/* the dock under the bar: one panel at a time, opening downward; the view gives up the height it takes */
+#dock{border-top:1px solid var(--line);background:var(--bg);overflow:auto;max-height:min(40vh,420px);max-height:min(40dvh,420px);padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#dock[hidden],.float[hidden]{display:none}
+#pan-tabs .pane{max-width:900px}
+.ctl{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;margin:2px 0}
+.ctl[hidden],.ctl [hidden]{display:none}
+.ctl label{display:flex;gap:5px;align-items:center;min-height:32px;cursor:pointer}
+.ctl input[type=checkbox]{width:16px;height:16px}
+.ctl input[type=range]{width:120px}
+.ctl #cutat{width:150px}
+.ctl select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;min-height:30px;padding:0 4px}
+.ctl button,.act button{background:var(--acc);color:#fff;border:0;border-radius:5px;padding:4px 10px;min-height:32px}
+.act{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.act button.alt{background:none;color:var(--acc);border:1px solid var(--acc)}
+#each{display:flex;flex-wrap:wrap;gap:0 10px}
+#cuttag{min-width:9em;font-size:13px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:3px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+#steps button{width:100%;text-align:start;background:none;border:1px solid var(--line);border-radius:5px;padding:3px 8px;min-height:32px;display:grid;font-size:13px}
+#steps button b{font-weight:600}
+#steps button span{color:var(--mute);font-size:12px}
+#steps button.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+#steps button.later{opacity:.5}
+#steps .phase{font-weight:600;color:var(--acc);margin-top:4px;grid-column:1/-1}
+.unf{color:var(--bad);font-size:12px}
+.tabs{display:flex;gap:3px;margin:0 0 6px;flex-wrap:wrap}
+.tabs button{background:none;border:1px solid var(--line);border-radius:5px;padding:3px 9px;min-height:30px;font-size:13px}
+.tabs button[aria-selected=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+.tabs button[hidden]{display:none}
+.pane[hidden]{display:none}
+#info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 10px;margin:6px 0}
+#info dt{color:var(--mute)}
+#info dd{margin:0}
+.link{background:none;border:0;padding:2px 0;text-align:start;color:var(--acc);min-height:28px;display:block;width:100%}
+.link small{color:var(--mute)}
+details{margin:1px 0}
+summary{cursor:pointer;min-height:28px;display:flex;align-items:center;gap:6px}
+details details{margin-left:12px}
+#find{width:100%;font:inherit;font-size:16px;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);margin-bottom:6px}
+.bad{color:var(--bad)}.good{color:var(--ok)}
+.sum{font-size:13px;margin-bottom:6px}
+.note{color:var(--mute);font-size:13px;margin-top:6px}
+#moves{display:grid;grid-template-columns:auto auto minmax(70px,1fr);gap:2px 8px;align-items:center;margin:6px 0 0;border-top:1px solid var(--line);padding-top:6px}
+#moves:empty{display:none}
+#moves label{font-weight:600}
+#moves button{background:none;color:var(--acc);border:1px solid var(--acc);border-radius:5px;min-height:30px;min-width:56px;font-size:13px}
+#moves input{width:100%;min-height:30px}
+#moves span{grid-column:1/-1;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums;margin:-2px 0 4px}
+#p-sail table{border-collapse:collapse;width:100%;font-size:12px;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+#p-sail th,#p-sail td{text-align:end;padding:2px 3px;border-bottom:1px solid var(--line);font-weight:400}
+#p-sail th{color:var(--mute)}#p-sail th:first-child,#p-sail td:first-child{text-align:start}
+#p-sail svg{display:block;width:100%;height:auto;touch-action:none;--w4:#84b9f3;--w8:#338ced;--w12:#1757ac}
+@media(prefers-color-scheme:dark){#p-sail svg{--w4:#1757ac;--w8:#338ced;--w12:#9dc8f7}}
+:root[data-theme=dark] #p-sail svg{--w4:#1757ac;--w8:#338ced;--w12:#9dc8f7}:root[data-theme=light] #p-sail svg{--w4:#84b9f3;--w8:#338ced;--w12:#1757ac}
+#p-sail text{font:11px Literata,Georgia,serif;fill:var(--mute)}#p-sail text.v{fill:var(--ink)}
+#at{min-height:3em;font-size:13px}
+kbd{font:12px/1 ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="view"><div id="load">Loading her timbers…</div>
+</div>
+<div id="line"><output id="steptag" for="stepat"></output><span id="tag"></span></div>
+<div id="bar">
+  <h1>The nao, timber by timber</h1>
+  <div id="ships" role="group" aria-label="Which ship" hidden></div>
+  <span class="sep"></span>
+  <span class="go">
+  <button class="ib" id="prev" type="button" aria-label="Previous step" title="Previous step">◀</button>
+  <input id="stepat" type="range" min="0" max="0" value="0" aria-label="Building step">
+  <button class="ib" id="next" type="button" aria-label="Next step" title="Next step">▶</button>
+  <button class="ib" id="play" type="button" aria-label="Play the build" title="Play the build">⏵ Play</button>
+  </span>
+  <span class="right">
+  <button class="ib" type="button" data-pan="pan-steps" aria-expanded="false" title="All building steps">Steps</button>
+  <button class="ib" type="button" data-pan="pan-ctl" aria-expanded="false" title="Levels, exploded view, cut, sails and what moves">View</button>
+  <button class="ib" type="button" data-pan="pan-tabs" aria-expanded="false" title="The selected timber, the list of timbers, sailing and the joint check">Timbers</button>
+  <button class="ib" id="all" type="button" title="Show all (Esc)" aria-label="Show all">⟲</button>
+  <button class="ib" type="button" data-pan="pan-about" aria-expanded="false" aria-label="About this model" title="About this model and the keys">?</button>
+  </span>
+</div>
+<div id="selbar" hidden role="region" aria-label="The selected timber"><span class="what" id="selwhat"></span><span class="acts"><button type="button" id="s-alone" title="Show it alone (I)">Alone</button><button type="button" id="s-nbr" title="With its joined neighbours (N)">Neighbours</button><button type="button" id="s-more" title="Its joints and faults">Details</button><button type="button" class="x" id="s-x" aria-label="Clear the selection" title="Clear the selection (Esc)">×</button></span></div>
+<div id="dock" hidden>
+  <div class="float" id="pan-ctl" hidden role="group" aria-label="View settings">
+    <div class="ctl">
+      <label><input id="lev" type="checkbox" checked> Levels and waterline</label>
+      <label><input id="hat" type="checkbox"> Hatch covers off</label>
+      <label><input id="sai" type="checkbox"> Hide sails</label>
+      <label>Exploded <input id="exp" type="range" min="0" max="100" value="0" aria-label="Exploded view"></label>
+      <label>Colours <select id="col"><option value="">as built</option><option value="k">by kind</option></select></label>
+    </div>
+    <div class="ctl" role="group" aria-label="Cut through her">
+      <label>Cut <select id="cut"><option value="">nowhere</option><option value="x">across her</option><option value="z">along her</option><option value="y">level</option></select></label>
+      <label id="cutrow" hidden><input id="cutat" type="range" step="0.05" aria-label="Where she is cut"> <output id="cuttag" for="cutat"></output></label>
+      <button id="cutflip" type="button" hidden>Other half</button>
+    </div>
+    <div class="ctl" id="setrow" role="group" aria-label="Which sails are set" hidden>
+      <label>Sails set <select id="set"></select></label>
+      <span id="each"></span>
+    </div>
+    <div id="moves"></div>
+  </div>
+  <div class="float" id="pan-tabs" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="t-info" aria-selected="true">Selected</button>
+      <button type="button" role="tab" id="t-list" aria-selected="false">Timbers</button>
+      <button type="button" role="tab" id="t-sail" aria-selected="false">Sailing</button>
+      <button type="button" role="tab" id="t-faults" aria-selected="false">Joint check</button>
+    </div>
+    <div class="pane" id="p-info"><div id="info"><p>No timber selected. Click one in the view, or pick one under Timbers.</p></div></div>
+    <div class="pane" id="p-list" hidden><input id="find" type="search" placeholder="Find a timber" aria-label="Find a timber"><div id="list"></div></div>
+    <div class="pane" id="p-sail" hidden></div>
+    <div class="pane" id="p-faults" hidden><div id="faults"></div></div>
+  </div>
+  <div class="float" id="pan-steps" hidden><ol id="steps"></ol></div>
+  <div class="float" id="pan-about" hidden>
+    <p class="note">Click a timber to select it. <kbd>I</kbd> shows it alone, <kbd>N</kbd> brings back its joined neighbours, <kbd>Esc</kbd> shows everything again and clears the selection (so does a click on empty space or the ×), <kbd>←</kbd> <kbd>→</kbd> step through the stages.</p>
+    <p class="note">Every timber is its own closed solid, cut by its neighbours and joined to them by a named joint. Step through the shipyard's stages, pull the timbers apart, or click any one to see it alone with its joints. <span id="made"></span></p>
+    <p class="note" id="foot">The wind slider braces every yard round to the wind and shifts the sheets, tacks and bowlines with it; the starboard anchor goes from its place on the rail to the sea's bottom and is hove in again by the capstan. Her speeds are calculated from her own hull and sails, not measured. Not there yet: door leaves. Heights are on the game's grid: one block is a metre. <span id="heights"></span></p>
+  </div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const view = $('view'), load = $('load'), tag = $('tag');
+const LEVCOL = {waterline:0x3d8bd6,hold:0x8d6e63,lower:0x00897b,main:0x43a047,quarterdeck:0xe53935,forecastle:0xfb8c00,poop:0x8e24aa};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D, meshes = [], stageNow = 0, timer = null, sel = -1, only = null, nbr = new Map();
+
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.localClippingEnabled = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.insertBefore(renderer.domElement, load);
+const scene = new THREE.Scene();
+scene.background = (() => {                      // the renders' light gradient
+  const c = document.createElement('canvas'); c.width = 2; c.height = 256; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#ccd9e5'); g.addColorStop(1, '#edeff4');
+  x.fillStyle = g; x.fillRect(0, 0, 2, 256); return new THREE.CanvasTexture(c); })();
+const cam = new THREE.PerspectiveCamera(35, 1.6, 0.05, 400);   // its angle is set by size()
+
+const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true;
+// lit as the renders are (a key light over the viewer's shoulder, a fill, a back light, some ambient)
+scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+scene.add(cam);
+const key = new THREE.DirectionalLight(0xffffff, 0.75); key.position.set(-0.5, 0.8, 1); cam.add(key); cam.add(key.target);
+const fill = new THREE.DirectionalLight(0xffffff, 0.3); fill.position.set(0.6, -0.2, 1); cam.add(fill); cam.add(fill.target);
+const back = new THREE.DirectionalLight(0xffffff, 0.15); back.position.set(0, 0.3, -1); cam.add(back); cam.add(back.target);
+const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+const clips = [];
+// every timber is closed, so a back face is seen only through a cut: drawn flat and pale, it is the sawn face
+const SAWN = s => s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  if (!gl_FrontFacing) gl_FragColor.rgb = mix(diffuse, vec3(1.0, 0.86, 0.62), 0.45);');
+function wood(of) {
+  const m = new THREE.MeshLambertMaterial({...of, side: THREE.DoubleSide, clippingPlanes: clips});
+  m.onBeforeCompile = SAWN;
+  return m;
+}
+// as she is built: `rest` is a point's place in her (x, y) and 0 on the side to the sea; on a deck's board how far it is from the board's edge, and 1 on its top
+const LEV = {value: []};
+function painted(p, tone) {
+  const hue = h => new THREE.Color(h || p.c).multiplyScalar(tone), m = wood({color: hue(p.c)});
+  const u = {uOut: {value: hue(p.out)}, uLow: {value: hue(p.low)}, uSeam: {value: new THREE.Color(p.seam || p.c)}, uLev: LEV}, seam = !!p.seam;
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, u); SAWN(s);
+    s.vertexShader = 'attribute vec3 rest;\nvarying vec3 vRest;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vRest = rest;');
+    s.fragmentShader = 'varying vec3 vRest;\nuniform vec3 uOut, uLow, uSeam, uLev[4];\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (seam ?
+      '  if (vRest.z > 0.5) { float w = fwidth(vRest.x) + 1e-5; diffuseColor.rgb = mix(diffuseColor.rgb, uSeam, clamp((0.018 - vRest.x) / w + 0.5, 0.0, 1.0) * min(1.0, 0.03 / w)); }' :
+      '  float main_ = -1e3; for (int i = 0; i < 4; i++) if (vRest.x >= uLev[i].x && vRest.x < uLev[i].y) main_ = uLev[i].z;\n  diffuseColor.rgb = vRest.z < 0.5 ? uOut : vRest.y < main_ ? uLow : diffuseColor.rgb;'));
+  };
+  m.extensions = {derivatives: true};
+  m.customProgramCacheKey = () => seam ? 'seam' : 'coat';
+  return m;
+}
+const hiA = wood({color: 0xff5a1f, emissive: 0x401000});
+const hiB = wood({color: 0x2fb7ff, emissive: 0x002040});
+const levels = new THREE.Group(); scene.add(levels);
+
+// the view keeps her whole when it narrows: below the wide shape the camera keeps the wide shape's width
+// in view (its vertical angle grows) instead of its height, so a narrower window does not crop her ends
+const FOV = 35, WIDE = 1.6;
+function size() {
+  const w = view.clientWidth, h = view.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false); cam.aspect = w / h;
+  cam.fov = cam.aspect >= WIDE ? FOV : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * WIDE / cam.aspect));
+  cam.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(size); ro.observe(view);
+
+function label(text, color) {
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  x.font = '600 34px Georgia, serif';
+  c.width = Math.ceil(x.measureText(text).width) + 16; c.height = 46;
+  x.font = '600 34px Georgia, serif'; x.fillStyle = '#' + color.toString(16).padStart(6, '0'); x.fillText(text, 8, 34);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(c), depthTest: false, transparent: true}));
+  s.scale.set(c.width / 46 * 0.42, 0.42, 1);
+  return s;
+}
+const things = new THREE.Group(); scene.add(things);
+function drawThings() {                           // the game's own blocks in her: one block each, marked, not built here
+  for (const [name, [x, y, z]] of D.things || []) {
+    const g = new THREE.BoxGeometry(0.98, 0.98, 0.98); g.translate(x + 0.5, y + 0.5, z + 0.5);
+    things.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({color: 0x4f8f6a, transparent: true, opacity: 0.35, depthWrite: false, clippingPlanes: clips})));
+    things.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({color: 0x1f5a3a, clippingPlanes: clips})));
+    const s = label(name, 0x1f5a3a); s.position.set(x + 0.5, y + 0.5, z + 0.5); things.add(s);
+  }
+}
+function drawLevels() {
+  const L = D.levels, dk = D.decks || {};
+  const span = k => { const v = dk[k]; return [v && v[0] != null ? v[0] : -1, v && v[1] != null ? v[1] : 25]; };
+  const parts = [], x0 = Math.floor(hull.min.x), x1 = Math.ceil(hull.max.x);
+  for (const [k, y] of Object.entries(L)) {
+    if (k === 'underside') continue;
+    const f = (D.flats || {})[k];
+    if (f && k !== 'waterline') f.forEach(p => parts.push([k, p[2], [p[0] ?? x0 + 1, p[1] ?? x1 - 2], p[2] === y]));
+    else parts.push([k, y, k === 'waterline' ? [x0 - 2, x1 + 2] : span(k), true]);
+  }
+  for (const [k, y, [a, b], named] of parts) {
+    const wide = 2 * hull.max.z, w = k === 'waterline' ? wide + 4 : wide + 0.2;
+    const geo = new THREE.PlaneGeometry(b - a, w); geo.rotateX(-Math.PI / 2); geo.translate((a + b) / 2, y, 0);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color: LEVCOL[k] || 0xffffff, transparent: true,
+      opacity: k === 'waterline' ? 0.28 : 0.1, side: THREE.DoubleSide, depthWrite: false}));
+    levels.add(m);
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({color: LEVCOL[k] || 0xffffff}));
+    levels.add(e);
+    if (!named) continue;
+    const s = label((k === 'waterline' ? 'waterline ' : k + ' deck ') + y, LEVCOL[k] || 0xffffff);
+    s.position.set(a + s.scale.x / 2 + 0.1, y + 0.3, w / 2); levels.add(s);
+  }
+  const g = new THREE.GridHelper(40, 40, 0x2f5a66, 0x22444e); g.position.set(1, 0.125, 0); levels.add(g);
+}
+
+async function decode(txt) {                     // gzipped, as base64 text
+  const s = atob(txt.trim()), out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return new Response(new Blob([out]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+async function fetchText(url, label) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  const total = +r.headers.get('Content-Length') || 0, reader = r.body.getReader(), parts = [];
+  let got = 0;
+  for (;;) {
+    const {done, value} = await reader.read(); if (done) break;
+    parts.push(value); got += value.length;
+    load.textContent = label + ' ' + (got / 1e6).toFixed(1) + (total ? ' of ' + (total / 1e6).toFixed(1) : '') + ' MB';
+  }
+  const raw = new Uint8Array(got); let o = 0;
+  for (const p of parts) { raw.set(p, o); o += p.length; }
+  return new TextDecoder().decode(raw);
+}
+
+// smooth shading across a timber's bent planks, sharp at their edges; everything else keeps its facets
+const CREASE = Math.cos(35 * Math.PI / 180), FLAT = Math.cos(5 * Math.PI / 180);
+const BENT = new Set(['plank', 'garboard', 'wale', 'deck plank', 'transom plank', 'rail', 'clamp']);
+function smooth(P, f, crease) {
+  const nv = P.length / 3, nf = f.length / 3, FN = new Float32Array(nf * 3), inc = Array.from({length: nv}, () => []);
+  for (let t = 0; t < nf; t++) { normal(P, f, t, FN, t * 3); for (let j = 0; j < 3; j++) inc[f[t * 3 + j]].push(t); }
+  const unit = t => { const x = FN[t * 3], y = FN[t * 3 + 1], z = FN[t * 3 + 2], l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+  const pos = new Float32Array(nf * 9), nor = new Float32Array(nf * 9);
+  for (let t = 0; t < nf; t++) {
+    const [ax, ay, az] = unit(t);
+    for (let j = 0; j < 3; j++) {
+      const q = f[t * 3 + j], o = (t * 3 + j) * 3;
+      pos[o] = P[q * 3]; pos[o + 1] = P[q * 3 + 1]; pos[o + 2] = P[q * 3 + 2];
+      let x = 0, y = 0, z = 0;
+      for (const s_ of inc[q]) { const [bx, by, bz] = unit(s_); if (ax * bx + ay * by + az * bz >= crease) { x += FN[s_ * 3]; y += FN[s_ * 3 + 1]; z += FN[s_ * 3 + 2]; } }
+      const l = Math.hypot(x, y, z) || 1; nor[o] = x / l; nor[o + 1] = y / l; nor[o + 2] = z / l;
+    }
+  }
+  return geometry(pos, nor);
+}
+function normal(P, f, t, out, o) {                // area-weighted
+  const a = f[t * 3] * 3, b = f[t * 3 + 1] * 3, c = f[t * 3 + 2] * 3;
+  const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
+  const wx = P[c] - P[a], wy = P[c + 1] - P[a + 1], wz = P[c + 2] - P[a + 2];
+  out[o] = uy * wz - uz * wy; out[o + 1] = uz * wx - ux * wz; out[o + 2] = ux * wy - uy * wx;
+}
+function geometry(pos, nor) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.computeBoundingBox(); return g;
+}
+// each timber a slightly different tone of its kind's colour, so neighbouring planks and frames read apart
+let tones = {};                                   // (colours by kind)
+function tone(hex, i, cloth) {
+  const n = ((i * 2654435761) >>> 0) % 7, key = hex + n;
+  if (!tones[key]) { const c = new THREE.Color(hex); c.multiplyScalar(0.88 + 0.04 * n);
+    tones[key] = wood({color: c, emissive: cloth ? 0x3d3a30 : 0}); }
+  return tones[key];
+}
+
+// her paints: each timber's own material, and where its faces are
+let coats = {}, ends = [0, 0];
+const DECK = 0.06;                                // below a deck's top: inside its boards
+function paint(m, t, i) {
+  const p = D.paints[t.p], n = ((i * 2654435761) >>> 0) % 7, key = t.p + '/' + n, plain = !p.out && !p.low && !p.seam;
+  if (!coats[key]) coats[key] = plain ? wood({color: new THREE.Color(p.c).multiplyScalar(0.91 + 0.03 * n), emissive: t.k === 'sail' ? 0x5c5848 : 0}) : painted(p, 0.91 + 0.03 * n);
+  m.userData.built = coats[key];
+  if (plain) return;
+  if (!p.seam) m.userData.bare = coats[key + ' bare'] ||= wood({color: new THREE.Color(p.c).multiplyScalar(0.91 + 0.03 * n)});
+  const g = m.geometry, pos = g.attributes.position, A = pos.array, N = g.attributes.normal.array, R = new Float32Array(A.length), o = homes[i];
+  const own = new THREE.BufferGeometry(); own.setAttribute('position', pos); own.setAttribute('normal', g.attributes.normal); own.boundingBox = g.boundingBox;
+  if (p.seam) {
+    const lo = g.boundingBox.min.z + o.z, hi = g.boundingBox.max.z + o.z, edge = lo < 0 && hi > 0 ? lo : Math.min(Math.abs(lo), Math.abs(hi));
+    for (let k = 0; k < A.length; k += 3) { const z = A[k + 2] + o.z; R[k] = lo < 0 && hi > 0 ? z - lo : Math.abs(z) - edge; R[k + 2] = N[k + 1] > 0.7 ? 1 : 0; }
+  } else for (let k = 0; k < A.length; k += 9) {
+    let s = p.all ? 0 : 1;
+    if (p.out && !p.all) {                        // outward: from her middle, downward, and fore and aft where her ends turn across
+      const c = j => (A[k + j] + A[k + 3 + j] + A[k + 6 + j]) / 3, n_ = j => (N[k + j] + N[k + 3 + j] + N[k + 6 + j]) / 3;
+      const along = (c(0) + o.x - (ends[0] + ends[1]) / 2) / ((ends[1] - ends[0]) / 2), up = Math.abs(n_(1)) > 0.9 && c(1) + o.y > D.levels.lower - 1;
+      s = p.to ? (n_(0) * p.to[0] + n_(1) * p.to[1] + n_(2) * Math.sign(c(2) + o.z) * p.to[2] > 0.7 ? 0 : 1) : !up && n_(2) * Math.sign(c(2) + o.z) - 0.5 * n_(1) + n_(0) * along ** 3 < -0.3 ? 1 : 0;
+    }
+    for (let v = 0; v < 9; v += 3) { R[k + v] = A[k + v] + o.x; R[k + v + 1] = A[k + v + 1] + o.y; R[k + v + 2] = s; }
+  }
+  own.setAttribute('rest', new THREE.BufferAttribute(R, 3)); m.geometry = own;
+}
+function colours() { meshes.forEach(m => m.userData.home = D.paints && !$('col').value ? m.userData.built : m.userData.kind); visible(); }
+
+let homes = [], posed = [], bends = [], boxes = [];
+let stows = [], goes = new Map(), windAt = -1;    // her sails rolled up; what goes with them: timber -> {s, rows}
+function build(buf, moves) {
+  let off = 0;
+  const shapes = D.shapes.map(([nv, nf, step]) => {             // corners in metres from the shape's lower corner
+    const q = new Uint16Array(buf, off, nv * 3); off += nv * 6;
+    const f = nv <= 256 ? new Uint8Array(buf, off, nf * 3) : new Uint16Array(buf, off, nf * 3); off += nf * 3 * f.BYTES_PER_ELEMENT; off += (4 - off % 4) % 4;
+    return {V: Float32Array.from(q, v => v * step), f};
+  });
+  const made = {};
+  homes = []; posed = D.timbers.map(() => []); bends = []; boxes = [];
+  D.timbers.forEach((t, i) => {
+    const key = t.m + (t.x ? 'x' : ''), crease = BENT.has(t.k) ? CREASE : FLAT, kind = key + (crease === FLAT);
+    if (!made[kind]) {
+      let {V, f} = shapes[t.m];
+      if (t.x) {                                                // the ship's other side: its z turned round, its faces too
+        let z = 0; for (let k = 2; k < V.length; k += 3) z = Math.max(z, V[k]);
+        V = V.slice(); f = Uint16Array.from(f);
+        for (let k = 2; k < V.length; k += 3) V[k] = z - V[k];
+        for (let k = 0; k < f.length; k += 3) { const a = f[k + 1]; f[k + 1] = f[k + 2]; f[k + 2] = a; }
+      }
+      made[kind] = smooth(V, f, crease);
+    }
+    const m = new THREE.Mesh(made[kind], tone(t.c, i, t.k === 'sail')); m.userData.i = i; m.userData.home = m.userData.kind = m.material;
+    if (t.k === 'plank' || t.k === 'garboard') ends = [Math.min(ends[0], t.o[0]), Math.max(ends[1], t.o[0] + made[kind].boundingBox.max.x)];
+    homes.push(new THREE.Vector3(...t.o)); boxes.push(m.geometry.boundingBox.clone().translate(homes[i]));
+    scene.add(m); meshes.push(m);
+  });
+  off = 0;
+  D.motions.forEach((M, k) => {
+    const n = M.values.length;
+    M.rigid.forEach(([i, p]) => { posed[i].push({k, p: new THREE.Vector3(...p), q: new Float32Array(moves, off, n * 7)}); off += n * 28; });
+    M.morph.forEach(([i, step]) => {
+      const {V, f} = shapes[D.timbers[i].m], size = V.length * n;
+      bends.push({k, i, V, f, step, d: new Int16Array(moves, off, size)}); off += size * 2; off += (4 - off % 4) % 4;
+      const m = meshes[i]; m.geometry = geometry(m.geometry.attributes.position.array.slice(), m.geometry.attributes.normal.array.slice()); m.geometry.boundingSphere = null; m.frustumCulled = false;
+    });
+  });
+  stows = []; goes = new Map(); windAt = D.motions.findIndex(M => M.name === 'wind');
+  (D.stow || []).forEach((s, j) => {
+    const size = D.motions[windAt].values.length * 3, cloth = wood({color: new THREE.Color('#c3b99a'), emissive: 0x5c5848}), rope = wood({color: new THREE.Color('#a89c78')});
+    const S = {up: false, sail: s.sail, yard: s.yard, gone: s.gone, size, ways: new Float32Array(moves, off, s.ways * size), parts: s.parts.map(([k, o], q) => {
+      const m = new THREE.Mesh(smooth(shapes[k].V, shapes[k].f, q ? FLAT : Math.cos(Math.PI / 3)), q ? rope : cloth); m.userData.at = new THREE.Vector3(...o); m.visible = false; scene.add(m); return m; })};
+    off += s.ways * size * 4; stows.push(S);
+    s.rows.forEach(([i, ...r]) => goes.set(i, {S, r}));
+  });
+  LEV.value = ((D.flats && D.flats.main) || [[null, null, D.levels.main]]).map(([a, b, y]) => new THREE.Vector3(a ?? -1e3, b ?? 1e3, y - DECK));
+  while (LEV.value.length < 4) LEV.value.push(new THREE.Vector3(1e6, 1e6, 0));
+  if (D.paints) D.timbers.forEach((t, i) => paint(meshes[i], t, i));
+  D.joints.forEach(([a, b, k, ok]) => {
+    for (const [x, y] of [[a, b], [b, a]]) { if (!nbr.has(x)) nbr.set(x, []); nbr.get(x).push({i: y, k, ok}); }
+  });
+}
+
+const CENTRE = new THREE.Vector3(), ext = new THREE.Box3(), hull = new THREE.Box3();     // all of her; the hull without her spars
+const at = [];                                    // each motion's value now
+const between = k => { const M = D.motions[k], v = M.values; let i = 0; while (i < v.length - 2 && at[k] > v[i + 1]) i++; return [i, Math.min(1, Math.max(0, (at[k] - v[i]) / (v[i + 1] - v[i])))]; };
+function place() {
+  const e = $('exp').value / 100, q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), w = D.motions.map((_, k) => between(k));
+  meshes.forEach((m, i) => {
+    const c = boxes[i].getCenter(new THREE.Vector3());
+    pose(m, homes[i], posed[i]);
+    const g = goes.get(i);
+    if (g && g.S.up && posed[i].length) shift(g, 0, w[windAt], 1, d => { m.position.x += d[0]; m.position.y += d[1]; m.position.z += d[2]; });
+    m.position.x += (c.x - CENTRE.x) * 0.35 * e; m.position.y += (c.y - CENTRE.y) * 0.9 * e; m.position.z += c.z * 1.4 * e;
+  });
+  for (const s of stows) for (const m of s.parts) {
+    pose(m, m.userData.at, posed[s.yard]);
+    const c = boxes[s.yard].getCenter(new THREE.Vector3());
+    m.position.x += (c.x - CENTRE.x) * 0.35 * e; m.position.y += (c.y - CENTRE.y) * 0.9 * e; m.position.z += c.z * 1.4 * e;
+  }
+  function pose(m, home, way) {
+    m.position.copy(home); m.quaternion.identity();
+    for (const r of way) {                   // turned about its pivot, and the pivot shifted
+      const [j, f] = w[r.k], a = r.q, o = j * 7;
+      q.set(a[o + 3], a[o + 4], a[o + 5], a[o + 6]).slerp(q2.set(a[o + 10], a[o + 11], a[o + 12], a[o + 13]), f);
+      m.position.sub(r.p).applyQuaternion(q).add(r.p); m.quaternion.premultiply(q);
+      for (const [x, n] of [['x', 0], ['y', 1], ['z', 2]]) m.position[x] += (1 - f) * a[o + n] + f * a[o + 7 + n];
+    }
+  }
+}
+const gone_ = [0, 0, 0];
+function shift(g, ring, [j, f], share, put) {     // how far a ring of a rope goes with its sail, between two winds
+  const W = g.S.ways, n = g.S.size, r = ring * 4, a = g.r[r] * n + j * 3, b = g.r[r + 2] * n + j * 3, x = g.r[r + 1], y = g.r[r + 3];
+  for (let k = 0; k < 3; k++) gone_[k] = share * (x * ((1 - f) * W[a + k] + f * W[a + k + 3]) + y * ((1 - f) * W[b + k] + f * W[b + k + 3]));
+  put(gone_);
+}
+const bentAt = [];
+function bend() {                                 // ropes and sails: their points between the two nearest values
+  D.motions.forEach((M, k) => {
+    if (bentAt[k] === at[k]) return; bentAt[k] = at[k];
+    const [j, f] = between(k), n = [0, 0, 0];
+    for (const b of bends) if (b.k === k) {
+      const L = b.V.length, P = new Float32Array(L), a = j * L, c = a + L;
+      for (let v = 0; v < L; v++) P[v] = b.V[v] + ((1 - f) * b.d[a + v] + f * b.d[c + v]) * b.step;
+      const way = k === windAt && goes.get(b.i);
+      if (way && way.S.up) {
+        const one = way.r.length === 4;
+        for (let v = 0; v < L; v += one ? L : 18) shift(way, one ? 0 : v / 18, [j, f], 1, d => { for (let u = v; u < (one ? L : v + 18); u += 3) { P[u] += d[0]; P[u + 1] += d[1]; P[u + 2] += d[2]; } });
+      }
+      const g = meshes[b.i].geometry, pos = g.attributes.position.array, nor = g.attributes.normal.array;
+      for (let t = 0, nf = b.f.length / 3; t < nf; t++) {
+        normal(P, b.f, t, n, 0); const l = Math.hypot(...n) || 1;
+        for (let u = 0; u < 3; u++) { const o = t * 9 + u * 3, p = b.f[t * 3 + u] * 3; for (let x = 0; x < 3; x++) { pos[o + x] = P[p + x]; nor[o + x] = n[x] / l; } }
+      }
+      g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; g.boundingSphere = null; g.computeBoundingBox();
+    }
+  });
+}
+// a slider for each motion, and a button that works it: there and back, or through its stages
+let working = null;
+const PACE = {helm: 10, pump: 34, wind: 22, anchor: 0.22, gun: 0.35};
+function say(k) {
+  const M = D.motions[k], v = at[k], out = $('mt' + k);
+  if (M.stages.length) { const s = M.stages.filter(([x]) => x <= v + 1e-6).pop(), next = M.stages.find(([x]) => x > v + 1e-6); out.textContent = v > s[0] + 1e-6 && next ? 'going to: ' + next[1] : s[1]; }
+  else if (M.name === 'wind') out.textContent = Math.abs(v) < 12 ? 'dead ahead: sails aback' : Math.round(Math.abs(v)) + '\u00b0' + (Math.abs(v) > 179 ? ', dead astern' : ' on the ' + (v > 0 ? 'starboard' : 'port') + ' side' + knots(Math.abs(v)));
+  else if (M.name === 'helm') out.textContent = v ? 'rudder ' + Math.abs(v).toFixed(0) + '\u00b0 to ' + (v > 0 ? 'starboard' : 'port') : 'amidships';
+  else if (M.name === 'gun') out.textContent = v > 0.02 ? 'run back ' + v.toFixed(2) + ' block' : 'run out';
+  else out.textContent = M.name === 'pump' ? 'brake ' + (v > 1 ? 'down' : v < -1 ? 'up' : 'level') : v.toFixed(0) + M.unit;
+}
+function move(k, v) {
+  at[k] = v; $('m' + k).value = v; say(k); bend(); place();
+  if (D.motions[k].ground != null) bottom.visible = v > 1.02;
+  if (D.motions[k].name === 'wind') mark(Math.abs(v));
+}
+function stopWork() { if (working) { $('mb' + working.k).textContent = 'Work it'; working = null; } }
+function drawMoves() {
+  working = null; bentAt.length = 0;
+  D.motions.forEach((M, k) => at[k] = M.rest);
+  $('moves').innerHTML = D.motions.map((M, k) => '<label for="m' + k + '">' + esc(M.label) + '</label><button type="button" data-m="' + k + '" id="mb' + k + '">Work it</button>' +
+    '<input id="m' + k + '" type="range" min="' + M.values[0] + '" max="' + M.values[M.values.length - 1] + '" step="' + (M.values[M.values.length - 1] - M.values[0] < 20 ? 0.01 : 1) + '" value="' + M.rest + '"><span id="mt' + k + '"></span>').join('');
+  $('moves').hidden = !D.motions.length;
+  const g = D.motions.find(M => M.ground != null); bottom.visible = false; if (g) bottom.position.set(22, g.ground, 0);
+  D.motions.forEach((_, k) => say(k)); bend();
+}
+$('moves').addEventListener('input', e => { stopWork(); move(+e.target.id.slice(1), +e.target.value); });
+$('moves').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = +b.dataset.m, was = working && working.k === k; stopWork(); if (was) return;
+  const M = D.motions[k], end = M.values[M.values.length - 1];
+  if (M.stages.length && at[k] >= end - 1e-6) at[k] = M.values[0];
+  working = {k, way: at[k] >= end - 1e-6 ? -1 : 1}; b.textContent = 'Stop';
+});
+function work(dt) {
+  if (!working) return;
+  const {k, way} = working, M = D.motions[k], lo = M.values[0], hi = M.values[M.values.length - 1];
+  let v = at[k] + way * dt * (PACE[M.name] || (hi - lo) / 6);
+  if (v >= hi) { v = hi; working.way = -1; if (M.stages.length) stopWork(); }
+  if (v <= lo) { v = lo; working.way = 1; }
+  move(k, v);
+}
+const bottom = new THREE.Mesh(new THREE.PlaneGeometry(90, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0xb9a67c, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false}));
+bottom.visible = false; scene.add(bottom);
+
+// her sailing figures
+const WINDS = [[4, 'w4'], [8, 'w8'], [12, 'w12']], X0 = 30, X1 = 300, Y0 = 190, Y1 = 14, TOP = 10;
+const sx = a => X0 + (X1 - X0) * a / 180, sy = v => Y0 - (Y0 - Y1) * v / TOP;
+function speedAt(w, a) {
+  const q = D.sailing.polar[w], A = Object.keys(q).map(Number).sort((x, y) => x - y);
+  if (a < A[0]) return {kn: 0, leeway: 0, heel: 0};
+  let i = 0; while (i < A.length - 2 && a > A[i + 1]) i++;
+  const f = (a - A[i]) / (A[i + 1] - A[i]), p = q[A[i]], r = q[A[i + 1]], o = {};
+  for (const n of ['kn', 'leeway', 'heel']) o[n] = p[n] + f * (r[n] - p[n]);
+  return p.kn > 0 ? o : {kn: f < 1 ? 0 : r.kn, leeway: r.leeway, heel: r.heel};
+}
+const knots = a => { if (!D.sailing || stows.some(s => s.up)) return ''; const s = speedAt(8, a); return s.kn > 0.05 ? ': ' + s.kn.toFixed(1) + ' knots in 8 m/s' : ': too close to the wind to sail'; };
+function mark(a) {
+  const l = document.getElementById('cross'); if (!l) return;
+  l.setAttribute('x1', sx(a)); l.setAttribute('x2', sx(a));
+  $('at').innerHTML = '<b>Wind ' + Math.round(a) + '\u00b0 off the bow.</b> ' + WINDS.map(([w]) => { const s = speedAt(w, a); return w + ' m/s: ' + (s.kn > 0.05 ? s.kn.toFixed(1) + ' kn, leeway ' + s.leeway.toFixed(0) + '\u00b0, heel ' + s.heel.toFixed(0) + '\u00b0' : 'no way on'); }).join('<br>');
+}
+function drawSailing() {
+  const S = D.sailing;
+  $('t-sail').hidden = !S; if (!S) { $('p-sail').innerHTML = ''; if (!$('p-sail').hidden) tab('info'); return; }
+  const H = S.hull, row = r => '<tr>' + r.map((c, i) => i ? '<td>' + c + '</td>' : '<td>' + esc(c) + '</td>').join('') + '</tr>', head = r => '<tr>' + r.map(c => '<th scope="col">' + c + '</th>').join('') + '</tr>';
+  const grid = [0, 2, 4, 6, 8, 10].map(v => '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + sy(v) + '" y2="' + sy(v) + '" stroke="var(--line)"/><text x="' + (X0 - 6) + '" y="' + (sy(v) + 4) + '" text-anchor="end">' + v + '</text>').join('') +
+    [0, 45, 90, 135, 180].map(a => '<text x="' + sx(a) + '" y="' + (Y0 + 16) + '" text-anchor="middle">' + a + '\u00b0</text>').join('');
+  const lines = WINDS.map(([w, c]) => { const A = Object.keys(S.polar[w]).map(Number).filter(a => S.polar[w][a].kn > 0).sort((x, y) => x - y);
+    return '<polyline fill="none" stroke="var(--' + c + ')" stroke-width="2" stroke-linejoin="round" points="' + A.map(a => sx(a).toFixed(1) + ',' + sy(S.polar[w][a].kn).toFixed(1)).join(' ') + '"/><text class="v" x="' + (X1 + 5) + '" y="' + (sy(S.polar[w][180].kn) + 4) + '">' + w + ' m/s</text>'; }).join('');
+  const angles = [75, 80, 90, 100, 110, 120, 135, 150, 165, 180].filter(a => S.polar[8][a]);
+  $('p-sail').innerHTML = '<h2>Speed by wind angle</h2><p class="note" style="margin:0">Knots, by degrees off the bow, for three winds</p><svg viewBox="0 0 345 214" role="img" aria-label="Her speed in knots by the wind\u2019s angle off the bow, in winds of 4, 8 and 12 metres a second; the same numbers stand in the table below">' + grid + lines +
+    '<line id="cross" y1="' + Y1 + '" y2="' + Y0 + '" stroke="var(--ink)" stroke-dasharray="3 3"/><rect id="hit" x="' + X0 + '" y="0" width="' + (X1 - X0) + '" height="' + Y0 + '" fill="transparent"/></svg><p id="at"></p>' +
+    '<details><summary>The same as a table</summary><table>' + head(['Wind off the bow', ...WINDS.map(([w]) => w + ' m/s')]) + angles.map(a => row([a + '\u00b0', ...WINDS.map(([w]) => S.polar[w][a].kn.toFixed(1))])).join('') + '</table></details>' +
+    '<h2>Her sails</h2><table>' + head(['Sail', 'm\u00b2', 'share', 'braces to']) + Object.entries(S.sails).map(([n, s]) => row([n, s.area.toFixed(0), Math.round(s.share * 100) + '%', Math.round(s.limit) + '\u00b0'])).join('') + row(['All', S.sailArea.toFixed(0), '', '']) + '</table>' +
+    '<h2>Her hull</h2><table>' + [['Displacement', H.displacement + ' t'], ['Waterline length', H.waterline + ' m'], ['Beam', H.beam + ' m'], ['Draught', H.draught + ' m'], ['Stability (GM)', H.gm + ' m'], ['One roll', H.rollPeriod + ' s'], ['Drag at 4 knots', H.dragKn[4] + ' kN'], ['Drag at 8 knots', H.dragKn[8] + ' kN']].map(row).join('') + '</table>' +
+    '<h2>Does rolling slow her?</h2><table>' + head(['Roll each way', ...S.rolling.angles.map(a => a + '\u00b0')]) + Object.entries(S.rolling.kn).map(([r, v]) => row([r + '\u00b0', ...v.map(x => x.toFixed(1))])).join('') + '</table><p class="note" style="margin:0">Knots in ' + S.rolling.wind + ' m/s of wind, by its angle off the bow</p>';
+  const W = D.motions.findIndex(M => M.name === 'wind');
+  const go = e => { const r = $('hit').getBoundingClientRect(), a = Math.min(180, Math.max(0, (e.clientX - r.left) / r.width * 180)); if (e.buttons && W >= 0) { stopWork(); move(W, a); } else mark(a); };
+  $('hit').addEventListener('pointermove', go); $('hit').addEventListener('pointerdown', go);
+  $('hit').addEventListener('pointerleave', () => mark(W >= 0 ? Math.abs(at[W]) : 180)); mark(W >= 0 ? Math.abs(at[W]) : 180);
+}
+const first = is => Math.min(...D.timbers.filter(is).map(t => t.s));       // the stage in which the first such timber comes
+function visible() {
+  const tarred = (D.stages.find(s => s.tars) || {stage: 0}).stage;             // until then her sides are bare wood
+  const rolled = new Set(stows.flatMap(s => s.up ? s.gone : []));
+  for (const s of stows) for (const m of s.parts) m.visible = s.up && !only && stageNow >= first(t => t.k === 'sail') && !$('sai').checked;
+  meshes.forEach((m, i) => {
+    const t = D.timbers[i];
+    m.visible = only ? only.has(i) : t.s <= stageNow && !(t.u <= stageNow) && !(t.g === 'hatch covers' && $('hat').checked) && !(t.g === 'sails' && $('sai').checked) && !rolled.has(i);
+    m.material = i === sel ? hiA : (only && only.has(i) && only.pair && i === only.pair ? hiB  : stageNow < tarred && m.userData.home === m.userData.built && m.userData.bare || m.userData.home);
+  });
+  levels.visible = $('lev').checked && !only; things.visible = !only && stageNow >= first(t => t.g === 'hearth');
+}
+const stepName = i => D.stages[i].stage + '. ' + D.stages[i].label + ' (' + (i + 1) + ' of ' + D.stages.length + ')';
+function stepWhat(i) {
+  const s = D.stages[i];
+  return s.where ? [s.takes, s.back && 'got back: ' + s.back].filter(Boolean).join('; ') || 'no materials' : Object.entries(s.kinds).map(([k, c]) => c + ' ' + k + (c > 1 ? 's' : '')).join(', ');
+}
+function stage(i) {
+  stageNow = D.stages[i].stage; only = null;
+  [...$('steps').querySelectorAll('button')].forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('later', k > i); b.setAttribute('aria-pressed', k === i); });
+  $('stepat').value = i;
+  $('steptag').innerHTML = '<b>' + esc(stepName(i)) + '</b> <span>' + esc(stepWhat(i)) + '</span>';
+  $('prev').disabled = i === 0; $('next').disabled = i === D.stages.length - 1;
+  visible(); tag.textContent = '';
+}
+function frame(ids) {
+  const box = new THREE.Box3();
+  ids.forEach(i => box.expandByObject(meshes[i]));
+  if (box.isEmpty()) return;
+  const c = box.getCenter(new THREE.Vector3()), r = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 0.6);
+  const dir = cam.position.clone().sub(ctl.target).normalize();
+  ctl.target.copy(c); cam.position.copy(c).add(dir.multiplyScalar(r / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * 1.15));
+}
+function isolate(ids, pair) {
+  only = new Set(ids); only.pair = pair ?? null; visible(); frame(ids);
+  tag.textContent = ids.length === 1 ? D.timbers[ids[0]].n + ' alone' : ids.map(i => D.timbers[i].n).slice(0, 2).join(' and ') + (ids.length > 2 ? ' and ' + (ids.length - 2) + ' more' : '');
+}
+function showAll() { only = null; visible(); tag.textContent = ''; ctl.target.copy(CENTRE); }
+const NONE = '<p>No timber selected. Click one in the view, or pick one under Timbers.</p>';
+$('s-x').onclick = () => select(-1);
+$('s-more').onclick = () => { panel('pan-tabs', true); tab('info'); };
+
+// one panel at a time in the dock under the bar; its button opens it and closes it again
+function panel(id, open) {
+  const show = open ?? $(id).hidden;
+  document.querySelectorAll('[data-pan]').forEach(b => { const on = show && b.dataset.pan === id; $(b.dataset.pan).hidden = !on; b.setAttribute('aria-expanded', on); });
+  $('dock').hidden = !show;
+}
+document.querySelectorAll('[data-pan]').forEach(b => b.addEventListener('click', () => panel(b.dataset.pan)));
+function select(i) {
+  sel = i; visible();
+  $('selbar').hidden = i < 0;
+  if (i < 0) { $('info').innerHTML = NONE; return; }
+  const t = D.timbers[i], js = nbr.get(i) || [];
+  const faults = D.faults.filter(f => f.p.includes(i));
+  $('selwhat').innerHTML = '<b>' + esc(t.n) + '</b> <span>' + esc(t.k + ', stage ' + t.s + ', ' + js.length + ' joint' + (js.length === 1 ? '' : 's')) + (t.closed ? '' : ', <span class="bad">not closed</span>') + (faults.length ? ', <span class="bad">' + faults.length + ' fault' + (faults.length > 1 ? 's' : '') + '</span>' : '') + '</span>';
+  $('s-alone').onclick = () => isolate([i]);
+  $('s-nbr').onclick = () => isolate([i, ...js.map(j => j.i)]);
+  $('info').innerHTML = '<h2></h2><dl><dt>Kind</dt><dd id="i-k"></dd><dt>Stage</dt><dd id="i-s"></dd><dt>Part of</dt><dd id="i-g"></dd>' +
+    '<dt>Closed</dt><dd id="i-c"></dd><dt>Volume</dt><dd id="i-v"></dd><dt>Faces</dt><dd id="i-f"></dd></dl>' +
+    '<div class="act"><button type="button" id="b-alone">Show it alone</button><button type="button" class="alt" id="b-nbr">With its joined neighbours</button></div>' +
+    '<h2 id="i-jh"></h2><div id="i-j"></div><div id="i-x"></div>';
+  $('info').querySelector('h2').textContent = t.n;
+  $('i-k').textContent = t.k; $('i-s').textContent = t.s + '. ' + D.stages.find(s => s.stage === t.s).label;
+  $('i-g').textContent = t.g; $('i-v').textContent = t.vol.toFixed(4) + ' m³'; $('i-f').textContent = D.shapes[t.m][1];
+  $('i-c').innerHTML = t.closed ? '<span class="good">yes, watertight</span>' : '<span class="bad">no</span>';
+  $('i-jh').textContent = js.length + ' joint' + (js.length === 1 ? '' : 's');
+  $('i-j').innerHTML = js.map(j => '<button type="button" class="link" data-i="' + j.i + '">' + esc(D.timbers[j.i].n) + ' <small>' + esc(j.k) + (j.ok ? '' : ', open') + '</small></button>').join('');
+  $('i-x').innerHTML = faults.length ? '<h2 class="bad">' + faults.length + ' fault' + (faults.length > 1 ? 's' : '') + '</h2>' + faults.map(f => faultBtn(f)).join('') : '';
+  $('b-alone').onclick = () => isolate([i]);
+  $('b-nbr').onclick = () => isolate([i, ...js.map(j => j.i)]);
+  tab('info');
+}
+function faultBtn(f) {
+  const k = D.faults.indexOf(f);
+  return '<button type="button" class="link" data-f="' + k + '">' + esc(f.p.map(i => D.timbers[i].n).join(' | ')) + ' <small>' + esc(f.type + ': ' + f.text) + '</small></button>';
+}
+function showFault(k) {
+  const f = D.faults[k];
+  sel = f.p[0]; isolate(f.p, f.p[1]);
+  tag.textContent = f.type + ': ' + f.p.map(i => D.timbers[i].n).join(' and ') + ' (' + f.text + ')';
+}
+
+function tab(name) {
+  for (const n of ['info', 'list', 'sail', 'faults']) { $('t-' + n).setAttribute('aria-selected', n === name); $('p-' + n).hidden = n !== name; }
+}
+function drawList() {
+  const q = $('find').value.trim().toLowerCase();
+  const by = {};
+  D.timbers.forEach((t, i) => { if (q && !t.n.toLowerCase().includes(q)) return; ((by[t.s] ??= {})[t.k] ??= []).push(i); });
+  $('list').innerHTML = Object.entries(by).map(([s, kinds]) => {
+    const st = D.stages.find(x => x.stage === +s);
+    return '<details' + (q ? ' open' : '') + '><summary>' + esc(s + '. ' + st.label) + '</summary>' +
+      Object.entries(kinds).map(([k, ids]) => '<details' + (q ? ' open' : '') + '><summary>' + esc(k) + ' (' + ids.length + ')</summary>' +
+        ids.map(i => '<button type="button" class="link" data-i="' + i + '">' + esc(D.timbers[i].n) + (D.timbers[i].closed ? '' : ' <small class="bad">not closed</small>') + '</button>').join('') + '</details>').join('') + '</details>';
+  }).join('') || '<p>No timber matches.</p>';
+}
+function drawFaults() {
+  const C = D.check, worst = f => Math.max(...f.p.map(i => D.timbers[i].s));
+  const groups = {};
+  D.faults.filter(f => f.fail).forEach(f => ((groups[worst(f)] ??= {})[f.type] ??= []).push(f));
+  const head = '<p class="sum">' + C.timbers + ' timbers checked in ' + C.seconds + ' s. Declared joints: ' + C.declared + ', touching ' + C.touching + '. Tolerance: ' +
+    (C.toleranceVolume * 1e6) + ' cm³ of overlap, ' + (C.toleranceDepth * 1000) + ' mm deep.</p>';
+  const body = D.stages.map(st => {
+    const g = groups[st.stage];
+    if (!g) return '<p class="sum"><b>' + esc(st.stage + '. ' + st.label) + ':</b> <span class="good">clean</span>: every timber closed, no overlap, every joint touching.</p>';
+    return '<details open><summary><b>' + esc(st.stage + '. ' + st.label) + '</b>' + '</summary>' +
+      Object.entries(g).map(([ty, fs]) => '<details><summary>' + esc(ty) + ' (' + fs.length + ')</summary>' + fs.map(faultBtn).join('') + '</details>').join('') + '</details>';
+  }).join('');
+  $('faults').innerHTML = head + body;
+}
+
+$('steps').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) { stopPlay(); stage(+b.dataset.s); } });
+for (const el of [$('info'), $('list'), $('faults')]) el.addEventListener('click', e => {
+  const b = e.target.closest('button[data-i],button[data-f]'); if (!b) return;
+  if (b.dataset.f != null) showFault(+b.dataset.f); else { const i = +b.dataset.i; if (only && !only.has(i)) showAll(); select(i); frame([i]); }
+});
+for (const n of ['info', 'list', 'sail', 'faults']) $('t-' + n).addEventListener('click', () => tab(n));
+$('find').addEventListener('input', drawList);
+// the cut: a plane square to one of her axes, moved along it (by axis: what the slider counts)
+const CUT = {x: 'block', y: 'height', z: 'from her middle'};
+const cutAt = {};
+let cutSide = 1;
+function cutRange() {                             // a new ship, or another axis: the slider runs over all of her, from where it last stood
+  const k = $('cut').value; if (!k || !D) return;
+  const s = $('cutat'), lo = Math.floor(ext.min[k]), hi = Math.ceil(ext.max[k]);
+  s.min = lo; s.max = hi;
+  s.value = cutAt[k] ?? (k === 'x' ? Math.round(CENTRE.x) : k === 'y' ? D.levels.main + 1 : 0);
+}
+function cutTo() {
+  const k = $('cut').value, was = clips.length;
+  for (const id of ['cutrow', 'cutflip']) $(id).hidden = !k;
+  clips.length = 0;
+  if (k) {
+    const v = cutAt[k] = +$('cutat').value, n = -cutSide;
+    clip.normal.set(0, 0, 0)[k] = n; clip.constant = -n * v; clips.push(clip);
+    $('cuttag').textContent = CUT[k] + ' ' + v.toFixed(2);
+  }
+  if (clips.length !== was) Object.values(tones).concat([hiA, hiB]).concat(things.children.map(o => o.material)).forEach(m => m.needsUpdate = true);
+}
+function face() {                                 // the view square to the cut, from the side taken away
+  const k = $('cut').value; if (!k || !D) return;
+  hull.getCenter(ctl.target); ctl.target[k] = cutAt[k];
+  cam.position.copy(ctl.target); cam.position[k] += cutSide * (k === 'x' ? 1.3 * (hull.max.y - hull.min.y) + 12 : 1.25 * (hull.max.x - hull.min.x));
+  if (k === 'y') cam.position.z += 0.01;
+}
+$('cut').addEventListener('change', () => { cutSide = 1; cutRange(); cutTo(); face(); });
+$('cutat').addEventListener('input', cutTo);
+$('cutflip').addEventListener('click', () => { cutSide = -cutSide; cutTo(); face(); });
+$('lev').addEventListener('change', visible);
+$('hat').addEventListener('change', visible);
+$('exp').addEventListener('input', place);
+$('sai').addEventListener('change', visible);
+$('col').addEventListener('change', colours);
+// which sails are set: one of her sets, or each by itself
+function drawSets() {
+  $('setrow').hidden = !stows.length; if (!stows.length) return;
+  $('set').innerHTML = D.sets.map(([n], k) => '<option value="' + k + '">' + esc(n) + '</option>').join('') + '<option value="" hidden>As ticked</option>';
+  $('each').innerHTML = stows.map((s, k) => '<label><input type="checkbox" data-s="' + k + '" checked> ' + esc(s.sail) + '</label>').join(' ');
+}
+function setSails(which) {
+  stows.forEach((s, k) => { s.up = !which(s); $('each').querySelector('[data-s="' + k + '"]').checked = !s.up; });
+  const k = D.sets.findIndex(([, only]) => stows.every(s => s.up === !(!only || only.includes(s.sail)))); $('set').value = k < 0 ? '' : k;
+  bentAt[windAt] = undefined; bend(); place(); visible(); say(windAt);
+}
+$('set').addEventListener('change', () => { const only = D.sets[+$('set').value][1]; setSails(s => !only || only.includes(s.sail)); });
+$('each').addEventListener('change', () => setSails(s => $('each').querySelector('[data-s="' + stows.indexOf(s) + '"]').checked));
+$('all').addEventListener('click', () => { showAll(); });
+const stepNow = () => D.stages.findIndex(s => s.stage === stageNow);
+$('stepat').addEventListener('input', () => { stopPlay(); stage(+$('stepat').value); });
+$('prev').addEventListener('click', () => { stopPlay(); stage(Math.max(stepNow() - 1, 0)); });
+$('next').addEventListener('click', () => { stopPlay(); stage(Math.min(stepNow() + 1, D.stages.length - 1)); });
+function stopPlay() { clearInterval(timer); timer = null; $('play').textContent = '⏵ Play'; }
+$('play').addEventListener('click', () => {
+  if (timer) return stopPlay();
+  let i = 0; stage(0); $('play').textContent = '⏹ Stop';
+  timer = setInterval(() => { i++; if (i >= D.stages.length) return stopPlay(); stage(i); }, D.stages.length > 30 ? 800 : 1600);
+});
+addEventListener('keydown', e => {
+  if (!D || e.key !== 'Escape' && e.target.closest?.('input,select')) return;
+  const k = D.stages.findIndex(s => s.stage === stageNow);
+  if (e.key === 'ArrowRight') stage(Math.min(k + 1, D.stages.length - 1));
+  else if (e.key === 'ArrowLeft') stage(Math.max(k - 1, 0));
+  else if (e.key === 'Escape') { showAll(); select(-1); }
+  else if ((e.key === 'i' || e.key === 'I') && sel >= 0) isolate([sel]);
+  else if ((e.key === 'n' || e.key === 'N') && sel >= 0) isolate([sel, ...(nbr.get(sel) || []).map(j => j.i)]);
+});
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ptr, cam);
+  const hits = ray.intersectObjects(meshes.filter(m => m.visible)).filter(h => !clips.length || clip.distanceToPoint(h.point) >= 0);
+  select(hits.length ? hits[0].object.userData.i : -1);
+});
+
+// the ships: ships.json lists [folder, name on its button]
+let SHIPS = [];
+let loading = false;
+function clear() {
+  stopPlay(); sel = -1; only = null; nbr = new Map();
+  meshes.forEach(m => { scene.remove(m); m.geometry.dispose(); }); meshes = [];
+  Object.values(tones).forEach(m => m.dispose()); tones = {};
+  levels.clear(); things.clear();
+  $('info').innerHTML = NONE; $('selbar').hidden = true;
+}
+async function open(name) {
+  if (loading) return;
+  loading = true;
+  const dir = name + '/';
+  [...$('ships').querySelectorAll('button')].forEach(b => { b.disabled = true; b.classList.toggle('alt', b.dataset.ship !== name); b.setAttribute('aria-pressed', b.dataset.ship === name); });
+  if (!load.isConnected) view.append(load);
+  load.textContent = 'Loading her timbers…';
+  try {
+    const meta = JSON.parse(await fetchText(dir + 'timbers.json', 'Loading the timber list'));
+    const raw = await decode(await fetchText(dir + 'timbers.b64.txt', 'Loading her timbers'));
+    const moves = meta.motions.length ? await decode(await fetchText(dir + 'motions.b64.txt', 'Loading what moves')) : null;
+    clear(); D = meta;
+    $('steps').innerHTML = D.stages.map((s, i) => (s.phase && s.phase !== (D.stages[i - 1] || {}).phase ? '<li class="phase">' + esc(s.phase) + '</li>' : '') + '<li><button type="button" data-s="' + i + '"><b></b><span></span></button></li>').join('');
+    [...$('steps').querySelectorAll('button')].forEach((b, i) => {
+      const s = D.stages[i];
+      b.querySelector('b').textContent = s.stage + '. ' + s.label;
+      b.querySelector('span').textContent = stepWhat(i);
+    });
+    $('stepat').max = D.stages.length - 1;
+    build(raw, moves); drawMoves();
+    ext.makeEmpty(); hull.makeEmpty(); const rigged = first(t => t.k === 'mast');
+    boxes.forEach((b, i) => { if (D.timbers[i].u) return; ext.union(b); if (D.timbers[i].s < rigged) hull.union(b); });
+    ext.getCenter(CENTRE);
+    const len = ext.max.x - ext.min.x;
+    ctl.target.copy(CENTRE); cam.position.set(CENTRE.x + len * 0.55, CENTRE.y + len * 0.3, len * 1.5);
+    const order = Object.entries(D.levels).filter(([k]) => k !== 'underside' && k !== 'waterline').sort((a, b) => a[1] - b[1]);
+    $('made').textContent = D.made ? 'Model of ' + new Date(D.made).toLocaleString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'}) + '.' : '';
+  $('heights').textContent = 'Her waterline sits at ' + D.levels.waterline + '; her decks begin at: ' + order.map(([k, y]) => k + ' ' + y).join(', ') + '.';
+    drawLevels(); drawThings(); drawList(); drawFaults(); drawSailing(); drawSets(); colours(); place(); cutRange(); cutTo();
+    load.remove();
+    stage(D.stages.length - 1);
+  } catch (err) {
+    load.textContent = 'Her timbers did not load: ' + err.message;
+  }
+  loading = false;
+  [...$('ships').querySelectorAll('button')].forEach(b => b.disabled = false);
+}
+$('ships').addEventListener('click', e => { const b = e.target.closest('button[data-ship]'); if (b && b.getAttribute('aria-pressed') !== 'true') open(b.dataset.ship); });
+fetchText('ships.json', 'Loading the ships').then(x => {
+  SHIPS = JSON.parse(x);
+  $('ships').innerHTML = SHIPS.map(([d, n]) => '<button type="button" data-ship="' + esc(d) + '">' + esc(n) + '</button>').join('');
+  $('ships').hidden = SHIPS.length < 2;
+  open(SHIPS[0][0]);
+}).catch(err => load.textContent = 'The ships did not load: ' + err.message);
+let last = 0;
+(function loop(t = 0) { requestAnimationFrame(loop); const dt = Math.min(0.1, (t - last) / 1000); last = t; if (D) work(dt); ctl.update(); renderer.render(scene, cam); })();
+size();
+}
+</script>
+</body>
+</html>

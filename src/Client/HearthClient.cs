@@ -33,7 +33,7 @@ namespace Hansa
             /// <summary>(Smoke: the oven burning, its smoke out of the same stovepipe; no flames of the firepit's.)</summary>
             public bool Lit, Wide, Embers, Smoke, SmokeInside;
             public double X, Y, Z, CX, CY, CZ;
-            public float VX, VY, VZ, WX, WZ;
+            public float VX, VY, VZ, WX, WZ, Size = 1;
         }
 
         class Sounds
@@ -146,7 +146,7 @@ namespace Hansa
                 bool lit = ship.HearthOn && ship.Fire.IsBurning;
                 bool embers = !lit && ship.Fire.BurnState == "extinct";
                 var o = renderer.RenderOrigin(ship, ep);
-                ShipFrame.ToWorld(ship.Pos.Yaw, ship.Pitch, ship.Roll, f.Pos[0], f.Pos[1] + 0.5, f.Pos[2], out double tx, out double ty, out double tz);
+                ShipFrame.ToWorld(ship.Pos.Yaw, ship.Pitch, ship.Roll, f.Pos[0], f.Pos[1] + 0.5 * f.Size, f.Pos[2], out double tx, out double ty, out double tz);
                 tx += o.X; ty += o.Y; tz += o.Z;
                 double dx = tx - cam.X, dy = ty - cam.Y, dz = tz - cam.Z;
                 if (dx * dx + dy * dy + dz * dz > Range * Range || !lit && !embers)
@@ -167,7 +167,7 @@ namespace Hansa
                     if (snd.VX * snd.VX + snd.VY * snd.VY + snd.VZ * snd.VZ > 30 * 30) snd.VX = snd.VY = snd.VZ = 0;
                 }
                 snd.LastX = tx; snd.LastY = ty; snd.LastZ = tz;
-                var s = new Spawn { Lit = lit, Embers = embers, Wide = HearthModel(ship) == "wide", X = tx, Y = ty, Z = tz, VX = snd.VX, VY = snd.VY, VZ = snd.VZ };
+                var s = new Spawn { Lit = lit, Embers = embers, Wide = HearthModel(ship) == "wide", X = tx, Y = ty, Z = tz, VX = snd.VX, VY = snd.VY, VZ = snd.VZ, Size = f.Size };
                 if (lit && f.Chimney != null)
                 {
                     ShipFrame.ToWorld(ship.Pos.Yaw, ship.Pitch, ship.Roll, f.Chimney[0], f.Chimney[1], f.Chimney[2], out double cx, out double cy, out double cz);
@@ -320,6 +320,7 @@ namespace Hansa
                     {
                         pp.WindAffectednesAtPos = 0;
                         pp.basePos.Set(s.X, s.Y, s.Z);
+                        if (s.Size != 1) { SpawnSized(manager, pp, s); continue; }
                         pp.baseVelocity.Set(s.VX, s.VY, s.VZ);
                         manager.Spawn(pp);
                     }
@@ -334,6 +335,25 @@ namespace Hansa
                 }
             }
             return true;
+        }
+
+        /// <summary>A small hearth's fire: as many sparks, flames and wisps as vanilla's, over a smaller bed and each smaller.</summary>
+        static void SpawnSized(IAsyncParticleManager manager, AdvancedParticleProperties pp, Spawn s)
+        {
+            float size = pp.Size.avg, var = pp.Size.var;
+            Span<(float Avg, float Var)> was = stackalloc (float, float)[3];
+            for (int i = 0; i < 3; i++)
+            {
+                was[i] = (pp.PosOffset[i].avg, pp.PosOffset[i].var);
+                pp.PosOffset[i].avg *= s.Size;
+                pp.PosOffset[i].var *= s.Size;
+            }
+            pp.Size.avg *= s.Size;
+            pp.Size.var *= s.Size;
+            pp.baseVelocity.Set(s.VX, s.VY, s.VZ);
+            manager.Spawn(pp);
+            for (int i = 0; i < 3; i++) (pp.PosOffset[i].avg, pp.PosOffset[i].var) = was[i];
+            (pp.Size.avg, pp.Size.var) = (size, var);
         }
 
         public void Dispose()

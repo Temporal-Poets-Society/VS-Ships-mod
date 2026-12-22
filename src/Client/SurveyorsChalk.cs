@@ -535,7 +535,7 @@ namespace Hansa
                 Pos = NoteMath.V(ship.Pos.X, ship.Pos.Y, ship.Pos.Z),
                 Heading = R(HansaMod.HeadingDeg(ship.Pos.Yaw), 1),
                 Speed = R(ship.Speed, 2), Knots = R(ship.Speed * 1.944, 1),
-                Sails = ship.Crawl ? "sweeps" : ship.SailSet switch { <= 0 => "furled", 1 => "half", _ => "full" },
+                Sails = ship.Crawl ? "sweeps" : ship.Steps.Name(ship.SailSet).Substring("ships:sails-".Length),
                 SailFraction = R(ship.SailFraction, 2), Rudder = R(ship.Rudder, 2), Anchored = ship.Anchored, Aground = ship.Aground,
                 Heave = R(ship.Heave, 3), Pitch = Deg(ship.Pitch), Roll = Deg(ship.Roll), Heel = Deg(ship.Heel),
                 TruePitch = Deg(ship.TruePitch), TrueRoll = Deg(ship.TrueRoll), SeaMotion = R(sys.SeaMotion, 2),

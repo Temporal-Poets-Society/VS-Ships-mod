@@ -30,8 +30,8 @@ namespace HansaTests
                 "SH-0012, SH-0031: the caravel's charter is marked unarmed on the stack (the recipe's output, the creative stack), not on its type");
             bool batteryAnywhere = recipes.Any(r => r.ToString(Formatting.None).Contains("shipkit-battery"));
             var codes = charter?["ingredients"]?.Children<JProperty>().Select(p => (string)p.Value["code"]).ToList();
-            Check(charter != null && !batteryAnywhere && codes.Count == 7 && !codes.Any(c => c.Contains("gun")),
-                $"SH-0012: her charter takes 5 bundles, resin and flax, no guns; no recipe makes or takes a battery ({string.Join(", ", codes ?? new())})");
+            Check(charter != null && !batteryAnywhere && codes.Count == 6 && codes.Contains("ships:tarredoakum") && !codes.Any(c => c.Contains("gun") || c.Contains("resin")),
+                $"SH-0012: SH-0050: her charter takes 5 bundles and tarred oakum, no resin, no guns; no recipe makes or takes a battery ({string.Join(", ", codes ?? new())})");
 
             var def = JsonConvert.DeserializeObject<ShipDefinition>(File.ReadAllText(Path.Combine(assets, "config", "ships", "caravel.json")));
             def.Init();

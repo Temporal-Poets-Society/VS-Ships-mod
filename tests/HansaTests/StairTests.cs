@@ -387,7 +387,7 @@ namespace HansaTests
         /// </summary>
         static void HatchFromBelow()
         {
-            var g = new VoxelGrid(-3, -1, -3, 24, 28, 24, 0.25, new byte[(24 * 28 * 24 + 7) / 8]);
+            var g = new VoxelGrid(-3, -1, -3, 24, 28, 24, 0.25);
             // a lower deck at y 0 and the deck above at 3 (planking 2.75..3), an opening x 0..1, z 0..1 in it, shut by a hatch
             g.Fill(new double[] { -3, -0.25, -3, 3, 0, 3 });
             g.Fill(new double[] { -3, 2.75, -3, 3, 3, 3 });

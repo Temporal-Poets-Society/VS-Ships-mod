@@ -1,9 +1,22 @@
 # Ships changelog
 
-## 0.1.6 (20 December 2026)
+## 0.2.0-pre.1 (unreleased, trial branch)
 
+- Runs on game 1.23.0-pre.4 (no longer on 1.22). Walking aboard is as it was.
+- **The nao, built by hand in survival.** Lay her slip at the water's edge and build her timber by timber, with as many friends as like: keel, frames, planks, decks, with
+  scaffold to climb. Caulk her seams with tarred oakum and a hammer, scorch and tar her, grease the ways, knock out the shores, and she slides into the water. Masts,
+  rigging, yards and each sail follow afloat. Her charter is for creative only. How much of each material she takes is set in the mod's config; half of her true size by default.
+- **Pine tar, made by you.** Split debarked pine logs into tar wood, stack it and burn it covered, like a charcoal pit:
+  after a day tar runs out below, about 20 litres from a full block, and some charcoal is left. Two pits: a simple one with
+  a plank slab over a barrel, dug open when it is done; and one with a tar drain of unfired clay and tar pipes bored from whole logs, that lead
+  out to a barrel you can change while it burns. How to: the handbook, "Tar burning". The game's tar, grey
+  until now, is dark. Numbers in
+  `ModConfig/tarburning.json`.
+- **Tar instead of resin.** The caravel's charter and the repair of her seams take tarred oakum: flax fibres sealed in a
+  barrel with tar, a litre for every four. They no longer take resin.
 - **The main hatch opens from her centre line.** Aimed at the seam between its two leaves, the crosshair said "Woodwork"
   and a click did nothing.
+- Less work for the server: a ship under way costs it several times less, and so do animals near her.
 
 ## 0.1.5 (19 December 2026)
 

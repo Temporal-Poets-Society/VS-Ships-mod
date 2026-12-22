@@ -9,19 +9,17 @@ namespace Hansa
     /// Indexed once per design; slot visibility and moving part poses are supplied by the ship at query time.</summary>
     public sealed class PlacementMesh
     {
-        sealed class Face
-        {
-            public string Group;
-            public int Index;
-            public double[][] Points;
-            public int Seen;
-        }
+        /// <summary>Its faces that count: which of the mesh's quads each is, its four corners (12 numbers), the query that saw it last.</summary>
         sealed class Group
         {
-            public readonly Dictionary<(int, int, int), List<Face>> Cells = new();
+            public readonly Dictionary<(int, int, int), List<int>> Cells = new();
+            public int[] Index, Seen;
+            public float[] Points;
+            public Point Corner(int face,int k) => new Point(Points[12*face+3*k],Points[12*face+3*k+1],Points[12*face+3*k+2]);
         }
         readonly Dictionary<string, Group> groups = new();
         public readonly Dictionary<string,int[]> SlotRefs;
+        public readonly Dictionary<string,OutfitQuads> OutfitQuads;
         int queryId;
         public int LastFace { get; private set; }
         readonly double[] insetBox = new double[6], worldBounds = new double[6], localBounds = new double[6];
@@ -31,10 +29,42 @@ namespace Hansa
         public static ShipSkinFile Prepare(ShipDefinition def,ShipSkinFile mesh)
         {
             if(mesh?.Groups==null || mesh.Groups.Keys.Any(k=>k.StartsWith("rig:shroud:"))) return mesh;
-            var copy=new ShipSkinFile { Textures=mesh.Textures,SlotQuads=mesh.SlotQuads,
+            var copy=new ShipSkinFile { Textures=mesh.Textures,SlotQuads=mesh.SlotQuads,OutfitQuads=mesh.OutfitQuads,
                 Groups=mesh.Groups.ToDictionary(k=>k.Key,k=>k.Value.Select(q=>(float[])q.Clone()).ToArray()) };
             LateenShrouds.Split(def,copy);
             return copy;
+        }
+
+        /// <summary>
+        /// Server, as it starts: each design's index made in the background, one after another. Reading a mesh file and
+        /// sorting its faces takes most of a second, which the first ship of a design launched would else stop the game for.
+        /// </summary>
+        public static void Begin(Vintagestory.API.Common.ICoreAPI api,IEnumerable<ShipDefinition> ships)
+        {
+            System.Threading.Tasks.Task last=System.Threading.Tasks.Task.CompletedTask;
+            foreach(var def in ships)
+            {
+                var built=def.SkinFile;
+                byte[] data=built==null && def.Shapes?.Skin!=null
+                    ? api.Assets.TryGet(Vintagestory.API.Common.AssetLocation.Create(def.Shapes.Skin,"ships").WithPathAppendixOnce(".json"))?.Data : null;
+                if(built==null && data==null) continue;
+                var log=api.Logger;
+                def.PlacementLoad=last.ContinueWith(_=>
+                {
+                    try
+                    {
+                        var file=built??Newtonsoft.Json.JsonConvert.DeserializeObject<ShipSkinFile>(System.Text.Encoding.UTF8.GetString(data));
+                        return new PlacementMesh(Prepare(def,file));
+                    }
+                    catch(Exception e)
+                    {
+                        log.Error("[ships] Couldn't read {0}'s mesh ahead, it is read when it's needed: {1}",def.Code,e);
+                        return null;
+                    }
+                    finally { data=null; }
+                },System.Threading.Tasks.TaskScheduler.Default);
+                last=def.PlacementLoad;
+            }
         }
 
         public sealed class RigPoseCache
@@ -45,7 +75,7 @@ namespace Hansa
         }
 
         /// <summary>Shared by drawing and placement: yards, follower ropes and cast-off shrouds from one trim snapshot.</summary>
-        public static void RigPoses(ShipDefinition def,Dictionary<string,float[]> mats,float lee,double sheet,float fraction,RigPoseCache cache=null)
+        public static void RigPoses(ShipDefinition def,Dictionary<string,float[]> mats,float lee,double sheet,float fraction,SailSteps steps,RigPoseCache cache=null)
         {
             cache??=new RigPoseCache();var lateens=cache.Lateens;lateens.Clear();
             float[] Matrix(string key) {
@@ -54,7 +84,7 @@ namespace Hansa
             }
             foreach(var rig in LateenRig.Of(def)) {
                 if(rig==null) continue;
-                var pose=rig.Pose(lee,sheet,PartMotion.DrawnSail(fraction));
+                var pose=rig.Pose(lee,sheet,PartMotion.DrawnSail(rig.Def,steps.Sail(rig.Sail,fraction)));
                 if(!cache.Frames.TryGetValue(rig.Yard.Code,out var frame)) cache.Frames[rig.Yard.Code]=frame=new float[16];
                 rig.YardFrame(pose,frame);
                 rig.Drawn(pose,frame,Matrix(rig.Yard.Code));
@@ -65,9 +95,12 @@ namespace Hansa
                 mats.TryGetValue(part.Follow??"",out var follow);
                 bool onLateen=lateens.TryGetValue(part.Follow??"",out var lt);
                 if(onLateen) follow=lt.Frame;
-                var sail=Array.Find(def.Sails,s=>s.Code==part.Sail);
-                if(follow!=null && sail!=null) {
-                    PartMotion.FurlMatrix(sail,onLateen?lt.Pose.Frac:PartMotion.DrawnSail(fraction),cache.Furl);
+                int si=part.Sail==null?-1:Array.FindIndex(def.Sails,s=>s.Code==part.Sail);
+                if(follow!=null && si>=0) {
+                    var sail=def.Sails[si];
+                    float set=onLateen?lt.Pose.Frac:PartMotion.DrawnSail(sail,steps.Sail(si,fraction));
+                    if(sail.Roll!=null) new RolledSail(sail,set).TipMatrix(part.Tip,cache.Furl);
+                    else PartMotion.FurlMatrix(sail,set,cache.Furl);
                     Mat4f.Mul(cache.Follow,follow,cache.Furl);follow=cache.Follow;
                 }
                 mats.TryGetValue(part.AnchorFollow??"",out var anchor);
@@ -84,27 +117,36 @@ namespace Hansa
         public PlacementMesh(ShipSkinFile mesh)
         {
             SlotRefs=mesh?.SlotQuads;
+            OutfitQuads=mesh?.OutfitQuads;
             foreach (var g in mesh?.Groups ?? new Dictionary<string, float[][]>())
             {
-                if (g.Key == "shot" || g.Key.Contains("bottomclad") || g.Key.StartsWith("sail:") || g.Key.StartsWith(LateenShrouds.ExportPrefix)) continue;
-                var group = groups[g.Key] = new Group();
-                for (int i = 0; i < g.Value.Length; i++)
+                if (g.Key == "shot" || g.Key.Contains("bottomclad") || RolledSail.Canvas(g.Key) || g.Key.StartsWith(LateenShrouds.ExportPrefix)) continue;
+                int count = g.Value.Length, n = 0;
+                var group = groups[g.Key] = new Group { Index = new int[count], Points = new float[12 * count] };
+                var p = group.Points;
+                for (int i = 0; i < count; i++)
                 {
                     var q = g.Value[i];
                     if (q == null || q.Length < 33) continue;
-                    var points = Enumerable.Range(0, 4).Select(k => new double[] { q[1 + 8*k], q[2 + 8*k], q[3 + 8*k] }).ToArray();
-                    var ab=points[1].Zip(points[0],(a,b)=>a-b).ToArray();var ac=points[2].Zip(points[0],(a,b)=>a-b).ToArray();
-                    if(Math.Pow(ab[1]*ac[2]-ab[2]*ac[1],2)+Math.Pow(ab[2]*ac[0]-ab[0]*ac[2],2)+Math.Pow(ab[0]*ac[1]-ab[1]*ac[0],2)<1e-16) continue;
-                    var f = new Face { Group = g.Key, Index = i, Points = points };
-                    var b = Bounds(points);
-                    for (int x = Cell(b[0]); x <= Cell(b[3]); x++)
-                        for (int y = Cell(b[1]); y <= Cell(b[4]); y++)
-                            for (int z = Cell(b[2]); z <= Cell(b[5]); z++)
+                    for (int k = 0; k < 4; k++) for (int a = 0; a < 3; a++) p[12 * n + 3 * k + a] = q[1 + 8 * k + a];
+                    int o = 12 * n;
+                    double ux = (double)p[o+3]-p[o], uy = (double)p[o+4]-p[o+1], uz = (double)p[o+5]-p[o+2], vx = (double)p[o+6]-p[o], vy = (double)p[o+7]-p[o+1], vz = (double)p[o+8]-p[o+2];
+                    double cx = uy*vz-uz*vy, cy = uz*vx-ux*vz, cz = ux*vy-uy*vx;
+                    if (cx*cx+cy*cy+cz*cz < 1e-16) continue;
+                    int Low(int a) => Cell(Math.Min(Math.Min(p[o+a],p[o+3+a]),Math.Min(p[o+6+a],p[o+9+a])));
+                    int High(int a) => Cell(Math.Max(Math.Max(p[o+a],p[o+3+a]),Math.Max(p[o+6+a],p[o+9+a])));
+                    int x1 = High(0), y0 = Low(1), y1 = High(1), z0 = Low(2), z1 = High(2);
+                    for (int x = Low(0); x <= x1; x++)
+                        for (int y = y0; y <= y1; y++)
+                            for (int z = z0; z <= z1; z++)
                             {
                                 if (!group.Cells.TryGetValue((x,y,z), out var list)) group.Cells[(x,y,z)] = list = new();
-                                list.Add(f);
+                                list.Add(n);
                             }
+                    group.Index[n++] = i;
                 }
+                if (n < count) { Array.Resize(ref group.Index, n); Array.Resize(ref group.Points, 12 * n); }
+                group.Seen = new int[n];
             }
         }
 
@@ -112,9 +154,9 @@ namespace Hansa
             points.Min(p=>p[0]), points.Min(p=>p[1]), points.Min(p=>p[2]),
             points.Max(p=>p[0]), points.Max(p=>p[1]), points.Max(p=>p[2]) };
 
-        /// <summary>The first drawn group penetrating the box (touching its outside is allowed), or null.</summary>
+        /// <summary>The first drawn group penetrating the box (touching its outside is allowed), or null; `room`: only what of it lies in there (her space) counts.</summary>
         public string Hit(double[] box, Func<string,int,bool> visible = null, Func<string,float[]> pose = null, float[] boxPose = null,
-            Func<string,float[]> inversePose = null, double[] contact = null, double[] footContact = null)
+            Func<string,float[]> inversePose = null, double[] contact = null, double[] footContact = null, double[] room = null)
         {
             const double inset = 0.003;
             var b = insetBox;
@@ -126,6 +168,7 @@ namespace Hansa
                 inverseBox=boxInverse;Mat4f.Invert(inverseBox,boxPose);
                 TransformBounds(b,boxPose,worldBounds);worldQuery=worldBounds;
             }
+            if(room!=null) room=new[] { room[0]+inset,room[1]+inset,room[2]+inset,room[3]-inset,room[4]-inset,room[5]-inset };
             foreach(var g in groups)
             {
                 var m = pose?.Invoke(g.Key);
@@ -144,12 +187,12 @@ namespace Hansa
                             if(!g.Value.Cells.TryGetValue((x,y,z),out var list)) continue;
                             foreach(var f in list)
                             {
-                                if(f.Seen==seen) continue;f.Seen=seen;
-                                if(visible != null && !visible(f.Group,f.Index)) continue;
-                                var a=PointOf(f.Points[0],m,inverseBox);var c=PointOf(f.Points[2],m,inverseBox);
+                                if(g.Value.Seen[f]==seen) continue;g.Value.Seen[f]=seen;
+                                if(visible != null && !visible(g.Key,g.Value.Index[f])) continue;
+                                var a=g.Value.Corner(f,0).Transform(m);var c=g.Value.Corner(f,2).Transform(m);
                                 bool deckContact=!g.Key.StartsWith("part:") && !g.Key.StartsWith("rig:") && !g.Key.StartsWith("slot:hull");
-                                if(Intersects(a,PointOf(f.Points[1],m,inverseBox),c,b,deckContact?contact:null,deckContact?footContact:null,boxPose) ||
-                                   Intersects(a,c,PointOf(f.Points[3],m,inverseBox),b,deckContact?contact:null,deckContact?footContact:null,boxPose)) { LastFace=f.Index;return g.Key; }
+                                if(Intersects(a,g.Value.Corner(f,1).Transform(m),c,b,deckContact?contact:null,deckContact?footContact:null,boxPose,inverseBox,room) ||
+                                   Intersects(a,c,g.Value.Corner(f,3).Transform(m),b,deckContact?contact:null,deckContact?footContact:null,boxPose,inverseBox,room)) { LastFace=g.Value.Index[f];return g.Key; }
                             }
                         }
             }
@@ -177,11 +220,9 @@ namespace Hansa
             public double this[int a] => a==0?X:a==1?Y:Z;
             public Point Transform(float[] m) => m==null?this:new Point(m[0]*X+m[4]*Y+m[8]*Z+m[12],m[1]*X+m[5]*Y+m[9]*Z+m[13],m[2]*X+m[6]*Y+m[10]*Z+m[14]);
         }
-        static Point PointOf(double[] p,float[] m,float[] inv) => new Point(p[0],p[1],p[2]).Transform(m).Transform(inv);
-        static bool Intersects(Point a,Point b,Point c,double[] box,double[] contact,double[] footContact,float[] boxPose)
+        /// <summary>A polygon cut to a box; false if nothing of it is left.</summary>
+        static bool Cut(Span<Point> polygon,Span<Point> next,ref int count,double[] box)
         {
-            Span<Point> polygon=stackalloc Point[12];Span<Point> next=stackalloc Point[12];
-            polygon[0]=a;polygon[1]=b;polygon[2]=c;int count=3;
             for(int axis=0;axis<3;axis++) for(int side=0;side<2;side++)
             {
                 double sign=side==0?1:-1, plane=box[axis+(side==0?0:3)];
@@ -193,9 +234,19 @@ namespace Hansa
                     if(dp>=0) next[n++]=p;
                     if((dp>=0)!=(dq>=0)) { double t=dp/(dp-dq);next[n++]=new Point(p.X+t*(q.X-p.X),p.Y+t*(q.Y-p.Y),p.Z+t*(q.Z-p.Z)); }
                 }
-                var swap=polygon;polygon=next;next=swap;count=n;
+                next.Slice(0,n).CopyTo(polygon);count=n;
                 if(count<3) return false;
             }
+            return true;
+        }
+        /// <summary>Does a triangle in her space reach into the box (in its own space: `inverse`, back by `boxPose`), where it lies in the room?</summary>
+        static bool Intersects(Point a,Point b,Point c,double[] box,double[] contact,double[] footContact,float[] boxPose,float[] inverse,double[] room)
+        {
+            Span<Point> polygon=stackalloc Point[16];Span<Point> next=stackalloc Point[16];     // three corners, and at most one more for each plane
+            polygon[0]=a;polygon[1]=b;polygon[2]=c;int count=3;
+            if(room!=null && !Cut(polygon,next,ref count,room)) return false;
+            if(inverse!=null) for(int i=0;i<count;i++) polygon[i]=polygon[i].Transform(inverse);
+            if(!Cut(polygon,next,ref count,box)) return false;
             for(int which=0;which<2;which++) {
                 var region=which==0?contact:footContact;if(region==null) continue;
                 bool inside=true;
