@@ -85,7 +85,7 @@
      4.0
     ],
     [
-     -13.5,
+     -13.0,
      6.0
     ],
     [
@@ -95,7 +95,7 @@
    ],
    "power": 2.0,
    "planks": 6,
-   "about": "the post's rake up to the wing transom (L), then a counter curving 0.5 aft to 6.0 and the upper stern upright to its top, as the released caravel's and the Boa Esperanca's nearly upright sterns (the author, 21 December 2026); foot, head and top on the grid"
+   "about": "the post's rake up to the wing transom (L), a counter on nearly the same line to 6.0, so that the rudder, hung on the post's line, passes it and its tiller goes in over 6.0; then the upper stern leaning half a block aft in four up, nearly upright as the released caravel's and the Boa Esperanca's (the author, 21 December 2026). It stood at -13.5 from 6.0 up until 22 December: the rudder's head ran into it, and at an exactly upright stern the side planks' ends touch it only along an edge. Foot, head and top on the grid"
   }
  },
  "fullness": {
@@ -267,10 +267,10 @@
     2.0,
     -6.0
    ],
-   "aft": 0.5,
+   "aft": 1.5,
    "fore": 2.0,
    "above": 1.6,
-   "aboutAbove": "the wales' line 0.1 over the waist's side (1.6 over the main deck), level from x -3 to 2, rising 2.0 to the bow and 0.5 to the stern as a curve the side's top is laid on, so the strakes run with the sheer and the sheer cuts the top strake, never leaving a gap under it"
+   "aboutAbove": "the wales' line 0.1 over the waist's side (1.6 over the main deck), level from x -3 to 2, rising 2.0 to the bow and 1.5 to the stern (as the quarterdeck's side does, so the boards between keep their width: rule 33) as a curve the side's top is laid on, so the strakes run with the sheer and the sheer cuts the top strake, never leaving a gap under it"
   }
  },
  "hold": {

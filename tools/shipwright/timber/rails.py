@@ -99,7 +99,7 @@ class TopRails(Rails):
         zc = lambda x: self.side.head(x, self.line(x))                       # over the frames' heads
         own = [c for c in self.across if c["on"] in (self.O.aft if name in self.O.aft else [name])]
         ends = [round(a + h + 0.02, 6)] + [c["at"] for c in own]
-        posts = sorted({*ends, *(x for x in np.arange(np.floor(a) + 0.5, b) if min(abs(x - e) for e in ends) > 0.4)})
+        posts = sorted({*ends, *(x for x in np.arange(np.floor(a) + 0.5, b) if x > a and min(abs(x - e) for e in ends) > 0.4)})
         runs = [a] + [k for k in knots if a + 0.05 < k < b - 0.05] + [b]
         mid = lambda x: foot(x) + 0.5 * (top(x) - rh - foot(x) + d)
 

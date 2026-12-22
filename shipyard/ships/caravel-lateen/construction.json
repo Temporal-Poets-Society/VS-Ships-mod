@@ -204,6 +204,13 @@
     ],
     "aboutHers": "lodging knees on her 2nd and 4th transoms (the nao's sizes, the upper one shorter along her)"
    }
+  },
+  "helmPort": {
+   "width": 1.15,
+   "height": 0.5,
+   "lintel": 0.2,
+   "over": 2.0,
+   "about": "the tiller's port through the flat stern, its sill 2.0 over the wing transom (at 6.0, on the upper transom): the tiller has to pass over the two stern guns (L) and under the quarterdeck's beams (6.5). Its width lets the tiller swing 30 degrees each way clear of the counter timbers"
   }
  },
  "mould": {
@@ -538,7 +545,7 @@
   "width": 0.3,
   "nib": 0.1,
   "crossTurn": 12,
-  "castleWidth": 0.3,
+  "castleWidth": 0.25,
   "aboutLining": "strakes about 0.30 m wide lined off from the wale's line (sheer.ref) down to the keel, each laid against the one before as the straightest-running board (edgeSet: the sideways bend, 1/m, a board takes easily; 0.02 is a 50 m radius, 14 cm in a 7.5 m plank), tapering as the girth shrinks; where they end on the stem, the post and the transom follows from the hull (lining.py). A strake narrower than 0.10 m ends square and its neighbour takes its place; a board spans a hollow that turns more than 12 degrees across it; above the wale's line each castle's strakes lie evenly between it and the sheer's rails, cut along the ramp where the sheer comes down",
   "strakes": 21,
   "subRows": 4,
@@ -595,24 +602,28 @@
   "post": 0.14,
   "gap": 0.05,
   "bottom": 0.08,
-  "wide": 0.75,
-  "narrow": 0.48,
+  "wide": 1.28,
+  "narrow": 0.77,
   "turnsIn": [
-   2.3,
-   3.6
+   0.6,
+   4.6
   ],
-  "bevel": 0.12,
+  "bevel": 0.0625,
   "swing": 30,
-  "irons": 5,
+  "irons": 7,
   "iron": 0.1,
   "tiller": {
-   "length": 2.75,
    "deep": 0.2,
    "thin": 0.12,
-   "over": 0.06,
+   "over": 0.2,
    "tenon": 0.1
   },
-  "about": "stage 10. 'post': the rudder post over the transom's planks, so far proud of them (Red Bay 24M: the post stands 8 cm proud above the tuck; more on the Santa Maria's); the rudder abaft it, 'gap' between, 'wide' from the heel to 'turnsIn' and easing to 'narrow' at the head, its fore edge bevelled so that it turns; 'irons' gudgeons and pintles 'iron' high. The tiller lies on the rudder's head, 'over' the wing transom, and goes in by the helm port Her tiller 2.75 long, over the stern guns (planned)."
+  "about": "stage 10. M: the rudder 1.28 wide at the foot and 0.77 at the head; L: 7 pairs of irons (M 6), a tiller and a whipstaff. Hung on a rudder post over the transom's planks, 'post' proud of them, 'gap' between; 'thick' a wedge from its fore to its after edge, and the irons 'letIn' flush: the nao's, from Red Bay 24M. The tiller lies on the rudder's head, 'over' the helm port's sill, and reaches to the whipstaff",
+  "letIn": 0.015,
+  "thick": [
+   0.16,
+   0.2
+  ]
  },
  "decks": {
   "about": "stage 8: boards fore and aft over the beams, 'board' wide, 'clear' from the frames' inside",
@@ -709,18 +720,6 @@
    "cell": 7,
    "about": "L: by the forward ports, 4 palmos (1.03) over the deck; M puts them on a foredeck, which L does not have"
   },
-  "rudder": {
-   "swing": 30,
-   "tiller": {
-    "length": 2.75,
-    "y": 6.1
-   },
-   "about": "L: tiller and whipstaff. Proposed (ours): the tiller comes in over the two stern ports and swings under the quarterdeck's beams, over the stern guns, as in a later gun room; its underside 1.6 over the main deck's raised after part (4.5), under the raised quarterdeck's beams. The swing is the nao's"
-  },
-  "whipstaff": {
-   "x": -10.25,
-   "about": "on the tiller's end, up through the quarterdeck to the helmsman on it"
-  },
   "hearth": {
    "deck": "main",
    "at": [
@@ -784,5 +783,30 @@
    ]
   },
   "thick": 0.0625
+ },
+ "hatches": [
+  {
+   "deck": "quarterdeck",
+   "name": "whipstaff",
+   "x": [
+    -10.4,
+    -10.1
+   ],
+   "wide": 0.5,
+   "coaming": 0,
+   "about": "the whipstaff's slot in the quarterdeck"
+  }
+ ],
+ "whipstaff": {
+  "about": "L names a whipstaff beside the tiller. The nao's kind (steering.py): on the tiller's end, up through a slot in the quarterdeck in a turning barrel ('rowle': its radius, its pins' length) to the helmsman on the quarterdeck, its head 1.9 over the floor there. 'helm': how far it puts the rudder over, degrees, the pole then leaning about 45, as the nao's; the tiller itself is clear to 30. x: the planned place",
+  "x": -10.25,
+  "top": 8.9,
+  "thick": 0.08,
+  "rowle": [
+   0.16,
+   0.04
+  ],
+  "helm": 14,
+  "pin": 0.2
  }
 }

@@ -28,7 +28,7 @@ from scipy.optimize import brentq
 
 from . import lining
 from . import mesh as M
-from .parts import Timber, settle
+from .parts import Timber, settle, settle_between
 
 
 def _line(r, x):
@@ -841,5 +841,11 @@ class Planking:
                     if ys and min(max(r[1] for r in ys), bx[1, 1]) - max(min(r[0] for r in ys), bx[0, 1]) > 0.005:
                         ship.join(a, bn, "fay", gap=self.bed, note="the beam's end against the planking")
         slant = [n for n, _, _ in trans]
-        if any(" slanting " in n for n in slant):                                            # declared with all at the strakes' heights: only some cross their ends
-            settle(ship, slant)
+        ends = {n: [k for k in ship.joints if n in k and set(k) & set(slant)] for n, t in ship.timbers.items() if t.kind in ("plank", "wale")}
+        kept = dict(ship.joints)
+        settle(ship, slant)                                  # declared with all at the strakes' heights: only some cross their ends
+        for on in ends.values():                             # a strake that touches none of them is a fault to show, not to take off
+            if on and not any(k in ship.joints for k in on):
+                ship.joints.update({k: kept[k] for k in on})
+        settle_between(ship, [n for n, t in ship.timbers.items() if t.kind in ("plank", "wale")],
+                       ["sternpost", *(n for n, t in ship.timbers.items() if t.kind == "fashion piece")])
