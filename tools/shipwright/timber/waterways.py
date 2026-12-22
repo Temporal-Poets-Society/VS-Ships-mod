@@ -20,8 +20,13 @@ class Waterways:
 
     def build(self, ship):
         for name, (high, wide) in (self.P["decks"] if self.P else {}).items():
+            tag = (lambda i: f" {i}") if self.D.I.steps(name) else (lambda i: "")
             for i, fl in enumerate(self.D.I.decks[name], 1):
-                boards = [t.mesh.bounds[:, 0] for n, t in ship.timbers.items() if t.kind == "deck plank" and n.startswith(f"{name} deck") and abs(t.mesh.bounds[1, 1] - fl["top"]) < 1e-6]
+                # this flat's own boards (named as decks.py names them): two flats of a deck can lie at one height, fore and aft of a rise
+                boards = [t.mesh.bounds[:, 0] for n, t in ship.timbers.items() if t.kind == "deck plank" and n.startswith(f"{name} deck{tag(i)} board")
+                          and abs(t.mesh.bounds[1, 1] - fl["top"]) < 1e-6]
+                if not boards:
+                    continue
                 for k, (a, b) in enumerate(self._runs(ship, name, fl["top"], high, wide, min(x[0] for x in boards), max(x[1] for x in boards)), 1):
                     self._timber(ship, f"{name} deck", f"{name} waterway {i}{'' if k == 1 else f' part {k}'}", fl["top"], a, b, high, wide)
         self._threshold(ship)

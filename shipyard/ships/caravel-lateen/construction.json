@@ -1,0 +1,788 @@
+{
+ "schema": "timber-0",
+ "code": "caravel-lateen",
+ "name": "The armed lateen caravel",
+ "about": "Her construction for the timber builder. The hull (backbone, frames, planking, inner timbers, decks) is built from outline.json: the builder takes her keel, posts, transom, levels and sheer from it (outline.construction), and the sizes below. Sizes from L, M and W (SOURCES.md); where none says, the first caravel's (f377550) or Red Bay's, marked. 'planned' holds the fittings agreed with the outline, built in a later stage (the author, 21 December 2026: the hull first, the details after).",
+ "principal": {},
+ "levels": {
+  "waterline": 2.875
+ },
+ "grid": {
+  "about": "the game's block grid, which wins over the sources where they clash (the author, 11 December 2026): 1 m cells, the underside on 0.125, the water surface at 7/8 of a block, flat decks with their tops on whole levels. The model is built in its own frame (y from the keel's bottom, x from the design's origin) and placed on the grid by 'offset'; 'levels' are grid heights.",
+  "cell": 1.0,
+  "offset": [
+   0.26,
+   0.125,
+   0.0
+  ],
+  "waterline": 2.875,
+  "levels": {},
+  "framesInCell": [
+   0.25,
+   0.75
+  ],
+  "decks": {}
+ },
+ "backbone": {
+  "sided": 0.3,
+  "rabbetDepth": 0.025,
+  "keel": {
+   "top": 0.3,
+   "aft": 2.41,
+   "fore": 18.6,
+   "scarfs": [
+    {
+     "x": 10.0,
+     "length": 1.1,
+     "between": [
+      "keel aft",
+      "keel fore"
+     ]
+    },
+    {
+     "x": 18.6,
+     "length": 1.1,
+     "between": [
+      "keel fore",
+      "stem"
+     ]
+    }
+   ]
+  },
+  "post": {
+   "afterFaceAtWaterline": 1.6,
+   "rake": 0.325,
+   "mouldedHorizontal": 0.36,
+   "rabbetFromAfterFace": 0.16,
+   "inner": 0.22,
+   "aboutInner": "the inner post, 0.25 moulded, bolted to the sternpost's fore face from the keel to the wing transom (Red Bay 24M has one; it carries the transoms' heels and stiffens the post's head)",
+   "knee": {
+    "about": "postknee.py: the knee in the corner of keel and post, W's (Bojakowski 2012, pp. 152-158): its arm up the post 1.6 m, 12-15 sided, 30 deep narrowing to 14; its leg on the keel 2.4 m or more, 17-18 sided, 23 high; bolted 2.5 cm. 'up' over the keel 1.3 (override: at W's 1.6 the fork at the post cannot straddle it, so its mesh does not close), 'sided' W's leg, 'deep' its arm square to the post (W's mean); its leg as long as the floors leave it",
+    "up": 1.3,
+    "sided": 0.18,
+    "deep": 0.23,
+    "bolts": {
+     "post": 3,
+     "thick": 0.025
+    }
+   }
+  },
+  "stem": {
+   "radius": 4.72,
+   "tangentDegrees": 80.0,
+   "proud": 0.12,
+   "moulded": 0.39,
+   "outerAtKeel": 0.3,
+   "about": "M: half a palm deeper than the keel (0.26 + 0.13)"
+  },
+  "deadwood": {
+   "minThick": 0.08,
+   "ramp": 0.04,
+   "stemJoin": [
+    19.15,
+    19.45
+   ],
+   "about": "the deadwoods end square (a 4 cm slope) in the space beyond the last floor that crosses the keel"
+  }
+ },
+ "transom": {
+  "foot": 2.6,
+  "plank": 0.055,
+  "halfWidth": [
+   [
+    2.6,
+    0.15
+   ],
+   [
+    3.3,
+    1.3
+   ],
+   [
+    3.9,
+    1.85
+   ],
+   [
+    6.0,
+    2.2
+   ],
+   [
+    10.1,
+    1.9
+   ]
+  ],
+  "plankWidth": 0.3,
+  "yugo": {
+   "height": 0.257,
+   "sided": 0.3,
+   "about": "M: the wing transom 1 palmo deep"
+  },
+  "top": 9.675,
+  "framing": {
+   "depth": 0.3,
+   "beamHeight": 0.25,
+   "pitch": 0.33,
+   "fashionSided": 0.3,
+   "sternTimberSided": 0.2,
+   "sternTimberPitch": 0.6,
+   "hornAbove": 0.0,
+   "about": "after the Nao Victoria replica (Fundacion Nao Victoria build photos): heavy lower transoms stacked close between broad fashion pieces; the side counter timbers end at the rail (the author, 13 December; the replica carries them up as horns)"
+  },
+  "whole": {
+   "about": "sternframe.py: the stern's frame as Red Bay 24M's, the nao's technique (rule 35: W's own stern is lost above its knee): whole lower transoms halved over the post, the crotch, the wing transom dovetailed on the post's head and tenoned into the fashion pieces, the counter timbers' feet let into it. Sizes the nao's (ours); her stern is 0.5 m lower, so four lower transoms at her pitch, not seven",
+   "high": 0.22,
+   "halved": 0.15,
+   "crotch": {
+    "about": "the V-timber, hers 57.5 cm high; 'below': its foot under the fashion pieces' heels, 'throat': its height in the middle, 'tip': its arms' thickness at their ends",
+    "below": 0.15,
+    "high": 0.67,
+    "throat": 0.28,
+    "tip": 0.1
+   },
+   "wing": {
+    "about": "the wing transom, 'deeper' in its middle over 'half' its breadth there (at the bottom, at the top); the post's head in it a dovetail, 'neck' half wide, 'high' into it; the counter timbers' 'feet' let 'deep' into its upper fore edge, 'thick' along her (III-136)",
+    "deeper": 0.1,
+    "half": [
+     0.4,
+     0.6
+    ],
+    "dovetail": {
+     "neck": 0.13,
+     "high": 0.16
+    },
+    "feet": {
+     "deep": 0.05,
+     "thick": 0.15
+    }
+   },
+   "fashion": {
+    "about": "each fashion piece in three lengths (III-137, 138): the lowest joint a 'slant' high slanting butt, the next a flat scarf with nibs of 'nib' of its depth, each in the gap 'over' a transom; its foot laps 'lap' down the post's side, as thick as the post is there ('halved'); in its head the wing transom's tenon, 'long' down into it, 'thick' along her, 'shoulder' short of the hull's side",
+    "butt": {
+     "over": 1,
+     "slant": 0.08
+    },
+    "scarf": {
+     "over": [
+      3,
+      4
+     ],
+     "nib": 0.15
+    },
+    "lap": 0.2,
+    "tenon": {
+     "long": 0.08,
+     "thick": 0.1,
+     "shoulder": 0.08
+    },
+    "aboutHers": "her four transoms: the butt over the first, the scarf over the third and fourth (the nao's over 2, 4 and 6 of seven); the butt's slant 8 cm, less than her gap between transoms (11)"
+   },
+   "standing": {
+    "about": "two upright knees on the wing transom, their upper arms up the side counter timbers, which carry the fashion pieces on (III-132 to 144); the section is the lodging knees', 'tip' their arms' ends. Both alike: the tiller swings between the helm port's timbers, inboard of them",
+    "sided": 0.16,
+    "moulded": 0.2,
+    "throat": 0.15,
+    "tip": 0.12,
+    "across": 0.45,
+    "up": 0.9,
+    "aboutHers": "the level arm 0.45 across, ending short of the outermost counter timber (her stern is narrower than the nao's)"
+   },
+   "knees": {
+    "about": "lodging knees, hers on the 2nd, 4th and 6th transom, arms 1.28 to 1.63 'across' and 1.40 to 2.27 'along' at our size, the larger higher. Ours on the 2nd, 5th and 7th, as the 4th lies behind the lower deck's waterway; the lowest shorter, between the stern's middle and the lower deck's first hanging knee",
+    "sided": 0.16,
+    "moulded": 0.2,
+    "throat": 0.15,
+    "on": [
+     {
+      "transom": 2,
+      "across": 1.0,
+      "along": 1.0
+     },
+     {
+      "transom": 4,
+      "across": 1.3,
+      "along": 1.6
+     }
+    ],
+    "aboutHers": "lodging knees on her 2nd and 4th transoms (the nao's sizes, the upper one shorter along her)"
+   }
+  }
+ },
+ "mould": {
+  "master": 11.5,
+  "halfBeam": 3.91,
+  "maxBeamHeight": 2.6,
+  "halfPlan": 1.3,
+  "planRise": 0.08,
+  "bilgeTangent": 0.62,
+  "tumble": {
+   "toRail": 0.3,
+   "railHeight": 4.6,
+   "slopeAbove": 0.16
+  },
+  "top": 10.4,
+  "points": 260
+ },
+ "designed": {
+  "spacing": 0.5,
+  "aft": 7,
+  "fore": 6,
+  "rule": "mezza-luna",
+  "rise": {
+   "aft": 1.1,
+   "fore": 0.7
+  },
+  "deadwoodShare": 1.0,
+  "narrowPlan": {
+   "aft": 0.55,
+   "fore": 0.65
+  },
+  "narrowBeam": {
+   "aft": 0.2,
+   "fore": 0.3
+  }
+ },
+ "ends": {
+  "about": "beyond the tail frames: end moulds (the ribbands' fairing, chosen), the rising line to the posts, and the waterlines' angles where they meet the post and the stem, limited so no waterline overshoots",
+  "endMoulds": [
+   {
+    "x": 3.4,
+    "of": "aft",
+    "plan": 0.15,
+    "rise": 2.3,
+    "halfBeam": 2.6,
+    "maxBeamHeight": 3.3
+   },
+   {
+    "x": 5.2,
+    "of": "aft",
+    "plan": 0.3,
+    "rise": 1.75,
+    "halfBeam": 3.2,
+    "maxBeamHeight": 3.1
+   },
+   {
+    "x": 6.6,
+    "of": "aft",
+    "plan": 0.5,
+    "rise": 1.45,
+    "halfBeam": 3.5,
+    "maxBeamHeight": 2.85
+   },
+   {
+    "x": 16.0,
+    "of": "fore",
+    "plan": 0.6,
+    "rise": 1.05,
+    "halfBeam": 3.57,
+    "maxBeamHeight": 2.75
+   },
+   {
+    "x": 17.6,
+    "of": "fore",
+    "plan": 0.45,
+    "rise": 1.4,
+    "halfBeam": 3.45,
+    "maxBeamHeight": 2.9
+   },
+   {
+    "x": 19.6,
+    "of": "fore",
+    "plan": 0.3,
+    "rise": 1.9,
+    "halfBeam": 3.1,
+    "maxBeamHeight": 3.1
+   }
+  ],
+  "junctionAft": 1.5,
+  "junctionFore": 1.5,
+  "postAngle": [
+   25.0,
+   70.0
+  ],
+  "stemAngle": [
+   40.0,
+   75.0
+  ],
+  "levels": {
+   "fine": 0.004,
+   "fineTo": 0.5,
+   "mid": 0.01,
+   "midTo": 3.5,
+   "coarse": 0.03
+  },
+  "dx": 0.02
+ },
+ "sheer": {
+  "ref": {
+   "about": "the line the strakes are laid to: the waist rail's line carried fore and aft",
+   "mid": 14.0,
+   "y": 4.975,
+   "riseAft": 1.5,
+   "riseFore": 1.2,
+   "aftX": 0.5,
+   "foreX": 24.0
+  },
+  "segments": [
+   {
+    "to": 3.74,
+    "top": 9.675,
+    "ease": "line",
+    "from": 9.875
+   },
+   {
+    "to": 4.04,
+    "top": 7.8,
+    "ease": "ellipse-out"
+   },
+   {
+    "to": 10.74,
+    "top": 7.8,
+    "ease": "level"
+   },
+   {
+    "to": 11.24,
+    "top": 4.975,
+    "ease": "ellipse-out"
+   },
+   {
+    "to": 19.74,
+    "top": 4.975,
+    "ease": "level"
+   },
+   {
+    "to": 20.14,
+    "top": 8.0,
+    "ease": "ellipse-in"
+   },
+   {
+    "to": 24.2,
+    "top": 9.9,
+    "ease": "line"
+   }
+  ]
+ },
+ "scantlings": {
+  "plank": 0.055,
+  "frame": {
+   "sidedFloor": 0.16,
+   "sidedFutt": 0.16,
+   "moulded": 0.18,
+   "throat": 0.3,
+   "throatV": 0.12
+  },
+  "ceiling": 0.037,
+  "keelson": {
+   "sided": 0.2,
+   "moulded": 0.2
+  },
+  "wale": {
+   "thick": 0.073,
+   "about": "L: 4 fingers"
+  },
+  "beam": {
+   "sided": 0.2,
+   "moulded": 0.18
+  },
+  "deckPlank": 0.07,
+  "knee": {
+   "sided": 0.16
+  },
+  "about": "plank L 3 fingers (5.5), W 5.2; frames W 16 x 16 to 18; ceiling W 3.7; keelson W 20 x 20; beams ours (pine, 'to be light', L); deck planks 7 cm as the nao's, no list gives them, and the castles' covering board (6.25) must lie over their beams"
+ },
+ "framing": {
+  "spacing": 0.5,
+  "minLength": 1.2,
+  "from": -0.5,
+  "to": 22.3,
+  "rows": {
+   "floorHead": 0.3,
+   "futt2Head": 0.74,
+   "futt4Head": 1.2,
+   "futt1Heel": 0.07,
+   "futt1Head": 0.52,
+   "futt3Head": 0.98,
+   "futt5Head": 1.45
+  },
+  "ribs": {
+   "about": "ribs.py: single ribs, a floor with its first futtocks lapped beside it, as Western Ledge Reef's (Bojakowski 2012, W) and Red Bay 24M's, the joints shared by the Iberian Atlantic's ships (rule 35); a list of pairs is [ribs from the master, size]. 'depth': W's floors 18 deep at the keel, to 22 aft, its futtocks 16 (pp. 173, 178); the 'seat' under the keelson the nao's (ours). 'floor' (from the keel's side along the hull) and 'futtocks' (the first two's lengths): no wreck of hers keeps them; the nao's (Red Bay's) by her breadth, 7.7 against 8.8 (ours). 'laps': W's floor and futtock overlap 1.1 to 1.2 (pp. 173, 185). 'keel': W's two square nails 10-12 mm and 2.7 cm bolts (p. 175). 'dovetail': W's middle nine ribs, four each side of the master, 1.5 cm deep, 11-14 wide at the bottom and 6-8 at the top, one treenail 2.6-3 cm and nails 12 mm (pp. 173-175); 'apart', 'foot', 'fork', 'hole', 'topLeast' the nao's (ours)",
+   "depth": {
+    "foot": [
+     [
+      0,
+      0.18
+     ],
+     [
+      12,
+      0.18
+     ],
+     [
+      20,
+      0.22
+     ]
+    ],
+    "head": [
+     [
+      0,
+      0.16
+     ]
+    ],
+    "seat": [
+     [
+      0.05,
+      0.34
+     ],
+     [
+      0.85,
+      0.12
+     ]
+    ]
+   },
+   "floor": [
+    [
+     0,
+     1.45
+    ],
+    [
+     14,
+     1.45
+    ],
+    [
+     22,
+     2.0
+    ]
+   ],
+   "futtocks": [
+    [
+     [
+      0,
+      3.67
+     ],
+     [
+      15,
+      4.05
+     ]
+    ],
+    [
+     [
+      0,
+      2.6
+     ],
+     [
+      15,
+      3.21
+     ]
+    ]
+   ],
+   "laps": [
+    1.15,
+    1.15,
+    1.1,
+    1.1
+   ],
+   "topLeast": 1.5,
+   "foot": {
+    "long": 0.35,
+    "thick": 0.07
+   },
+   "fork": {
+    "high": [
+     [
+      15,
+      0.5
+     ],
+     [
+      17,
+      0.85
+     ],
+     [
+      22,
+      1.69
+     ]
+    ],
+    "wide": 0.9
+   },
+   "hole": {
+    "wide": 0.12,
+    "high": 0.1,
+    "until": [
+     10,
+     14
+    ]
+   },
+   "keel": {
+    "treenail": 0.027,
+    "nail": 0.012
+   },
+   "dovetail": {
+    "ribs": [
+     4,
+     4
+    ],
+    "deep": 0.015,
+    "wide": [
+     0.125,
+     0.07
+    ],
+    "apart": 0.7,
+    "thick": {
+     "treenail": 0.028,
+     "nail": 0.012
+    }
+   }
+  },
+  "crotchSlope": 3.0,
+  "levelThroats": true,
+  "aboutCrotches": "the end floors are single natural forks: aft W's Y-frames with a tongue into the stern knee (pp. 158-160), forward V-frames standing on the stem's inner face; a throat that would slant across the grain is cut level (the nao's rule, Red Bay 24M)",
+  "deadwoodLeast": 0.15
+ },
+ "planking": {
+  "width": 0.3,
+  "nib": 0.1,
+  "crossTurn": 12,
+  "castleWidth": 0.3,
+  "aboutLining": "strakes about 0.30 m wide lined off from the wale's line (sheer.ref) down to the keel, each laid against the one before as the straightest-running board (edgeSet: the sideways bend, 1/m, a board takes easily; 0.02 is a 50 m radius, 14 cm in a 7.5 m plank), tapering as the girth shrinks; where they end on the stem, the post and the transom follows from the hull (lining.py). A strake narrower than 0.10 m ends square and its neighbour takes its place; a board spans a hollow that turns more than 12 degrees across it; above the wale's line each castle's strakes lie evenly between it and the sheer's rails, cut along the ramp where the sheer comes down",
+  "strakes": 21,
+  "subRows": 4,
+  "butts": {
+   "plankLength": 7.5,
+   "minLength": 2.5,
+   "stagger": 1.5,
+   "shift": 3
+  },
+  "wales": {
+   "hull": [
+    0,
+    2,
+    4,
+    6
+   ],
+   "aft": [],
+   "fore": [],
+   "about": "L: six wales a side from the main deck up, single, 4 fingers (7.3 cm) thick, about 0.51 apart; M: the lowest at the deck's clamp. Here four, every other strake from the waist's top down to the clamp (hull, counted down from the wales' line 1.5 over the main deck): after the Boa Esperanca's profile (the author, 21 December 2026) the quarterdeck's side lies at its floor and leaves no room for L's upper two; the Boa shows about three",
+   "scarf": {
+    "long": 2.5,
+    "nib": 0.15,
+    "clear": 0.1,
+    "about": "rule 33 and the joints library: a wale's lengths in a flat level scarf about 2.5 times its height (Red Bay 24M; no caravel source)"
+   }
+  },
+  "bed": 0.003,
+  "fair": 4,
+  "aboutFair": "metres: the seams' lowest v faired along the ship (hull._fair_vb), so the strakes sweep up to the stem and the post in one curve, with no kink where the bottom leaves the keel",
+  "aboutTimber": "timber build (planks.py): strakes between the seams k/strakes; subRows rows per strake so the planks follow the hull's turn; planks butts.plankLength long, butted on the station nearest, neighbours butts.shift frames apart; the planks' inside bedded `bed` on the frames (faces cut into triangles differently would cross).",
+  "edgeSet": 0.05,
+  "aboutEdgeSet": "0.05 (the nao 0.02): her sheer rises ever steeper to the bow, as the model's, and her upper strakes are cut to it (spiled from wide boards, as a builder does with sheer strakes); with 0.02 the three strakes under the sheer ended short and left a hole forward"
+ },
+ "inner": {
+  "keelsonMoulded": 0.2,
+  "clampThick": 0.12,
+  "clampHeight": 0.25,
+  "kneeThick": 0.22,
+  "kneeArm": 1.0,
+  "kneeDrop": 0.4,
+  "kneeThroat": 0.35,
+  "stepSided": 0.12,
+  "breakBeams": [
+   "quarterdeck"
+  ],
+  "borderBeams": {},
+  "wedge": 0.02,
+  "partnerSide": 0.22,
+  "aboutPartners": "where a mast passes a deck (rig.json): its beam is cut and two partners as deep as a beam lie between the beams before and abaft it, 'partnerSide' of wood outside the opening, the mast's own size and 'wedge' all round; 'breakBeams': the decks with one more beam under their fore edge (the poop's carries its partners' fore ends); 'borderBeams': a beam on a border between two cells (the nao's forecastle, for the bowsprit's partners, where the bow is too narrow for one in the next cell's middle)",
+  "beamSided": 0.18,
+  "aboutBeamSided": "her beams 0.18 sided: the room between two ribs in a block (ribs 0.16 at 0.25 and 0.75), so each beam's ends lie against the ribs' faces"
+ },
+ "rudder": {
+  "post": 0.14,
+  "gap": 0.05,
+  "bottom": 0.08,
+  "wide": 0.75,
+  "narrow": 0.48,
+  "turnsIn": [
+   2.3,
+   3.6
+  ],
+  "bevel": 0.12,
+  "swing": 30,
+  "irons": 5,
+  "iron": 0.1,
+  "tiller": {
+   "length": 2.75,
+   "deep": 0.2,
+   "thin": 0.12,
+   "over": 0.06,
+   "tenon": 0.1
+  },
+  "about": "stage 10. 'post': the rudder post over the transom's planks, so far proud of them (Red Bay 24M: the post stands 8 cm proud above the tuck; more on the Santa Maria's); the rudder abaft it, 'gap' between, 'wide' from the heel to 'turnsIn' and easing to 'narrow' at the head, its fore edge bevelled so that it turns; 'irons' gudgeons and pintles 'iron' high. The tiller lies on the rudder's head, 'over' the wing transom, and goes in by the helm port Her tiller 2.75 long, over the stern guns (planned)."
+ },
+ "decks": {
+  "about": "stage 8: boards fore and aft over the beams, 'board' wide, 'clear' from the frames' inside",
+  "board": 0.25,
+  "clear": 0.035
+ },
+ "channels": [],
+ "planned": {
+  "about": "SH-0043. Filled stage by stage in building order (shipyard/carpentry/order.json). At the outline stage it holds only where things stand on her floors, in the nao's keys, so that the outline's pictures can show them; each source is in SOURCES.md. x on the grid, 0 her master section; z to starboard; a cell is the block from x to x + 1.",
+  "ports": {
+   "about": "gun ports. L: on the main deck four a side, by the bitts, before the mast (clear of the boat and the cooking place), behind it and at the quarter, and two in the stern; on the quarterdeck two a side, one before the capstan and one behind it. Their size, sill and the cells are ours: one in the middle of a block, as the nao's. 'stern': the stern's two, [z of each], 'quarterdeck': that deck's. 'y' is on the deck's middle level; where a floor steps up (outline.json, decks.*.steps) a port stands as much higher as its floor ('onFloor'), so the one at the quarter, the stern's two and the quarterdeck's aftmost sit half a block up",
+   "onFloor": true,
+   "cells": [
+    -9,
+    -6,
+    2,
+    6
+   ],
+   "y": [
+    4.25,
+    5.0
+   ],
+   "wide": 0.75,
+   "lining": 0.0625,
+   "lid": 0.0625,
+   "stern": {
+    "z": [
+     -1,
+     1
+    ],
+    "y": [
+     4.25,
+     5.0
+    ],
+    "wide": 0.75
+   },
+   "quarterdeck": {
+    "cells": [
+     -8,
+     -3
+    ],
+    "y": [
+     6.75,
+     7.5
+    ],
+    "wide": 0.5
+   }
+  },
+  "guns": {
+   "about": "which gun lies at each port, by how far it reaches inboard run in (from the side's inside): 'long' the nao's iron gun (2.31), 'short' the released caravel's bronze one (1.7), 'small' a falconet (ours, 1.2). L names ports, not guns; Correia's lateen caravels of 1502 had four heavy guns below and falconets above. The guns are built at the fittings stage",
+   "inboard": {
+    "long": 2.31,
+    "short": 1.7,
+    "small": 1.2
+   },
+   "main": {
+    "-9": "short",
+    "-6": "long",
+    "2": "long",
+    "6": "short"
+   },
+   "stern": "short",
+   "quarterdeck": "small"
+  },
+  "hatches": [
+   {
+    "deck": "main",
+    "name": "hatch",
+    "x": [
+     -1,
+     1
+    ],
+    "wide": 1.0,
+    "about": "M: one hatch for a cask, 7 palmos (1.8) square, 5 palmos (1.28) from the mast: on the grid 2 blocks along and 1 across, so that it lies on the centre row"
+   },
+   {
+    "deck": "main",
+    "name": "store",
+    "x": [
+     -5,
+     -4
+    ],
+    "wide": 1.0,
+    "about": "L: a small hatch aft for the store; its place is ours, under the quarterdeck between the mast and the gun behind it"
+   }
+  ],
+  "capstan": {
+   "deck": "quarterdeck",
+   "cell": -6,
+   "about": "L: on the quarterdeck, between its ports; the cell is ours, its bars reach 2 m round"
+  },
+  "bitts": {
+   "deck": "main",
+   "cell": 7,
+   "about": "L: by the forward ports, 4 palmos (1.03) over the deck; M puts them on a foredeck, which L does not have"
+  },
+  "rudder": {
+   "swing": 30,
+   "tiller": {
+    "length": 2.75,
+    "y": 6.1
+   },
+   "about": "L: tiller and whipstaff. Proposed (ours): the tiller comes in over the two stern ports and swings under the quarterdeck's beams, over the stern guns, as in a later gun room; its underside 1.6 over the main deck's raised after part (4.5), under the raised quarterdeck's beams. The swing is the nao's"
+  },
+  "whipstaff": {
+   "x": -10.25,
+   "about": "on the tiller's end, up through the quarterdeck to the helmsman on it"
+  },
+  "hearth": {
+   "deck": "main",
+   "at": [
+    0.5,
+    2.0
+   ],
+   "about": "L: the ports before the mast stand so that they do not trouble the boat nor the hearth: on the main deck forward of the mast, by the boat. The block, beside the hatch to starboard and a block abaft the gun before the mast, is ours; hearth.py builds it as the nao's"
+  },
+  "walks": {
+   "about": "light walks of battens on two long timbers. 'waist': over the open waist from the quarterdeck's break forward, at its height, 3.1 apart, the boat between (M p. 99; L: 'for the turning of the yard'). 'quarterdeck': from the poop's floor forward to the main mast's foot over the quarterdeck (L: the quarterdeck's xareta 7 palmos over it; M p. 99: 'for turning the yards and for the pump'); a look for the author, drawn as an option, not decided",
+   "waist": {
+    "x": [
+     -1,
+     8.5
+    ],
+    "y": 6.5,
+    "apart": 3.1
+   }
+  }
+ },
+ "acrossRails": [
+  {
+   "on": "quarterdeck",
+   "name": "break",
+   "x": -5,
+   "in": -1,
+   "gaps": [
+    [
+     1.5,
+     2.5
+    ]
+   ],
+   "about": "across the quarterdeck's front (rule 13), open where its stairs will come up"
+  }
+ ],
+ "breastHook": {
+  "about": "breasthook.py: a level knee across the stem's inside on the bow's last ribs, under the main deck's flat before the bow's last step (`flat` -2: the last is too short to hold it). M counts none; W's bow is lost: the nao's sizes (Red Bay 24M's bolts), ours",
+  "under": "main",
+  "high": 0.28,
+  "deep": [
+   0.35,
+   0.2
+  ],
+  "arm": 1.2,
+  "bolts": {
+   "sides": [
+    4,
+    3
+   ],
+   "thick": 0.035
+  },
+  "flat": -2
+ },
+ "waterways": {
+  "about": "waterways.py: the main deck's edge timber, an L [high, wide], its legs `thick`. M counts 12 waterways of cork oak (p. 100), no size: the nao's lower deck's (Red Bay 24M at the nao's size), ours. The quarterdeck's edge lies under its covering board, as the nao's castles'",
+  "gateDeck": "main",
+  "decks": {
+   "main": [
+    0.25,
+    0.1875
+   ]
+  },
+  "thick": 0.0625
+ }
+}

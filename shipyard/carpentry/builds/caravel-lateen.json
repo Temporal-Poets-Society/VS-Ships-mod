@@ -1,0 +1,278 @@
+{
+ "ship": "shipyard/ships/caravel-lateen",
+ "follows": "red-bay-24m",
+ "beam": 7.81,
+ "flatStern": true,
+ "within": {
+  "mast-step": "keelson"
+ },
+ "about": "which of the caravel's timbers is which part of the library: the builder's names, as the nao's (the same generator); her forks are frames 4.75 to 6.75 and 23.25 to 28.25, the flat floors between. 'follows' Red Bay 24M for joint types only (rule 35: ships of one region share joints, the Iberian Atlantic here); no measured caravel is in the library, and her sizes are her own (SOURCES.md: L, M, W)",
+ "parts": [
+  [
+   "keel (aft|fore)",
+   "keel"
+  ],
+  [
+   "stem",
+   "stem"
+  ],
+  [
+   "sternpost|inner post|rudder post",
+   "sternpost"
+  ],
+  [
+   "head knee.*",
+   "head-knee"
+  ],
+  [
+   "frame ([4-6]|2[3-8])\\..* floor.*",
+   "floor-crotch"
+  ],
+  [
+   "frame ([7-9]|1[0-9]|2[0-2])\\..* floor",
+   "floor-flat"
+  ],
+  [
+   "frame .* floor",
+   "floor-rising"
+  ],
+  [
+   "frame .* futtock 1 .*",
+   "first-futtock"
+  ],
+  [
+   "frame .* futtock 2 .*",
+   "second-futtock"
+  ],
+  [
+   "frame .* futtock [34] .*",
+   "third-futtock"
+  ],
+  [
+   "frame .* top timber .*",
+   "top-timber"
+  ],
+  [
+   "keelson",
+   "keelson"
+  ],
+  [
+   "mast step buttress.*",
+   "mast-step-buttress"
+  ],
+  [
+   "main mast wedge.*",
+   "mast-step-chock"
+  ],
+  [
+   "foot wale.*",
+   "foot-wale"
+  ],
+  [
+   "pump well.*",
+   "pump-well"
+  ],
+  [
+   ".* waterway.*",
+   "waterway"
+  ],
+  [
+   "limber board.*",
+   "limber-board"
+  ],
+  [
+   "bilge clamp.*",
+   "bilge-clamp"
+  ],
+  [
+   "breast hook",
+   "breast-hook"
+  ],
+  [
+   "sternpost knee",
+   "sternpost-knee"
+  ],
+  [
+   "yugo knee.*",
+   "lodging-knee"
+  ],
+  [
+   "mast step board.*",
+   "buttress-cover"
+  ],
+  [
+   "transom [0-9]+ knee.*",
+   "lodging-knee"
+  ],
+  [
+   "stern crotch",
+   "v-timber"
+  ],
+  [
+   "dale knee.*",
+   "lodging-knee"
+  ],
+  [
+   "hearth.*",
+   "hearth"
+  ],
+  [
+   "gun .* (tube|chamber|bed)",
+   "heavy-gun"
+  ],
+  [
+   "verso .*",
+   "swivel-gun"
+  ],
+  [
+   "pump valve",
+   "pump-valve"
+  ],
+  [
+   "pump tube",
+   "pump-tube"
+  ],
+  [
+   "dale",
+   "dale"
+  ],
+  [
+   "(lower|main|quarterdeck|forecastle) clamp.*",
+   "deck-clamp"
+  ],
+  [
+   "(lower|main|quarterdeck|forecastle) beam.*",
+   "beam"
+  ],
+  [
+   "(lower|main|quarterdeck|forecastle) knee.*",
+   "hanging-knee"
+  ],
+  [
+   "(lower|main) hatch carling.*",
+   "carling"
+  ],
+  [
+   "lower carling .* under the capstan.*",
+   "carling"
+  ],
+  [
+   "(lower|main) hatch cover.*",
+   "hatch-cover"
+  ],
+  [
+   "(lower|main|quarterdeck deck|forecastle deck|main deck).* board.*",
+   "deck-plank"
+  ],
+  [
+   "(lower|main) hatch coaming.*",
+   "hatch-coaming"
+  ],
+  [
+   ".* mast partner.*",
+   "mast-partner"
+  ],
+  [
+   "(fore|mizzen) mast step",
+   "transverse-mast-step"
+  ],
+  [
+   "riding bitt (port|starboard)",
+   "bitt"
+  ],
+  [
+   "bitts step",
+   "bitt-step"
+  ],
+  [
+   "bowsprit",
+   "bowsprit"
+  ],
+  [
+   "capstan|capstan spindle",
+   "capstan"
+  ],
+  [
+   "capstan step",
+   "capstan-step"
+  ],
+  [
+   ".*capstan partner.*",
+   "capstan-partner"
+  ],
+  [
+   ".*channel (port|starboard)",
+   "channel"
+  ],
+  [
+   "(main|fore) postario.*",
+   "channel-post"
+  ],
+  [
+   "wale/.*",
+   "wale"
+  ],
+  [
+   "(garboard|plank)/.*",
+   "hull-plank"
+  ],
+  [
+   ".*hawse piece.*",
+   "hawse-piece"
+  ],
+  [
+   "beakhead timber",
+   "beakhead"
+  ],
+  [
+   "transom [0-9]+( port| starboard)?",
+   "transom"
+  ],
+  [
+   "yugo",
+   "wing-transom"
+  ],
+  [
+   "fashion piece.*",
+   "fashion-piece"
+  ],
+  [
+   "transom plank.*",
+   "transom-plank"
+  ],
+  [
+   "counter timber.*",
+   "counter-timber"
+  ],
+  [
+   "rudder",
+   "rudder"
+  ],
+  [
+   "(gudgeon|pintle).*",
+   "rudder-iron"
+  ],
+  [
+   "tiller",
+   "tiller"
+  ],
+  [
+   "main mast",
+   "main-mast"
+  ],
+  [
+   "fore mast",
+   "fore-mast"
+  ],
+  [
+   "mizzen mast",
+   "mizzen-mast"
+  ]
+ ],
+ "overrides": {
+  "missing: castle-plank": "the castles have open rails instead (TYPES.md, D)",
+  "missing: bulwark": "the waist's side is planked as the hull (TYPES.md)",
+  "other joint: carling + beam": "the decks' thickness is fixed by the grid, so carlings lie between the beams, not on them",
+  "not joined: waterway + beam": "the deck's top is on the grid, so the waterways lie on the deck boards, not on the beams beside them"
+ }
+}

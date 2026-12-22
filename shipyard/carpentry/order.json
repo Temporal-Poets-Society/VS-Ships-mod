@@ -1,0 +1,12 @@
+[
+ {"step": 1, "do": "Keel, stem, heel and sternpost stand on the slip", "parts": ["keel", "stem", "heel", "sternpost"], "sources": ["rb3 III-25"]},
+ {"step": 2, "do": "The flat stern is put together on the ground and hoisted on the heel; the knee is spiked behind it", "parts": ["transom", "wing-transom", "fashion-piece", "v-timber", "sternpost-knee"], "sources": ["rb3 III-144"]},
+ {"step": 3, "do": "The joined midship frames go up and battens run from them to the ends", "parts": ["floor-flat", "first-futtock"], "sources": ["rb3 III-61", "miranda 161"]},
+ {"step": 4, "do": "End floors and the other first futtocks follow the battens", "parts": ["floor-rising", "floor-crotch", "first-futtock"], "sources": ["rb3 III-61", "rb3 III-131"]},
+ {"step": 5, "do": "Bottom planks, foot wale, then keelson, buttresses and ceiling, by turns", "parts": ["hull-plank", "foot-wale", "keelson", "mast-step-buttress", "ceiling-plank"], "sources": ["rb3 III-131", "rb3 III-159"]},
+ {"step": 6, "do": "Lower deck's clamp, beams and knees, and the second futtocks", "parts": ["deck-clamp", "beam", "standing-knee", "second-futtock"], "sources": ["rb3 III-131"]},
+ {"step": 7, "do": "The next deck the same way with the third futtocks; the side planks follow the inside up", "parts": ["third-futtock", "hanging-knee", "wale"], "sources": ["rb3 III-131"]},
+ {"step": 8, "do": "Decks are laid, then steps, bitts, capstan and dale", "parts": ["deck-plank", "transverse-mast-step", "bitt-step", "capstan-step", "dale"], "sources": ["rb3 III-199"]},
+ {"step": 9, "do": "Light castles, channel posts and channels", "parts": ["castle-plank", "channel-post", "channel"], "sources": ["rb3 III-221"]},
+ {"step": 10, "do": "Pump foot hollowed out, pump and well set, rudder hung", "parts": ["pump-valve", "pump-tube", "pump-well", "rudder"], "sources": ["rb3 III-167", "rb3 III-142"]}
+]

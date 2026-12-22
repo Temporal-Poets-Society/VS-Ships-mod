@@ -20,6 +20,7 @@ Floors step up towards the ends by half a block: `grid.rise` at the same places 
 {aft, fore}, x on the grid, one named twice for a whole block there. A deck may lie `lift` higher than a deck step from the
 one it names, and a fore castle `end` before the stem. Over a step of one deck the next must have risen already, a block nearer the middle: a walker
 climbing a step under a ceiling that rises at the same place meets the part not yet risen with their head.
+`sheer.wale.above` lifts the wales' line that far over its deck's floor (0 by default), so wales can be counted from a higher line.
 `hold` {floor, inside, least} is the floor of the hold: `floor` over the hull's bottom amidships and, where she narrows, as
 many half blocks higher as it takes to keep `least` metres of width between her insides (`inside` in from the outside).
 
@@ -505,7 +506,7 @@ def construction(C0, O, plank=None):
     C["sheer"]["ref"].update({**ends, "level": [X(x * s) for x in L["level"]], "y": Y(O.rails["main"]),
                               "riseAft": L["aft"] * s, "riseFore": L["fore"] * s})
     C["sheer"]["wale"] = {**ends, "level": [X(x + d) for x, d in zip(O.waist, W["level"])],
-                          "y": Y(O.decks[W["deck"]]), "riseAft": W["aft"] * s, "riseFore": W["fore"] * s}
+                          "y": Y(O.decks[W["deck"]] + W.get("above", 0.0) * s), "riseAft": W["aft"] * s, "riseFore": W["fore"] * s}
     C["grid"]["offset"] = [-XS, u, 0.0]
     C["grid"]["waterline"] = O.wl
     C["grid"]["levels"] = {"underside": u, **{k: v for k, v in O.decks.items()}}

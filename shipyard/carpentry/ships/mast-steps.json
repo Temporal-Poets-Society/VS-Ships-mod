@@ -1,0 +1,13 @@
+[
+ {"ship": "newport", "year": "1469", "cm": {"stepLength": 310, "stepWide": 76, "stepHigh": 38, "mortise": [96, 43, 23]}, "buttressPairs": 10, "pump": "starboard side of the step", "sources": ["bendig 91", "bendig 120"]},
+ {"ship": "cattewater", "year": "1500-30", "cm": {"stepLength": 150, "stepWide": 54, "stepHigh": [33, 40], "mortise": [76, 33, 15]}, "buttressPairs": null, "pump": "hole through the keelson", "sources": ["bendig 97", "bendig 120"]},
+ {"ship": "highborn-cay", "year": "1500-30", "cm": {"stepLength": 195, "stepWide": 40, "stepHigh": 25, "mortise": [65, 17, 15]}, "buttressPairs": 3, "pump": "two hollows, port side", "sources": ["bendig 99", "bendig 120"]},
+ {"ship": "mary-rose", "year": "1545", "cm": {"stepLength": 268, "stepWide": 82.5, "stepHigh": 59.5, "mortise": [70, 35, 13]}, "buttressPairs": 3, "pump": "port side", "sources": ["bendig 102", "bendig 120"]},
+ {"ship": "red-bay-27m", "year": "1550-1600", "cm": {"stepLength": 165, "stepWide": 37, "stepHigh": 30, "mortise": null}, "buttressPairs": 3, "pump": "both sides", "sources": ["bendig 104", "bendig 120"]},
+ {"ship": "emanuel-point-1", "year": "1559", "cm": {"stepLength": 210, "stepWide": 47, "stepHigh": 39, "mortise": [94, 22, 20]}, "buttressPairs": 4, "pump": "both sides", "sources": ["bendig 105", "bendig 120"]},
+ {"ship": "emanuel-point-2", "year": "1559", "cm": {"stepLength": 215, "stepWide": 44, "stepHigh": 31, "mortise": [73, 19.5, 16]}, "buttressPairs": 4, "pump": "both sides, cut in the floors", "sources": ["bendig 157", "bendig 120"]},
+ {"ship": "red-bay-24m", "year": "1565", "cm": {"stepLength": 155, "stepWide": 40, "stepHigh": [30, 32], "mortise": [75, 18, 16]}, "buttressPairs": 4, "pump": "port side", "sources": ["bendig 107", "bendig 120"]},
+ {"ship": "western-ledge", "year": "after 1577", "cm": {"stepLength": 115, "stepWide": 32, "stepHigh": 30, "mortise": [42, 16, 14]}, "buttressPairs": 3, "pump": "both sides", "sources": ["bendig 109", "bendig 120"]},
+ {"ship": "red-bay-29m", "year": "after 1578", "cm": {"stepLength": 215, "stepWide": 38, "stepHigh": 33, "mortise": [70, 19, 17]}, "buttressPairs": 5, "pump": "holes in the limber boards", "sources": ["bendig 111", "bendig 120"]},
+ {"ship": "angra-d", "year": "1590-1600", "cm": {"stepLength": 216, "stepWide": 46, "stepHigh": [25, 32], "mortise": [61, 20, null]}, "buttressPairs": 5, "pump": "none found", "sources": ["bendig 113", "bendig 120"]}
+]

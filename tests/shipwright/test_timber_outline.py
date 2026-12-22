@@ -159,6 +159,20 @@ def test_her_cross_sections_are_red_bays(O):
             assert abs(got - half) < 0.12, (x, h, got, half)
 
 
+def test_the_wales_line_lifts_by_above(ship):
+    """`sheer.wale.above` raises the wales' line over its deck by that much; without it the line is on the deck's floor."""
+    import copy
+    from shipwright.timber.outline import construction
+    P = load(os.path.join(SHIPS, ship), "outline")
+    C0 = load(os.path.join(SHIPS, ship), "construction")
+    base = construction(C0, Outline(P))[0]["sheer"]["wale"]["y"]
+    Q = copy.deepcopy(P)
+    Q["sheer"]["wale"]["above"] = 1.5
+    lifted = construction(C0, Outline(Q))[0]["sheer"]["wale"]["y"]
+    assert "above" not in P["sheer"]["wale"]
+    assert lifted == pytest.approx(base + 1.5 * P["scale"])
+
+
 def test_the_bows_cut_spares_planks_aft_of_the_last_run():
     """A level last run cuts the planks reaching past its start at its height, and leaves the higher side aft whole."""
     from types import SimpleNamespace

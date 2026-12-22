@@ -1,6 +1,7 @@
 """The breast hook in the bow (`breastHook` in construction.json).
 
-A grown knee lying level across the stem's inside, under the deck that carries the bitts: its nose against the stem, its arms along the
+A grown knee lying level across the stem's inside, under the deck that carries the bitts (`under`; of a stepped deck the flat `flat`, an index from the stern, negative from the bow; by default the
+last): its nose against the stem, its arms along the
 inner faces of the last ribs (Red Bay 24M, Parks Canada 2007 III-190, of which only the bolts are left). Its inside is plumb, its
 outside bevelled to the ribs, which are not cut for it.
 """
@@ -23,7 +24,7 @@ class BreastHook:
         P, I = self.P, self.I
         if not P:
             return
-        y1 = I.decks[P["under"]][-1]["h"][0] - I.bed         # close under that deck's clamps
+        y1 = I.decks[P["under"]][P.get("flat", -1)]["h"][0] - I.bed     # close under the clamps of that deck's `flat` (its last: the bow's)
         self.ys = np.linspace(y1 - P["high"], y1, self.LEVELS)
         self._ribs(y1)
         half = [self._half(j) for j in range(self.LEVELS)]

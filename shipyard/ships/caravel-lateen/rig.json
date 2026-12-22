@@ -1,0 +1,8 @@
+{
+ "schema": "rig-0",
+ "about": "SH-0043. Two lateen masts, L's main and mizzen; her square foremast, spritsail, fourth mast and beakhead are left off (BRIEF.md). At the outline stage only where the masts stand and how they rake; their sizes go in at the rig stage, in beams as the nao's. L in metres (braca of 8 palmos de vara, 1.76 m): main mast 21.1, its yard 26.4; mizzen 15.8, its yard 21.1. 'cell': the whole cell on the centreline it stands in; 'rake': degrees forward",
+ "masts": {
+  "main": {"cell": -3, "rake": 5, "about": "M: at the middle of the keel (x -2.05); the cell's middle is 0.45 abaft it, so that the quarterdeck ends two beams before it, L. Rake: as the replicas'"},
+  "mizzen": {"cell": -9, "rake": -3, "about": "ours: about a fifth of her length from the stern, as the Boa Esperanca's, through the quarterdeck, forward of the whipstaff. Rake: as the replicas'"}
+ }
+}

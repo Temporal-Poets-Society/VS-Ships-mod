@@ -83,6 +83,17 @@ def settle(ship, new):
             ship.joints.pop(tuple(sorted((j["a"], j["b"]))), None)
 
 
+def settle_between(ship, these, those):
+    """Take off the joints between any of `these` and any of `those` that do not touch: declared by what their heights reach."""
+    from . import check
+    these, those = {n for n in these if n in ship.timbers}, {n for n in those if n in ship.timbers}
+    pairs = [k for k in ship.joints if (k[0] in these and k[1] in those) or (k[1] in these and k[0] in those)]
+    for j in check.run(ship, sorted({n for k in pairs for n in k}))["joints"]["openList"]:
+        k = tuple(sorted((j["a"], j["b"])))
+        if k in pairs:
+            ship.joints.pop(k, None)
+
+
 WATER = 0.15, 2 * CHISEL, CHISEL                          # a step's water hole: from its end, its breadth and height
 
 

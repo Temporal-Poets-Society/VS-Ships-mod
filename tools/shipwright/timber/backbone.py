@@ -11,7 +11,7 @@ import numpy as np
 
 from . import mesh as M
 from .carved import CarvedKeel
-from .parts import Timber, settle
+from .parts import Timber, settle, settle_between
 from .postknee import PostKnee
 from .sternframe import Crotch, FashionPieces, counter_foot, dovetailed, over_post, wing
 
@@ -292,7 +292,8 @@ class Backbone:
         """name -> (lo(x), hi(x), stage, kind). A carved keel's scarfs are upright: no heights, its logs are cut apart before
         (`CarvedKeel.log`)."""
         BIG, m = 99.0, self.C["mould"]["master"]
-        aft = lambda x: self.scarf_line(0, x), self.f_kd
+        x0, L0 = self.scarfs[0]                         # the after keel ends at its scarf: its line rises no further, where floors
+        aft = lambda x: self.scarf_line(0, x) if x <= x0 + L0 / 2 else BIG, self.f_kd     # running far forward leave no deadwood
         fore = self.stem_top, lambda x: min(self.scarf_line(0, x), self.f_kd(x))
         stem = lambda x: -BIG, self.stem_top
         if self.carved:
@@ -1104,7 +1105,7 @@ class Transom:
                 lo, hi = ship.timbers[sn].mesh.bounds[:, 1]
                 if b > yt and a < hi - 1e-6 and b > lo + 1e-6:
                     ship.join(nm, sn, "fay", note="nailed to the stern timber")
-            if a < self.yb + self.yh and b > self.yb:
+            if a < self.yb + self.yh and b > self.yb - (self.whole["wing"]["deeper"] if self.whole else 0.0):     # (its middle hangs lower)
                 ship.join(nm, "yugo", "fay", note="nailed to the wing transom")
             if self.upper and a < self.upper[2] and b > self.upper[1]:
                 ship.join(nm, self.upper[0], "fay", note="nailed to the upper transom")
@@ -1115,6 +1116,8 @@ class Transom:
                 ship.join(nm, "sternpost", "fay", note="nailed to the post's after face")
         if slant:                                            # a slanting plank crosses some of what its heights reach
             settle(ship, [n_ for n_, _, _ in slant])
+        if self.fashion:                                     # a fashion piece in lengths: a plank by a scarf lies on one of them only
+            settle_between(ship, [n_ for n_, _, _ in names], fps + ["yugo"])
         self.names = ([n_ for n_, _, _ in names] + fps + [b_ for b_, _, _ in beams] + st
                       + ([self.upper[0]] if self.upper else []))
         self.beams = beams

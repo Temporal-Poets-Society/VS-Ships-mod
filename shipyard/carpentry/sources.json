@@ -1,0 +1,13 @@
+{
+ "rb1": {"title": "Red Bay I", "grade": "B"},
+ "rb3": {"title": "Red Bay III", "grade": "A"},
+ "rb4": {"title": "Red Bay IV", "grade": "A"},
+ "rb5": {"title": "Red Bay V", "grade": "B"},
+ "bendig": {"title": "Bendig 2016, mast steps", "grade": "A"},
+ "atkinson": {"title": "Atkinson 2017, Emanuel Point II stern", "grade": "A"},
+ "jeans": {"title": "Jeans 2025, Emanuel Point III stern", "grade": "A"},
+ "palacio": {"title": "Garcia de Palacio 1587", "grade": "B"},
+ "cano": {"title": "Cano 1611 (Sowden translation)", "grade": "B"},
+ "monleon": {"title": "Comision arqueologica 1892", "grade": "C"},
+ "miranda": {"title": "Miranda 2019, comparison of wrecks", "grade": "A"}
+}
