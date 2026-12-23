@@ -44,6 +44,7 @@ namespace Hansa
         {
             typeof(ServerWorldPlayerData).GetField("PlayerUID", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(WorldData, "ships-hearth-test");
             typeof(ServerPlayer).GetField("inventoryMgr", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(this, new HearthTestInventories(this));
+            entity.World ??= server;            // (a real player always has it: what doesn't fit the bags is dropped there, Giving)
         }
     }
 

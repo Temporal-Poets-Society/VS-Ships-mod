@@ -1108,7 +1108,8 @@ namespace Hansa
 
         public int Count => Hurt.Length;
 
-        public static byte Q(float v) => (byte)Math.Clamp((int)Math.Round(v * 255), 0, 255);
+        /// <summary>A hurt or wear as a byte, rounded up: one at a limit (cracked: 0.35) must not read as under it on clients.</summary>
+        public static byte Q(float v) => (byte)Math.Clamp((int)Math.Ceiling(v * 255 - 1e-3), 0, 255);
 
         /// <summary>For clients: two bytes a part (hurt, wear).</summary>
         public byte[] Pack()

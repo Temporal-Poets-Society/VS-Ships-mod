@@ -137,6 +137,11 @@ namespace Hansa
                     HearthWorks(mod, def, spawn, level, Finish);
                     return;
                 }
+                if (cfg.Only == "security")
+                {
+                    SecurityWorks(mod, def, spawn, EntityShip.FindWaterSurface(sapi.World, new BlockPos(spawn.X, y0 + 5, spawn.Z, 0), 2, 6), Finish);
+                    return;
+                }
                 if (cfg.Only == "flooding") { StormFlooding(mod, def, spawn, y0); return; }
                 if (cfg.Only == "ice-scene") { IceScene(mod, def, spawn, y0, x0, x1, z0, z1); return; }
                 if (cfg.Only == "grid") { GridLaunch(mod, spawn, y0, Finish); return; }
@@ -3300,7 +3305,7 @@ namespace Hansa
 
         void HearthWorks(HansaMod mod, ShipDefinition def, BlockPos spawn, double wy, Action then)
         {
-            try { HearthInteractionWorks(mod, def, spawn, wy, () => HearthBurns(mod, def, spawn, wy, then)); }
+            try { HearthInteractionWorks(mod, def, spawn, wy, () => SecurityWorks(mod, def, spawn, wy, () => HearthBurns(mod, def, spawn, wy, then))); }
             catch (Exception e) { Check(false, "firepit interaction setup: " + e); HearthBurns(mod, def, spawn, wy, then); }
         }
 

@@ -87,6 +87,7 @@ namespace Hansa
         public string ChangeCrew(string byUid, string byName, bool admin, string action, string name)
         {
             if (!CrewCanHave) return "ships:crew-boat";
+            string removed = null;
             bool captain = IsCaptain(byUid) || admin;
             switch (action)
             {
@@ -114,6 +115,7 @@ namespace Hansa
                     if (m.Captain && Crew.Count(c => c.Captain) == 1 && Crew.Count > 1) return "ships:crew-last-captain";
                     Crew.Remove(m);
                     Mod?.Spawns?.EndPlayerOnShip(m.Uid, EntityId, ShipSpawns.EndCrew);
+                    removed = m.Uid;
                     break;
                 }
                 case "captain":
@@ -132,6 +134,8 @@ namespace Hansa
             SaveCrew();
             World.Logger.Audit("[ships] {0}: crew {1} {2} on {3} #{4}", byName, action, name ?? "", GetName(), EntityId);
             UpdateLaidUp();
+            // ((SH-0058) off her list: what they have open closes, and the helm is no longer theirs)
+            if (removed != null) AccessEnded(removed);
             return null;
         }
 
@@ -231,7 +235,7 @@ namespace Hansa
         void LaidUpTick(float dt)
         {
             laidUpAccum += dt;
-            if (laidUpAccum >= 1) UpdateLaidUp();
+            if (laidUpAccum >= 1) { UpdateLaidUp(); KeepAccess(); }
         }
     }
 }

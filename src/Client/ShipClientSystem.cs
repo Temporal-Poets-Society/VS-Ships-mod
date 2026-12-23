@@ -1527,6 +1527,8 @@ namespace Hansa
                     What = ship.PieceName(ship.Pieces.Get(sp.Index))
                 };
                 capi.World.PlaySoundAt(new AssetLocation("sounds/block/planks"), capi.World.Player.Entity, null, true, 8);
+                // ((SH-0059) the server times it from here)
+                channel.SendPacket(new RepairPacket { ShipId = ship.EntityId, Part = sel.SelectionBoxIndex, Start = true });
                 return true;
             }
             int part = ship.DamagePartFor(sp);
@@ -1543,6 +1545,8 @@ namespace Hansa
                 What = ship.PartName(job.Part)
             };
             capi.World.PlaySoundAt(new AssetLocation("sounds/block/planks"), capi.World.Player.Entity, null, true, 8);
+            // ((SH-0059) the server times it from here)
+            channel.SendPacket(new RepairPacket { ShipId = ship.EntityId, Part = sel.SelectionBoxIndex, Start = true });
             return true;
         }
 
@@ -1654,7 +1658,7 @@ namespace Hansa
                     return;
                 }
                 // (review H1-2) the server refused a move of ours: back to where it has us
-                if (e.MountedOn is DeckSeat own && own.Ship.EntityId == p.ShipId && own.Mover is DeckMover m)
+                if (e.MountedOn is DeckSeat own && own.Ship.EntityId == p.ShipId && own.Mover is DeckMover m && PacketChecks.Finite(p.X, p.Y, p.Z))
                 {
                     m.X = p.X; m.Y = p.Y; m.Z = p.Z;
                     m.VX = m.VY = m.VZ = 0;
@@ -1666,7 +1670,7 @@ namespace Hansa
                 }
                 return;
             }
-            if (e.MountedOn is DeckSeat ds && ds.Ship.EntityId == p.ShipId)
+            if (e.MountedOn is DeckSeat ds && ds.Ship.EntityId == p.ShipId && PacketChecks.Finite(p.X, p.Y, p.Z))
             {
                 ds.PushRemote(capi.World.ElapsedMilliseconds, p.X, p.Y, p.Z, p.Flags);
             }

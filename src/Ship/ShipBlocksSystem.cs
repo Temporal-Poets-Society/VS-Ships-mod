@@ -144,6 +144,7 @@ namespace Hansa
             api.ChatCommands.GetOrCreate("ships")
                 .BeginSubCommand("blocks")
                     .WithDescription("Working blocks aboard (diagnostics): the ship you're on (else the nearest): her record, her dimension, the blocks at her cells, her chunks and which players they were sent to")
+                    .RequiresPrivilege(Privilege.gamemode)
                     .HandleWith(args => TextCommandResult.Success(ServerReport(args.Caller.Player as IServerPlayer)))
                 .EndSubCommand();
             // (config WorkingBlocks off, the default for now: none of it runs, nothing is patched)
@@ -463,6 +464,8 @@ namespace Hansa
         {
             var sd = dims.Values.FirstOrDefault(d => d.Ship.EntityId == p.ShipId);
             if (sd == null || pl == null) return;
+            // ((SH-0059) only from a player her chunks were sent to)
+            if (!sd.SentTo.Contains(pl.PlayerUID)) return;
             bool first = !sd.Acked.TryGetValue(pl.PlayerUID, out var was);
             sd.Acked[pl.PlayerUID] = p;
             if (first || was.Resolved != p.Resolved || was.Total != p.Total || was.Registered != p.Registered)

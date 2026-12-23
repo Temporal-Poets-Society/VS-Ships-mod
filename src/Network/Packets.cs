@@ -73,6 +73,8 @@ namespace Hansa
         [ProtoMember(1)] public long ShipId;
         /// <summary>The part the crosshair was on (<see cref="ShipPart"/>'s index).</summary>
         [ProtoMember(2)] public int Part;
+        /// <summary>(SH-0059) The mending begins (right-click pressed): the server times it from here.</summary>
+        [ProtoMember(3)] public bool Start;
     }
 
     /// <summary>

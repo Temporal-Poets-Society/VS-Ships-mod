@@ -88,21 +88,23 @@ namespace Hansa
             return null;
         }
 
-        /// <summary>Server: beam segments out for a stair (their planks to the player, survival; all or none). An error lang code, or null.</summary>
-        public string TakeBeamsFor(List<int> beams, IServerPlayer player)
+        /// <summary>Server: beam segments out of her or back in (a stair put through them, or refused after all).</summary>
+        void SetBeams(List<int> beams, SlotState state)
         {
-            if (beams == null || beams.Count == 0) return null;
-            if (player != null && !Creative(player))
-            {
-                int count = beams.Sum(n => Math.Max(1, SlotLayout.Slots[n].Mat.Count));
-                var stack = MaterialStack(new SlotMaterialDef { Block = SlotLayout.Slots[beams[0]].Mat.Block, Count = count });
-                if (stack != null && !player.InventoryManager.TryGiveItemstack(stack, true)) return "ships:piece-inventory-full";
-            }
-            foreach (int n in beams) Slots.Set(n, SlotState.Empty);
+            foreach (int n in beams) Slots.Set(n, state);
             SlotsChanged();
-            foreach (int n in beams)
-                World.Logger.Audit("{0}: the beam segment {1} of {2} #{3} taken out for a stair.", player?.PlayerName ?? "-", SlotLayout.Slots[n].Id, GetName(), EntityId);
-            return null;
+        }
+
+        /// <summary>(SH-0057) The planks of these beam segments: one stack per material, each segment its own.</summary>
+        public List<ItemStack> BeamPlanks(List<int> beams)
+        {
+            var stacks = new List<ItemStack>();
+            foreach (var mat in beams.GroupBy(n => SlotLayout.Slots[n].Mat.Block))
+            {
+                var stack = MaterialStack(new SlotMaterialDef { Block = mat.Key, Count = mat.Sum(n => Math.Max(1, SlotLayout.Slots[n].Mat.Count)) });
+                if (stack != null) stacks.Add(stack);
+            }
+            return stacks;
         }
     }
 }

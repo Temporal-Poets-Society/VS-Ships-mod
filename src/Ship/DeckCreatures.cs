@@ -97,6 +97,7 @@ namespace Hansa
             }
             lock(h)
             {
+                if(h.Ship.Unloaded) {LetWait(h);return;}
                 if(!Usable(h.Ship) || e.Pos.Dimension!=h.Ship.Pos.Dimension) {Release(h);return;}
                 // (in the sling it goes where the tackle takes it: Tick)
                 if(h.Path!=null) {Place(h);return;}
@@ -128,6 +129,7 @@ namespace Hansa
             foreach(var h in held.Values)
                 lock(h)
                 {
+                    if(h.Ship.Unloaded) {LetWait(h);continue;}
                     if(!Eligible(h.Entity) || !Usable(h.Ship) || h.Entity.State==EnumEntityState.Despawned) {Release(h);continue;}
                     if(h.Path!=null) Hoist(h,dt);
                     Place(h);
@@ -192,6 +194,8 @@ namespace Hansa
             var t=new TreeAttribute();t.SetLong("ship",h.Ship.EntityId);t.SetDouble("x",m.X);t.SetDouble("y",m.Y);t.SetDouble("z",m.Z);
             t.SetBool("ground",m.OnGround);e.WatchedAttributes[Key]=t;e.WatchedAttributes.MarkPathDirty(Key);
         }
+        /// <summary>Her chunk unloaded before the animal's: its place aboard stays saved with it, for <see cref="Tick"/> when she's back.</summary>
+        static void LetWait(Held h) => held.TryRemove(h.Entity.EntityId,out _);
         static void Release(Held h)
         {
             held.TryRemove(h.Entity.EntityId,out _);h.Entity.WatchedAttributes.RemoveAttribute(Key);h.Entity.WatchedAttributes.MarkPathDirty(Key);

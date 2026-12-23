@@ -336,7 +336,7 @@ namespace Hansa
                             var one = new DummySlot(slot.TakeOut(1));
                             slot.MarkDirty();
                             meal.ServeIntoStack(one, pot, World);
-                            if (!player.InventoryManager.TryGiveItemstack(one.Itemstack, true)) World.SpawnItemEntity(one.Itemstack, player.Entity.Pos.XYZ);
+                            player.GiveOrDrop(one.Itemstack);
                         }
                         else meal.ServeIntoStack(slot, pot, World);
                         slot.MarkDirty();
@@ -449,7 +449,7 @@ namespace Hansa
                 IServerPlayer to = null;
                 foreach (string uid in inv.openedByPlayerGUIds)
                     if (World.PlayerByUid(uid) is IServerPlayer p && p.Entity != null) { to = p; break; }
-                if (to != null && to.InventoryManager.TryGiveItemstack(stack, true)) continue;
+                if (to != null && to.TryGive(stack)) continue;
                 World.SpawnItemEntity(stack, to?.Entity?.Pos.XYZ ?? HearthBlockPos().ToVec3d().Add(0.5, 0.5, 0.5));
             }
         }

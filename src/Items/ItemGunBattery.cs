@@ -51,8 +51,8 @@ namespace Hansa
             slot.MarkDirty();
             var player = (byEntity as EntityPlayer)?.Player as IServerPlayer;
             foreach (var s in contents)
-                if (player?.InventoryManager.TryGiveItemstack(s, true) != true)
-                    api.World.SpawnItemEntity(s, byEntity.Pos.XYZ.Add(0, 0.5, 0));
+                if (player != null) player.GiveOrDrop(s);
+                else api.World.SpawnItemEntity(s, byEntity.Pos.XYZ.Add(0, 0.5, 0));
             api.World.PlaySoundAt(new AssetLocation("sounds/block/anvil"), byEntity, null, true, 16, 0.6f);
             player?.SendMessage(GlobalConstants.GeneralChatGroup,
                 Lang.GetL(player.LanguageCode, "ships:shipkit-unpacked", unpacks.Quantity, unpacks.ResolvedItemstack.GetName()), EnumChatType.Notification);

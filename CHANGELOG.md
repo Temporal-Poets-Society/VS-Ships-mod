@@ -1,5 +1,19 @@
 # Ships changelog
 
+## 0.1.7 (23 December 2026)
+
+- **No more items lost when your bags are nearly full.** Taking off a hull panel or a hatch, or taking the
+  pot off the hearth with food still in its slots, gave you only what fitted in your bags, and the rest vanished. The rest
+  now drops at your feet. With no room at all, a panel or hatch stays where it is, as before.
+- **Animals and dropped items keep their place aboard** when the ship is unloaded before they are. They could end up in the
+  sea.
+- **Things on a pier or bridge over a ship stay there.** The ship took them and they fell through.
+- **Cracked planking looks cracked.** Some cracked hull panels and deck cells showed as only scraped, with the wrong repair.
+- **Less network traffic** from ships with a foul bottom.
+- **Safer on servers.** A player taken off a ship's crew no longer keeps an open hold, chest or hearth, or the helm. A stair
+  that can't be placed through a deck beam no longer gives planks for nothing. The server now times repairs and checks more
+  of what players' games send it.
+
 ## 0.1.6 (20 December 2026)
 
 - **The main hatch opens from her centre line.** Aimed at the seam between its two leaves, the crosshair said "Woodwork"

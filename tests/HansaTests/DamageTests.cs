@@ -57,6 +57,14 @@ namespace HansaTests
         /// </summary>
         static void Damage(ShipDefinition def)
         {
+            // what clients get of a part's hurt, a byte, never says less than the server's: at a limit it is that state there too
+            foreach (float limit in new[] { (float)def.Damage.Scraped, (float)def.Damage.Cracked, (float)def.Damage.Holed, 1f })
+            {
+                var (sent, got) = (new DamageState(1), new DamageState(1));
+                sent.Hurt[0] = limit;
+                got.Unpack(sent.Pack());
+                Check(got.Hurt[0] >= limit && got.Hurt[0] < limit + 0.01f, $"{def.Code}: a part hurt {limit:0.00} is at that limit on clients too ({got.Hurt[0]:0.0000})");
+            }
             Console.WriteLine("damage: her parts, blows, leaks, the water in her, pumps, repairs");
             var l = def.DamageParts;
             var d = l.D;
@@ -409,7 +417,8 @@ namespace HansaTests
             for (int i = 0; i < l.Count; i++) { a.Hurt[i] = (float)rnd.NextDouble(); a.Wear[i] = (float)rnd.NextDouble(); }
             var b = new DamageState(l.Count);
             bool unpacked = b.Unpack(a.Pack());
-            bool bytes = Enumerable.Range(0, l.Count).All(i => Math.Abs(a.Hurt[i] - b.Hurt[i]) <= 0.5 / 255 + 1e-6 && Math.Abs(a.Wear[i] - b.Wear[i]) <= 0.5 / 255 + 1e-6);
+            static bool Up(float was, float sent) => sent >= was - 1e-5 && sent - was <= 1.0 / 255 + 1e-5;      // (rounded up: DamageState.Q)
+            bool bytes = Enumerable.Range(0, l.Count).All(i => Up(a.Hurt[i], b.Hurt[i]) && Up(a.Wear[i], b.Wear[i]));
             // saved by part code: read back into a layout whose parts came in another order, unknown ones left out
             var codes = a.Codes(l).Reverse().Append(0x7F000001).ToArray();
             var hurt = a.Hurt.Reverse().Append(0.5f).ToArray();

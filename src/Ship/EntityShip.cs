@@ -318,9 +318,13 @@ namespace Hansa
             }
         }
 
+        /// <summary>Gone from the world only as her chunk was unloaded: she comes back as she was (not sunk, taken up or removed).</summary>
+        public bool Unloaded { get; private set; }
+
         public override void OnEntityDespawn(EntityDespawnData despawn)
         {
             base.OnEntityDespawn(despawn);
+            Unloaded = despawn?.Reason == EnumDespawnReason.Unload;
             if (Api is ICoreClientAPI) Mod?.Client?.OnShipUnloaded(this);
             if (Api is ICoreServerAPI sapi)
             {
@@ -842,7 +846,7 @@ namespace Hansa
                 NameStyle.ToTree(style);
                 stack.Attributes["shipNameStyle"] = style;
             }
-            if (!player.InventoryManager.TryGiveItemstack(stack, true)) World.SpawnItemEntity(stack, player.Entity.Pos.XYZ.Add(0, 0.5, 0));
+            player.GiveOrDrop(stack);
             World.Logger.Audit("{0} picked up a {1} at {2}.", player.PlayerName, Code, Pos);
             Die(EnumDespawnReason.PickedUp);
             return null;
@@ -1338,10 +1342,7 @@ namespace Hansa
             }
             Attached.Remove(f.Code);
             FittingsChanged();
-            if (player != null && !player.InventoryManager.TryGiveItemstack(stack, true))
-            {
-                World.SpawnItemEntity(stack, player.Entity.Pos.XYZ.Add(0, 0.5, 0));
-            }
+            player?.GiveOrDrop(stack);
             // without the plate she's no one's spawn any more
             if (f.Kind == "plate" && Api.Side == EnumAppSide.Server) Mod.Spawns?.EndShip(EntityId, ShipSpawns.EndPlate);
             return true;
@@ -1393,8 +1394,12 @@ namespace Hansa
         {
             name = new string((name ?? "").Where(c => !char.IsControl(c)).ToArray()).Trim();
             if (name.Length > MaxNameLength) return "ships:name-too-long";
-            ShipName = name.Length == 0 ? null : name;
-            if (style != null) NameStyle = style.Clean();
+            var newName = name.Length == 0 ? null : name;
+            var newStyle = style?.Clean();
+            // ((SH-0059) the same name again changes nothing, and rebuilds nothing)
+            if (newName == ShipName && (newStyle == null || newStyle.Same(NameStyle))) return null;
+            ShipName = newName;
+            if (newStyle != null) NameStyle = newStyle;
             FittingsChanged();
             return null;
         }
@@ -1585,7 +1590,7 @@ namespace Hansa
                 foreach (string s in (t.GetString("open") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)) OpenFittings.Add(s);
                 CladPlates = t.GetInt("clad");
                 CladMetal = Array.IndexOf(ShipFittings.CladdingMetals, t.GetString("cladMetal")) >= 0 ? t.GetString("cladMetal") : "copper";
-                ShipName = t.GetString("name");
+                ShipName = PacketChecks.Clean(t.GetString("name"), MaxNameLength);
                 Figurehead = t.GetString("figurehead");
                 if (t.GetTreeAttribute("attach") is ITreeAttribute at)
                 {
@@ -1646,13 +1651,13 @@ namespace Hansa
             if (PieceInventoryPacket(player, fi, inner, data)) return;
             if (fi >= 0 && fi < Def.Fixtures.Length && Storages.TryGetValue(Def.Fixtures[fi].Code, out var inv))
             {
-                if (inner < 1000 && inv.HasOpened(player)) inv.InvNetworkUtil.HandleClientPacket(player, inner, data);
+                InventoryPacket(inv, player, inner, data);
                 return;
             }
             // the hearth's dialog (vanilla's firepit inventory)
             if (fi >= 0 && fi < Def.Fixtures.Length && Def.Fixtures[fi] == HearthFixture && HearthInv != null)
             {
-                if (inner < 1000 && HearthInv.HasOpened(player)) HearthInv.InvNetworkUtil.HandleClientPacket(player, inner, data);
+                InventoryPacket(HearthInv, player, inner, data);
                 return;
             }
             base.OnReceivedClientPacket(player, packetid, data);
@@ -2003,7 +2008,8 @@ namespace Hansa
                 StopUnmanned(loaded);
 
             // helm input
-            var c = Helm?.Passenger != null ? Helm.Controls : null;
+            // ((SH-0058) not from someone at her helm who may not use her fittings: put off it within a second, KeepAccess)
+            var c = Helm?.Passenger != null && !(Helm.Passenger is EntityPlayer helmsman && !MayUse(helmsman.PlayerUID)) ? Helm.Controls : null;
             float rudderIn = 0;
             // ((0.3.25) the sweeps: Ctrl (the sprint key) at the wheel puts her under them with her sails furled, or takes
             // her off them; under them W/S held creep her ahead/astern and A/D turn her; S with the sails furled mans them too,
@@ -2073,9 +2079,10 @@ namespace Hansa
             TrimRig(dt);
 
             float maxSpeed = Def.MaxSpeed * cfg.SpeedMultiplier * (Clad && ShipFittings.SheathingOf(CladMetal).Fast ? 1 + Def.CladdingSpeedBonus : 1) * (float)SpeedFactorNow;
-            if (maxSpeed != MaxSpeedNow || cfg.SailByWind != SailByWind || cfg.Cannons != CannonsOn || cfg.CannonsNeedShot != CannonsNeedShot || cfg.PointCloser != PointCloser)
+            // (her speed's own small changes, as her bottom fouls or water moves in her, go with the state: SaveState below)
+            MaxSpeedNow = maxSpeed;
+            if (cfg.SailByWind != SailByWind || cfg.Cannons != CannonsOn || cfg.CannonsNeedShot != CannonsNeedShot || cfg.PointCloser != PointCloser)
             {
-                MaxSpeedNow = maxSpeed;
                 PointCloser = cfg.PointCloser;
                 SailByWind = cfg.SailByWind;
                 CannonsOn = cfg.Cannons;

@@ -293,7 +293,7 @@ namespace Hansa
             return null;
         }
 
-        /// <summary>Take a cell up (null player: just out, the commands and tests). Its material to the player (survival; all or nothing).</summary>
+        /// <summary>Take a cell up (null player: just out, the commands and tests). Its material to the player (survival; not taken if none fits, what doesn't fit of it at their feet).</summary>
         public string TakeCell(int n, IServerPlayer player)
         {
             string err = TakeProblem(n);
@@ -302,7 +302,7 @@ namespace Hansa
             if (player != null && !Creative(player))
             {
                 var stack = MaterialStack(d);
-                if (stack != null && !player.InventoryManager.TryGiveItemstack(stack, true)) return "ships:piece-inventory-full";
+                if (stack != null && !player.TryGive(stack)) return "ships:piece-inventory-full";
             }
             Slots.Set(n, SlotState.Empty);
             // ((0.3.28, step D2) taken up: its damage gone with it)

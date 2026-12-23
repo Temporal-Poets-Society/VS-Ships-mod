@@ -148,11 +148,12 @@ namespace Hansa
         /// <summary>Make it hers if she's under it. Not fresh: not one afloat (she sails over it) or lying on world blocks.</summary>
         bool Take(EntityItem e, EntityShip ship, bool isFresh)
         {
+            if (e.Pos.Dimension != ship.Pos.Dimension) return false;
             if (!isFresh && (e.OnGround || e.FeetInLiquid || e.Swimming)) return false;
             var l = ship.WorldToLocal(e.Pos.X, e.Pos.Y, e.Pos.Z);
             var m = Mover(e, l.X, l.Y, l.Z);
             var g = ship.Grid;
-            if (!m.Over(g) || m.Stuck(g) && !m.Free(g)) return false;
+            if (!m.Over(g) || m.Stuck(g) && !m.Free(g) || OnWorld(e, m.Above(g))) return false;
             // thrown: vanilla's motion (blocks a 60th of a second), as she carries it
             var v = ship.WorldDirToLocal(e.Pos.Motion.X * 60, e.Pos.Motion.Y * 60, e.Pos.Motion.Z * 60);
             m.VX = v.X; m.VY = v.Y; m.VZ = v.Z;
@@ -160,6 +161,23 @@ namespace Hansa
             serverHeld[e.EntityId] = h;
             Place(h, ship);
             return true;
+        }
+
+        /// <summary>Is a world block (a pier over her, a bridge) under it nearer than she is, so that it lands on that?</summary>
+        bool OnWorld(EntityItem e, double above)
+        {
+            var ba = sapi.World.BlockAccessor;
+            var (x, y, z) = (e.Pos.X, e.Pos.Y, e.Pos.Z);
+            var at = new BlockPos((int)Math.Floor(x), 0, (int)Math.Floor(z), e.Pos.Dimension);
+            for (int j = (int)Math.Floor(y); j >= Math.Floor(y - above); j--)
+            {
+                at.Y = j;
+                var boxes = ba.GetBlock(at).GetCollisionBoxes(ba, at);
+                if (boxes == null) continue;
+                foreach (var b in boxes)
+                    if (x >= at.X + b.X1 && x <= at.X + b.X2 && z >= at.Z + b.Z1 && z <= at.Z + b.Z2 && j + b.Y2 <= y + 0.05 && j + b.Y2 > y - above + 0.05) return true;
+            }
+            return false;
         }
 
         static DeckItemMover Mover(Entity e, double x, double y, double z)
@@ -187,6 +205,8 @@ namespace Hansa
             if (!e.Alive || e.State == EnumEntityState.Despawned) { serverHeld.TryRemove(e.EntityId, out _); return; }
             if (!Usable(h.Ship))
             {
+                // (her chunk went before the item's: its place aboard kept a while, as after a restart)
+                if (h.Ship?.Unloaded == true) { h.WaitUntil = now + WaitMs; h.Ship = null; }
                 var ship = sapi.World.GetEntityById(h.ShipId) as EntityShip;
                 if (ship == null && now < h.WaitUntil) return;
                 if (!Usable(ship)) { Release(h, null); return; }

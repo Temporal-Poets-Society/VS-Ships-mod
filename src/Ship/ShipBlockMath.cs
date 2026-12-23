@@ -206,14 +206,14 @@ namespace Hansa
                         Quarter = s.Length > 5 ? int.Parse(s[5], Inv) : 0
                     });
                 }
-                catch (FormatException) { }
+                catch (Exception e) when (e is FormatException or OverflowException) { }
             }
             foreach (string part in (t.GetString("supports") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
             {
                 var s = part.Split('|');
                 if (s.Length < 3) continue;
                 try { Supports.Add(new[] { int.Parse(s[0], Inv), int.Parse(s[1], Inv), int.Parse(s[2], Inv) }); }
-                catch (FormatException) { }
+                catch (Exception e) when (e is FormatException or OverflowException) { }
             }
         }
     }

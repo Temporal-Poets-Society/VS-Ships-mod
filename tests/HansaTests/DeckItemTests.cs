@@ -42,6 +42,12 @@ namespace HansaTests
                 Check(dropped > 20 && resting == dropped,
                     $"{code}: things dropped over her main deck come to rest on her ({resting} of {dropped}; {low} through a hatch to a deck below){(worst != null ? ", not " + worst : "")}");
 
+                // how far over her one is: what a world block in between has to be nearer than
+                var up = new DeckItemMover(-1.5, def.DeckY + 1.5, 0.5);
+                double above = up.Above(g);
+                up.Y -= above;
+                Check(above > 0 && !up.Stuck(g) && up.Above(g) < 1e-6, $"{code}: one {above:0.00} over her lies on her that much lower");
+
                 // tossed hard toward her side from amidships: what's in its way (her bulwark at most) stops it
                 var t = new DeckItemMover(-1.5, def.DeckY + 0.2, 0.5) { VZ = 6, VY = 2 };
                 bool tk = true;

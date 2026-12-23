@@ -1992,7 +1992,7 @@ namespace Hansa
             {
                 if (kv.Value is not ITreeAttribute pt) continue;
                 try { Add(ShipPiece.FromTree(pt)); }
-                catch (FormatException) { }
+                catch (Exception e) when (e is FormatException or OverflowException) { }
             }
         }
     }

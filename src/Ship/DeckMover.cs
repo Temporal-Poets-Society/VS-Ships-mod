@@ -627,6 +627,9 @@ namespace Hansa
 
         public bool Stuck(VoxelGrid g) => g.Collides(X - HalfWidth, Y, Z - HalfWidth, X + HalfWidth, Y + Height, Z + HalfWidth);
 
+        /// <summary>How far down the first of her under it is (0: it lies on her).</summary>
+        public double Above(VoxelGrid g) => -g.Sweep(1, Math.Min(0, g.OY - Y), X - HalfWidth, Y, Z - HalfWidth, X + HalfWidth, Y + Height, Z + HalfWidth);
+
         /// <summary>
         /// Started inside her (dropped against a bulwark, a broken block's drop in its own cell): lifted clear, at most
         /// <paramref name="up"/> blocks. False if there's no room that near.

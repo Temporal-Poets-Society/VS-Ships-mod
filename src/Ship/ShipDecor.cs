@@ -299,11 +299,10 @@ namespace Hansa
             // (0.3.18) a hearth put aboard: its dialog is the hearth's (vanilla's firepit inventory)
             if (p != null && p.Role == PieceRole.Hearth && HearthFixture != null && HearthFixture == PlacedHearth && HearthInv != null)
             {
-                if (inner < 1000 && HearthInv.HasOpened(player)) HearthInv.InvNetworkUtil.HandleClientPacket(player, inner, data);
+                InventoryPacket(HearthInv, player, inner, data);
                 return true;
             }
-            if (p != null && Storages.TryGetValue(p.StorageCode, out var inv) && inner < 1000 && inv.HasOpened(player))
-                inv.InvNetworkUtil.HandleClientPacket(player, inner, data);
+            if (p != null && Storages.TryGetValue(p.StorageCode, out var inv)) InventoryPacket(inv, player, inner, data);
             return true;
         }
 
@@ -402,7 +401,7 @@ namespace Hansa
         bool InReach(IServerPlayer player, double lx, double ly, double lz, double box = 0.9)
         {
             var ep = player.Entity;
-            if (ep == null) return false;
+            if (ep == null || ep.Pos.Dimension != Pos.Dimension) return false;
             LocalToWorld(lx, ly, lz, out double wx, out double wy, out double wz);
             double range = (player.WorldData?.PickingRange ?? 4.5f) + 1.5 + box;
             return ep.Pos.SquareDistanceTo(wx, wy - ep.LocalEyePos.Y, wz) <= range * range ||
@@ -449,24 +448,35 @@ namespace Hansa
 
         /// <summary>
         /// (0.3.27, the user's stairs and beams) Put a piece as planned; a stair through a well: the beam segments in its way
-        /// come out first (their planks to the player: survival, all or nothing; no player: just out), and go back in if it
-        /// can't be put after all. Returns an error lang code or null.
+        /// come out first, and go back in if it can't be put after all. (SH-0057, security review 21 December 2026) Their
+        /// planks go to the player (survival) only once the piece stands: before, they were given first and kept when the
+        /// piece was then refused, planks on every click. Returns an error lang code or null.
         /// </summary>
-        public string PlaceTakingBeams(PiecePlan plan, ItemStack stack, IServerPlayer player, out ShipPiece placed)
+        public string PlaceTakingBeams(PiecePlan plan, ItemStack stack, IServerPlayer player, out ShipPiece placed) =>
+            PlaceTakingBeams(plan, stack, player?.PlayerName, player == null || Creative(player) ? null : planks => GiveOrDrop(player, planks), out placed);
+
+        /// <summary>The same, with the beams' planks handed to give once the piece stands (null: nobody gets them; the self-test's recorder).</summary>
+        public string PlaceTakingBeams(PiecePlan plan, ItemStack stack, string byName, Action<List<ItemStack>> give, out ShipPiece placed)
         {
-            var beams = PlaceProblem(plan, true) == null ? BeamsInTheWay(plan) : null;
-            if (beams != null)
-            {
-                string berr = TakeBeamsFor(beams, player);
-                if (berr != null) { placed = null; return berr; }
-            }
+            var beams = PlaceProblem(plan, true) == null ? BeamsInTheWay(plan)?.ToList() : null;
+            if (beams?.Count > 0) SetBeams(beams, SlotState.Empty);
             string err = PlacePiece(plan, stack, true, out placed);
-            if (err != null && beams != null)
+            if (!(beams?.Count > 0)) return err;
+            if (err != null)
             {
-                foreach (int n in beams) Slots.Set(n, SlotState.Filled);
-                SlotsChanged();
+                SetBeams(beams, SlotState.Filled);
+                return err;
             }
-            return err;
+            if (give != null) give(BeamPlanks(beams));
+            foreach (int n in beams)
+                World.Logger.Audit("{0}: the beam segment {1} of {2} #{3} taken out for a stair.", byName ?? "-", SlotLayout.Slots[n].Id, GetName(), EntityId);
+            return null;
+        }
+
+        /// <summary>Into the player's inventory, what doesn't fit at their feet.</summary>
+        void GiveOrDrop(IServerPlayer player, List<ItemStack> stacks)
+        {
+            foreach (var s in stacks) player.GiveOrDrop(s);
         }
 
         /// <summary>Put a piece as planned (no player's hand: the commands, a new ship's lanterns, an older ship's things). Returns an error lang code or null.</summary>
@@ -636,8 +646,8 @@ namespace Hansa
             if (realErr != null) return realErr;
             if (player != null && !Creative(player) && p.Stack != null)
             {
-                // (all or nothing: never dropped, it'd go into the sea)
-                if (!player.InventoryManager.TryGiveItemstack(ReturnedStack(p), true)) return "ships:piece-inventory-full";
+                // (not taken up at all if none of it fits: dropped, it'd go into the sea)
+                if (!player.TryGive(ReturnedStack(p))) return "ships:piece-inventory-full";
             }
             ShipTethers.ReleasePiece(this,p);
             Pieces.Remove(p.Id);

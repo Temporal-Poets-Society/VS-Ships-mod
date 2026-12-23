@@ -141,7 +141,7 @@ namespace Hansa
             return null;
         }
 
-        /// <summary>Take a hull panel out (null player: just out, the commands and tests): its planks to the player (survival; all or nothing).</summary>
+        /// <summary>Take a hull panel out (null player: just out, the commands and tests): its planks to the player (survival; not taken if none fits, what doesn't fit of it at their feet).</summary>
         public string TakeHull(int n, IServerPlayer player)
         {
             string err = HullTakeProblem(n);
@@ -151,7 +151,7 @@ namespace Hansa
             {
                 var stack = MaterialStack(HullPanels[n]==SlotState.Glazed
                     ? new SlotMaterialDef {Block=WatchedAttributes.GetTreeAttribute("hansaHullMaterials")?.GetString(s.Id,ModularPieceDef.DefaultBlock("window"))??ModularPieceDef.DefaultBlock("window"),Count=1} : s.Mat);
-                if (stack != null && !player.InventoryManager.TryGiveItemstack(stack, true)) return "ships:piece-inventory-full";
+                if (stack != null && !player.TryGive(stack)) return "ships:piece-inventory-full";
             }
             SetHullState(n, SlotState.Empty);
             return null;

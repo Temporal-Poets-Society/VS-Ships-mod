@@ -259,9 +259,7 @@ namespace Hansa
                 var block = World.GetBlock(new AssetLocation(p.BlockCode)) ?? World.GetBlock(new AssetLocation(GunPlaceDef.DefaultBlock));
                 if (block != null)
                 {
-                    var stack = new ItemStack(block);
-                    if (!player.InventoryManager.TryGiveItemstack(stack, true))
-                        World.SpawnItemEntity(stack, player.Entity.Pos.XYZ.Add(0, 0.5, 0));
+                    player.GiveOrDrop(new ItemStack(block));
                 }
             }
             SetGunPlace(p, false);
